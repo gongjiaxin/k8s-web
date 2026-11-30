@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -46,26 +46,67 @@
   .tip b{color:var(--green)} .warn b{color:var(--red)}
   footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;text-align:center;color:var(--muted);font-size:13px}
   footer a{color:var(--blue);text-decoration:none}
+  .learn-layout{display:flex;gap:28px;align-items:flex-start;max-width:1280px}
+  .learn-main{flex:1;min-width:0}
+  .learn-layout .toc{position:sticky;top:72px;order:2;flex:0 0 250px;width:250px;max-height:calc(100vh - 88px);overflow-y:auto;margin:24px 0 0;padding:16px 18px;font-size:14px}
+  .learn-layout .toc ol{columns:1;margin:10px 0 0;padding:0;list-style:none}
+  .learn-layout .toc ol li{margin:5px 0;padding:6px 10px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:rgba(255,255,255,.035);font-size:13.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .15s,background .15s}
+  .learn-layout .toc ol li:hover{border-color:var(--blue);background:rgba(50,108,229,.14)}
+  .learn-layout .toc ol li a{display:block;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .learn-layout .toc ol li a:hover{color:var(--cyan)}
+  .learn-layout .toc ol li.done{border-left-color:var(--green)}
+  .learn-layout .toc ol li.todo-item{border-left-color:var(--orange);border-style:dashed;border-left-style:solid;color:var(--muted)}
+  .learn-layout .toc ol li.meta{border-left-color:var(--cyan)}
+  .learn-layout .toc .tn{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:4px;margin-right:7px;vertical-align:1px;background:rgba(50,108,229,.2);color:var(--cyan);white-space:nowrap}
+  .learn-layout .toc li.done .tn{background:rgba(72,187,120,.2);color:var(--green)}
+  .learn-layout .toc li.todo-item .tn{background:rgba(246,173,85,.2);color:var(--orange)}
+  .learn-layout .toc li small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .learn-layout .toc .dist{margin:16px 0 0;padding-top:12px;border-top:1px dashed var(--line);font-size:12px}
+  .learn-layout .toc .dist>b{display:block;margin-bottom:8px;color:var(--cyan);font-size:12.5px}
+  .learn-layout .toc .drow{display:flex;align-items:center;gap:6px;margin:5px 0}
+  .learn-layout .toc .drow .dl{flex:0 0 96px;white-space:nowrap;color:var(--txt)}
+  .learn-layout .toc .drow .db{flex:1;height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+  .learn-layout .toc .drow .db i{display:block;height:100%;border-radius:4px}
+  .learn-layout .toc .drow .dp{flex:0 0 30px;text-align:right;color:var(--muted)}
+  @media(max-width:960px){.learn-layout{flex-direction:column}.learn-layout .toc{position:static;order:0;width:auto;flex:auto;max-height:none;overflow:visible;margin:24px 0 8px}}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="wrap"><a class="home" href="index.html">← 返回首页</a><span class="crumb">K8S Web / 文档 / CKA 备考学习</span></div></div>
 <header class="doc wrap">
-  <h1>CKA 备考学习(Certified Kubernetes Administrator)<small>基于实操的认证 · 17 道题 / 限时 2 小时 · 真实集群环境解决实际问题 · 已精讲:题目 1(集群升级)、题目 2(RBAC)、题目 3(NetworkPolicy)、题目 5(Pod 日志)、题目 6(滚更/回滚)、题目 8(节点维护)· 模拟考场已录入 12 题,其余逐题持续更新</small></h1>
+  <h1>CKA 备考学习(Certified Kubernetes Administrator)<small>基于实操的认证 · 17 道题 / 限时 2 小时 · 真实集群环境解决实际问题 · 已精讲:题目 1(集群升级)、题目 2(RBAC)、题目 3(NetworkPolicy)、题目 5(Pod 日志)、题目 6(滚更/回滚)、题目 8(节点维护)、题目 17(ServiceAccount)、题目 14(Secret)· 模拟考场已录入 12 题,其余逐题持续更新</small></h1>
 </header>
-<div class="wrap">
-<nav class="toc"><b>目录</b><ol>
-  <li><a href="#c1">考试概览:17 道题考什么</a></li>
-  <li><a href="#c2">题目 1:Kubernetes 集群升级(★已精讲)</a></li>
-  <li><a href="#q2">题目 2:RBAC 权限绑定(★已精讲)</a></li>
-  <li><a href="#q3">题目 3:NetworkPolicy 网络隔离(★已精讲)</a></li>
-  <li><a href="#q5">题目 5:Pod 日志收集(logs/--previous)(★已精讲)</a></li>
-  <li><a href="#q6">题目 6:滚动更新与回滚(★已精讲)</a></li>
-  <li><a href="#q8">题目 8:节点维护 drain / cordon / uncordon(★已精讲)</a></li>
-  <li><a href="#c3">考试期间允许访问的官方文档</a></li>
-  <li><a href="#c4">17 道典型题目清单与备考建议</a></li>
-  <li><a href="#c5">动手模拟:搭建练习环境(kind/虚机/killer.sh)</a></li>
-</ol></nav>
+<div class="wrap learn-layout">
+<nav class="toc"><b>目录</b>
+  <ol>
+  <li class="done"><a href="#q2"><em class="tn">第 1 题</em>RBAC 权限绑定</a></li>
+  <li class="done"><a href="#q17"><em class="tn">第 2 题</em>ServiceAccount 最小权限</a></li>
+  <li class="done"><a href="#q14"><em class="tn">第 3 题</em>Secret</a></li>
+  <li class="done"><a href="#q3"><em class="tn">第 4 题</em>NetworkPolicy</a></li>
+  <li class="done"><a href="#q6"><em class="tn">第 5 题</em>滚动更新与回滚</a></li>
+  <li class="done"><a href="#q5"><em class="tn">第 6 题</em>Pod 日志收集</a></li>
+  <li class="done"><a href="#q8"><em class="tn">第 7 题</em>节点维护 drain</a></li>
+  <li class="todo-item"><em class="tn">第 8 题</em>Service 修正</li>
+  <li class="todo-item"><em class="tn">第 9 题</em>PV / PVC</li>
+  <li class="todo-item"><em class="tn">第 10 题</em>etcd 快照备份</li>
+  <li class="todo-item"><em class="tn">第 11 题</em>静态 Pod</li>
+  <li class="todo-item"><em class="tn">第 12 题</em>控制面修复</li>
+  <li class="todo-item"><em class="tn">第 13 题</em>待录入</li>
+  <li class="todo-item"><em class="tn">第 14 题</em>待录入</li>
+  <li class="todo-item"><em class="tn">第 15 题</em>待录入</li>
+  <li class="todo-item"><em class="tn">第 16 题</em>待录入</li>
+  <li class="todo-item"><em class="tn">第 17 题</em>待录入</li>
+  </ol>
+  <div class="dist">
+    <b>五大领域分布(满分 100 · 及格 66)</b>
+    <div class="drow"><span class="dl">🔴 故障排查</span><span class="db"><i style="width:100%;background:var(--red)"></i></span><span class="dp">30%</span></div>
+    <div class="drow"><span class="dl">🔵 集群架构</span><span class="db"><i style="width:83%;background:var(--blue)"></i></span><span class="dp">25%</span></div>
+    <div class="drow"><span class="dl">🟢 服务与网络</span><span class="db"><i style="width:67%;background:var(--green)"></i></span><span class="dp">20%</span></div>
+    <div class="drow"><span class="dl">🟣 工作负载/调度</span><span class="db"><i style="width:50%;background:var(--purple)"></i></span><span class="dp">15%</span></div>
+    <div class="drow"><span class="dl">🟠 存储</span><span class="db"><i style="width:33%;background:var(--orange)"></i></span><span class="dp">10%</span></div>
+  </div>
+</nav>
+<main class="learn-main">
 
 <section id="c1">
   <h2><span class="no">C1</span>考试概览:17 道题都考什么?</h2>
@@ -128,69 +169,8 @@
   <p>了解这个分布能帮你更好地分配复习精力:<b>故障排查(30%)+ 集群架构(25%)两项占一半以上</b>,是备考主战场。</p>
   <div class="tip"><b>💡 关键提示:</b>17 道题是<b>题库变体</b> —— 具体参数(命名空间、标签、版本号)每次考试都会变化,但核心知识点和解题思路不变。<b>切勿死记硬背命令,务必理解原理并熟练操作。</b></div>
 </section>
-<section id="c2">
-  <h2><span class="no">C2</span>题目 1:Kubernetes 集群升级 ★已精讲</h2>
-  <p>这正是<b>集群架构领域的核心考点</b>。考试会要求你将现有集群(如 1.31.0)的<b>主节点升级到指定新版本(如 1.31.1)</b>。</p>
-  <div class="warn"><b>⚠️ 核心原则:控制平面优先,逐个升级。</b>绝对不能先升级工作节点,必须遵循 <b>控制平面 → 工作节点(逐个)</b> 的顺序。考试通常只要求升级主节点。</div>
-
-  <h3>升级流程总览(10 步)</h3>
-  <pre><code>①切上下文 ─▶ ②排水master ─▶ ③SSH+提权 ─▶ ④解锁版本包 ─▶ ⑤装指定版本包
-                                                              │
-⑩验证版本 ◀─ ⑨解除排水 ◀─ ⑧重启kubelet ◀─ ⑦重新锁定包 ◀─ ⑥升级控制平面</code></pre>
-
-  <h3>每步详细命令与说明(考试必练)</h3>
-  <pre><code># ────────── 1. 切换集群上下文 ──────────
-# 考试环境有多个集群,必须先切换到题目要求的集群(如 xk8s)
-kubectl config use-context xk8s
-
-# ────────── 2. 排水主节点 ──────────
-# 将节点标记为不可调度,并驱逐其上的 Pod(除 DaemonSet 管理的 Pod 外)
-kubectl drain master --ignore-daemonsets
-
-# ────────── 3. 登录主节点并提权 ──────────
-# 使用题目提供的 SSH 命令登录,并切换到 root 权限
-ssh master
-sudo -i
-
-# ────────── 4. 解锁版本包 ──────────
-# Ubuntu 系统使用 apt-mark 来管理包版本
-apt-mark unhold kubeadm kubelet kubectl
-
-# ────────── 5. 更新软件源并安装指定版本 ──────────
-# 确保安装与目标版本匹配的包(版本号必须精确到 -1.1 这种完整后缀)
-apt-get update
-apt-get install kubeadm=1.31.1-1.1 kubelet=1.31.1-1.1 kubectl=1.31.1-1.1
-
-# ────────── 6. 升级控制平面组件(★核心步骤)──────────
-# --etcd-upgrade=false 表示不升级 etcd
-kubeadm upgrade apply v1.31.1 --etcd-upgrade=false
-
-# ────────── 7. 重新锁定版本包 ──────────
-# 防止后续意外升级
-apt-mark hold kubeadm kubelet kubectl
-
-# ────────── 8. 重启 kubelet 服务 ──────────
-# 使新的 kubelet 配置生效
-systemctl daemon-reload
-systemctl restart kubelet
-
-# ────────── 9. 退出主节点并解除排水 ──────────
-# 返回到你的考试终端,解除节点的不可调度状态
-exit
-kubectl uncordon master
-
-# ────────── 10. 最终验证 ──────────
-# 检查节点状态,确认版本已更新且节点 Ready
-kubectl get nodes
-# NAME     STATUS   ROLES           AGE   VERSION
-# master   Ready    control-plane   10d   v1.31.1   ← 版本已更新 + Ready 即完成</code></pre>
-
-  <div class="warn"><b>⚠️ 注意:</b>考试环境可能使用不同的包管理器(如 <code>yum</code>)或 Kubernetes 发行版,但<b>核心逻辑和顺序不变</b> —— 切上下文 → drain → 升级 kubeadm/kubelet/kubectl 三件套 → kubeadm upgrade apply → uncordon → 验证。务必在模拟环境中反复练习。</div>
-  <div class="tip"><b>💡 两个高频丢分点:</b>① <code>apt-get install</code> 忘写精确版本号后缀(<code>=1.31.1-1.1</code>)装成最新版,直接污染集群;② 升级完忘了 <code>kubectl uncordon</code>,节点一直 <code>NotReady/SchedulingDisabled</code> —— 最后 <code>kubectl get nodes</code> 看一眼 STATUS 列再交卷。</div>
-</section>
-
 <section id="q2">
-  <h2><span class="no">C2B</span>题目 2:RBAC —— 权限绑定(RoleBinding)★已精讲</h2>
+  <h2><span class="no">第 1 题</span>RBAC —— 权限绑定(RoleBinding)</h2>
   <p>集群架构领域(25%)高频题,几乎必考。先记住一张关系图:</p>
 <pre><code>谁(SA cicd-token)──套上──▶ 绑定(RoleBinding)──写着──▶ 权限(ClusterRole deployment-clusterrole)
 
@@ -260,8 +240,208 @@ kubectl get clusterrolebinding,rolebinding -A -o wide | findstr cicd-token</code
   <div class="tip"><b>💡 考试要全程手敲吗?</b>不用 —— <b>终端内可复制粘贴,从内嵌官方文档复制 YAML/示例粘进终端也允许</b>(官方鼓励,长 YAML 别手敲);禁止的只是从考试机<b>外部</b>带内容进来。策略:常用命令练成肌肉记忆手敲,长 YAML 从 kubernetes.io 复制后改名改字段。本解法已在 kind v1.31 集群实测通过(yes / no / no 三连验证)。</div>
 </section>
 
+<section id="q17">
+  <h2><span class="no">第 2 题</span>ServiceAccount + 最小权限 RBAC</h2>
+  <p>与第 1 题(RBAC)同根同源、互为对照:第 1 题练"RoleBinding 绑 ClusterRole 实现 ns 限定",本题练<b>标准 ns 内三件套</b>(Role + RoleBinding + SA),并把"最小权限"变成硬性判分点 —— <b>can-i 必须一 yes 一 no</b>,还要让 Pod 真用上这个 SA(<code>serviceAccountName</code>)。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 2 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
+  <pre><code>RBAC 四件套速查
+  Role               = ns 内"能做什么"(规则清单)
+  ClusterRole        = 全集群"能做什么"(集群级资源 / 想复用时)
+  RoleBinding        = 把 Role 或 ClusterRole 绑给人 —— ★只在绑定所在 ns 生效(绑 ClusterRole 也一样!)
+  ClusterRoleBinding = 绑谁谁全集群生效(用错 = 权限放大)
+"人"的三种写法:User(--user)/ Group(--group)/ ServiceAccount(--serviceaccount=ns:sa名)
+SA 在 RBAC 里的用户名固定格式:system:serviceaccount:&lt;ns&gt;:&lt;sa名&gt;  ← auth can-i --as 就靠它</code></pre>
+
+  <h3>考题(与考场页第 2 题同源)</h3>
+  <p>在命名空间 <code>sa-test</code> 中:① 创建 ServiceAccount <code>app-sa</code>;② 创建 Role <code>pod-reader</code>,允许对 <code>pods</code> 执行 <code>get、list、watch</code>;③ 创建 RoleBinding <code>app-sa-pod-reader</code> 把 Role 绑给该 SA;④ 验证最小权限:该 SA <b>能 list pods、不能 delete pods</b>;⑤ 创建 Pod <code>sa-pod</code>(busybox:1.36,sleep 3600)<b>以该 SA 身份运行</b>(<code>serviceAccountName: app-sa</code>)。</p>
+
+  <h3>模拟环境准备(★本题零造题 —— ns 存在即可,SA / Role / Binding / Pod 全是答案要建的)</h3>
+  <pre><code>kubectl create ns sa-test 2>$null     # 已存在会报 AlreadyExists,忽略
+kubectl get ns sa-test                # Active = 环境就绪(就这一步)</code></pre>
+
+  <h3>解法(答案):五步与题面①~⑤一一对应(本地 PS 实测通过)</h3>
+  <pre><code># ① ServiceAccount
+kubectl -n sa-test create serviceaccount app-sa
+
+# ② Role(verbs 刚好三件:get/list/watch —— ★多给 delete 就不是最小权限了)
+kubectl -n sa-test create role pod-reader --verb=get,list,watch --resource=pods
+
+# ③ RoleBinding(--serviceaccount 必须带 ns 前缀;★写成 app-sa 会静默失败)
+kubectl -n sa-test create rolebinding app-sa-pod-reader --role=pod-reader --serviceaccount=sa-test:app-sa
+
+# ④ 验证最小权限:一 yes 一 no 才算对(yes/yes = 权限给多了,CKA 一样算错)
+kubectl auth can-i list pods   -n sa-test --as=system:serviceaccount:sa-test:app-sa     # 期望 yes
+kubectl auth can-i delete pods -n sa-test --as=system:serviceaccount:sa-test:app-sa     # 期望 no
+
+# ⑤ Pod 以该 SA 身份运行(serviceAccountName 创建后不可改,一次写对)
+kubectl -n sa-test run sa-pod --image=busybox:1.36 --restart=Never --overrides='{"spec":{"serviceAccountName":"app-sa"}}' -- sleep 3600</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(长命令不用背):</b>④ can-i —— 文档搜索框输 <code>can-i</code> → <b>kubectl auth can-i</b> 参考页,Examples 第 3 条就是模板:<code>kubectl auth can-i list pods --as=system:serviceaccount:dev:foo -n prod</code>,把 dev→sa-test、foo→app-sa、prod→sa-test 改掉,再复制一行把 list 换 delete;③ rolebinding 同理(参考页示例 <code>--serviceaccount=monitoring:sa-dev</code>)。⑤ 的 <code>--overrides</code> <b>文档里没有现成示例</b>(只有参数说明),考场更稳的写法是 YAML:搜索 <b>Configure Service Accounts for Pods</b>,页里有 <code>spec.serviceAccountName: build-robot</code> 片段可抄 —— <code>kubectl -n sa-test run sa-pod --image=busybox:1.36 --restart=Never --dry-run=client -o yaml &gt; sa-pod.yaml</code> → vim 在 <code>spec:</code> 下加一行 <code>serviceAccountName: app-sa</code> → <code>kubectl apply -f sa-pod.yaml</code>(不用手敲引号 JSON,不会翻车);或更省事:直接抄「Concepts → Pods」页骨架改 3 处,见下方 ⑤-A / ⑤-B。</div>
+
+  <pre><code># ⑤-A docs 原模板(Concepts → Pods 首页,原样复制进 vi;9 行,不用背)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.14.2
+    ports:
+    - containerPort: 80</code></pre>
+
+  <pre><code># ⑤-B 改后(★ 加 2 行 / ← 改 3 处,容器名可改可不改):存为 sa-pod.yaml → kubectl apply -f sa-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sa-pod                        # ← 改:Pod 名(审计要看)
+  namespace: sa-test                  # ★ 加(可选;不加则 apply 时带 -n sa-test)
+spec:
+  serviceAccountName: app-sa          # ★ 加:唯一必加的一行,与 containers 对齐;单词抄「Configure Service Accounts for Pods」页(写成 serviceAccount: 是废弃别名,能跑但别用)
+  containers:
+  - name: sa-pod                      # ← 改(可不改)
+    image: busybox:1.36               # ← 改
+    command: ["sh", "-c", "sleep 1h"] # ← 改:ports 两行删掉换成这行,让容器常驻
+                                       #    等价写法:args: ["sleep", "3600"] / command: ["sleep", "1h"]
+                                       #    busybox 无 ENTRYPOINT → command/args 通用;nginx 等带 ENTRYPOINT 的镜像只能用 args
+# 本机:notepad sa-pod.yaml 粘贴保存;考场:vi sa-pod.yaml → i → 右键粘贴 → Esc → :wq
+kubectl apply -f sa-pod.yaml
+kubectl -n sa-test describe pod sa-pod | Select-String Service   # Service Account: app-sa = 对(本机 PS;考场 bash 换 | grep Service)
+kubectl -n sa-test get pod sa-pod -o yaml | Select-String serviceAccountName   # docs 原版查法(SA 页原话:get pod -o yaml 看 spec.serviceAccountName)</code></pre>
+
+  <h3>验证三连(评分系统干的事,提前人肉做)</h3>
+  <pre><code>kubectl -n sa-test get sa,role,rolebinding        # 期望:三个对象都在
+kubectl auth can-i list pods   -n sa-test --as=system:serviceaccount:sa-test:app-sa     # 期望:yes
+kubectl auth can-i delete pods -n sa-test --as=system:serviceaccount:sa-test:app-sa     # 期望:no
+kubectl -n sa-test describe pod sa-pod | Select-String Service   # 期望:Service Account: app-sa(Pod 真用上了这个 SA;考场 bash 用 | grep Service;docs 原版是 get pod -o yaml 看 serviceAccountName)
+kubectl -n sa-test get rolebinding app-sa-pod-reader -o yaml   # can-i 出 no/no 时查:roleRef.name 和 subjects 是否写对(create 成功 ≠ 对,参数粘在一起会静默建出空绑定)</code></pre>
+
+  <h3>恢复现场 = 就地重置(反复刷题用;★不删 ns,避开 Terminating 卡顿;顺带清手滑建到 default 的残留)</h3>
+  <pre><code># ── 一键重置(2>$null = 没有也不报错)──
+kubectl -n sa-test delete pod,rolebinding,role,sa --all --force --grace-period=0 2>$null   # sa-test 四件全清(ns 保留)
+kubectl -n default delete role/pod-reader rolebinding/app-sa-pod-reader sa/app-sa pod/sa-pod --force --grace-period=0 2>$null   # ★通杀:漏 -n 建到 default 的同名对象点名清(default 禁止 --all,会误杀别的题的 Pod)
+Remove-Item sa-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(kubectl 管不了本地文件;考场 bash:rm -f sa-pod.yaml)
+# ── 白纸自查 ──
+kubectl -n sa-test get pod,sa,role,rolebinding   # No resources found = 干净
+kubectl get role pod-reader -A 2>$null            # 无输出 = default 残留也清了</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>Role 是"能力清单",Binding 是"发给谁、在哪生效";RoleBinding 即使引用 ClusterRole,权限也只在绑定所在 ns 生效(这就是第 1 题 "limited to namespace" 的解法)。ServiceAccount 是给"程序"用的身份,Pod 通过 <code>serviceAccountName</code> 领取它,kubelet 把 token 投射进 Pod —— 容器里用这个 token 访问 apiserver 时,走的就是这套 RBAC 判定。完整考试化练习(8 项一键审计,连"Pod 有没有真用 SA"都查)进 <a href="k8s-cka-exam.html">模拟考场第 2 题</a>。</div>
+</section>
+
+<section id="q14">
+  <h2><span class="no">第 3 题</span>Secret —— 创建 + envFrom 注入环境变量</h2>
+  <p>存储领域(10%)的送分题型:变体只有三种姿势 —— <b>envFrom 整体注入 / env 单键 / 当卷挂载</b>,全部出自同一张官方页面,记一条 create 命令 + 一段 11 行 YAML 就够。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 3 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
+  <pre><code>Secret 速查
+  创建   kubectl create secret generic &lt;名&gt; --from-literal=key=value --from-literal=key2=value2   (自动 base64,不用手算)
+         --from-file=key=./xx.txt(文件内容当值)/ --from-env-file=./env.txt(每行 KEY=VAL 整文件收)/ --dry-run=client -o yaml(看生成的 data)
+  类型   generic(Opaque,默认,任意键值)/ tls(--cert --key,给 Ingress 用)/ docker-registry(--docker-server --docker-username --docker-password,给 imagePullSecrets 用)
+  注入   envFrom(整体:键名 = 变量名)/ env.valueFrom.secretKeyRef(单键,变量名自定)/ volumes.secret + volumeMounts(卷:文件名 = 键名,内容自动解码)
+  ★base64 只是编码不是加密;注入到容器时自动还原成明文 —— 容器里 echo / cat 出来的就是原文</code></pre>
+
+  <h3>考题(与考场页第 3 题同源)</h3>
+  <p>在命名空间 <code>secret-test</code> 中:① 创建 Secret <code>db-creds</code>(generic),含 <code>username=admin</code>、<code>password=S3cret</code> 两个键;② 创建 Pod <code>secret-pod</code>(busybox:1.36,<code>sleep 3600</code>),用 <b>envFrom</b> 把该 Secret 整体注入为环境变量;③ 进容器执行 <code>echo $password</code> 应输出 <code>S3cret</code>。</p>
+
+  <h3>模拟环境准备(★零造题 —— ns 存在即可,Secret / Pod 全是答案要建的)</h3>
+  <pre><code>kubectl create ns secret-test 2&gt;$null     # 已存在会报 AlreadyExists,忽略
+kubectl get ns secret-test                # Active = 环境就绪(就这一步)</code></pre>
+
+  <h3>解法(答案):三步与题面①~③一一对应(本地实测通过)</h3>
+  <pre><code># ① Secret:两个 --from-literal = 两个键(★键名照题面小写 password / username,写成 pass/user 审计直接红)
+kubectl -n secret-test create secret generic db-creds --from-literal=username=admin --from-literal=password=S3cret
+kubectl -n secret-test get secret db-creds                                  # 自查:TYPE=Opaque DATA=2(describe 只显示字节数,故意不露明文)
+
+# ② Pod:envFrom 没有现成的 kubectl run 参数 → 抄 docs 模板改 4 处(见下方 ②-A / ②-B),存为 secret-pod.yaml
+kubectl apply -f secret-pod.yaml -o name     # 期望输出 pod/secret-pod(-o name 顺带验名:出 pod/nginx = 没改名)
+
+# ③ 进容器验证(★变量名 = 键名 → 小写 $password;写成 $PASSWORD 得到空行,不是报错)
+kubectl -n secret-test exec secret-pod -- sh -c 'echo $password'   # 期望:S3cret
+kubectl -n secret-test exec secret-pod -- sh -c 'echo $username'   # 期望:admin</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(长命令不用背):</b>① 搜索框输 <b>Managing Secrets using kubectl</b> → 「Create a Secret」→ 「Use raw data」:<code>kubectl create secret generic db-user-pass --from-literal=username=admin --from-literal=password='S!B\*d$zDsb='</code>,改 2 处:db-user-pass→db-creds、密码→S3cret。带 <code>$ ! * =</code> 的值<b>用单引号包</b> —— bash 和 PowerShell 里单引号都是字面量,双引号会把 <code>$</code> 当变量吃掉(docs 原话:不用转义,单引号即可)。② 搜索 <b>Distribute Credentials Securely Using Secrets</b> → 拉到最底「Configure all key-value pairs in a Secret as container environment variables」,那段 Pod YAML 就是 envFrom 原模板(见 ②-A);同一页上半部分「Create a Pod that has access to the secret data through a Volume」是卷姿势原模板(见变体 B)。</div>
+
+  <pre><code># ②-A docs 原模板(Distribute Credentials Securely Using Secrets 页最底部 envFrom 示例;11 行,原样复制进 vi)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: envfrom-secret
+spec:
+  containers:
+  - name: envars-test-container
+    image: nginx
+    envFrom:
+    - secretRef:
+        name: test-secret</code></pre>
+
+  <pre><code># ②-B 改后(★ 加 2 行 / ← 改 4 处):存为 secret-pod.yaml → kubectl apply -f secret-pod.yaml -o name
+apiVersion: v1
+kind: Pod
+metadata:
+  name: secret-pod                       # ← 改:Pod 名(审计要看)
+  namespace: secret-test                 # ★ 加(可选;不加则 apply 时带 -n secret-test)
+spec:
+  containers:
+  - name: secret-pod                     # ← 改(可不改)
+    image: busybox:1.36                  # ← 改
+    command: ["sleep", "3600"]           # ★ 加:常驻(题面 sleep 3600;写 args: ["sleep", "3600"] 等价)
+    envFrom:
+    - secretRef:
+        name: db-creds                   # ← 改:Secret 名(写错 Pod 卡 ContainerCreating,describe 看 Events:secret not found)
+# 本机:notepad secret-pod.yaml 粘贴保存;考场:vi secret-pod.yaml → i → 右键粘贴 → Esc → :wq
+kubectl apply -f secret-pod.yaml -o name                           # pod/secret-pod = 对
+kubectl -n secret-test exec secret-pod -- sh -c 'echo $password'  # S3cret(本机 PS 也用单引号 —— 双引号会让 PS 先把 $password 展开成空)</code></pre>
+
+  <h3>验证三连(评分系统干的事,提前人肉做)</h3>
+  <pre><code>kubectl -n secret-test get secret db-creds                                       # 期望:Opaque  DATA=2
+kubectl -n secret-test get secret db-creds -o jsonpath='{.data.password}'        # 期望:UzNjcmV0(base64 的 S3cret;考场 bash 解码:| base64 -d)
+kubectl -n secret-test exec secret-pod -- sh -c 'echo $password'                 # 期望:S3cret(变量名 = 键名,小写)
+kubectl -n secret-test exec secret-pod -- env | Select-String 'password|username' # 排查:容器里全部相关变量一眼看(考场 bash:| grep -i -E 'password|username')
+# 本机 PS 解码 base64:[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('UzNjcmV0'))   → S3cret</code></pre>
+
+  <div class="warn"><b>⚠️ 实测翻车点(三个都是静默的,做完必 exec 一次):</b>① <b>变量名大小写</b> —— envFrom 的变量名就是 Secret 键名,键是 <code>password</code> 则变量是 <code>$password</code>;<code>echo $PASSWORD</code> 输出空行(本机实测为空),不是 Secret 建错。② <b>双引号坑</b> —— <code>sh -c "echo $password"</code> 在 PowerShell 里 PS 先把 <code>$password</code> 展开成空再传给容器(bash 同理)→ 永远空行;<b>单引号</b>才让变量在容器里展开。③ <b>键名手滑</b> —— <code>--from-literal=pass=…</code> 创建照样成功、DATA 也是 2,但审计 ②③ 红;<code>get secret -o jsonpath='{.data}'</code> 一眼看清键名。</div>
+
+  <h3>题库变体(同一页文档的另外两种注入姿势 + 两个常考变体,认字段就行)</h3>
+  <pre><code># 变体 A:单键注入(env 变量名可自定,与键名无关)
+    env:
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: db-creds
+          key: password
+# 变体 B:当卷挂载(文件名 = 键名,内容自动解码;Secret 改了卷内容会延迟自动刷新,env 不会 —— 要重启 Pod)
+    volumeMounts:
+    - name: creds
+      mountPath: /etc/creds
+      readOnly: true
+  volumes:
+  - name: creds
+    secret:
+      secretName: db-creds
+  # 验证:kubectl -n secret-test exec &lt;pod&gt; -- cat /etc/creds/password   → S3cret(本机实测:ls 看到 password / username 两个文件)
+# 变体 C:YAML 建 Secret —— data 的值必须 base64;用 stringData 写明文更省事(apply 后自动转存 data)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-creds
+  namespace: secret-test
+type: Opaque
+stringData:
+  username: admin
+  password: S3cret
+# 变体 D:tls / docker-registry 两类专用 Secret
+kubectl create secret tls my-tls --cert=tls.crt --key=tls.key                                     # Ingress 的 TLS
+kubectl create secret docker-registry my-reg --docker-server=... --docker-username=... --docker-password=...   # 私有仓库;Pod spec.imagePullSecrets 引用</code></pre>
+
+  <h3>恢复现场 = 就地重置(反复刷题用;本题就一个 ns,整 ns 删最省事)</h3>
+  <pre><code># ── 一键全清 ──
+kubectl delete ns secret-test              # 要等里面 Pod Terminating 走完才返回(本机实测约 45 秒,别急)
+Remove-Item secret-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f secret-pod.yaml)
+# ── 白纸自查 ──
+kubectl get ns secret-test                 # NotFound = 干净</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>Secret 是一个键值对小仓库 —— 存储时 base64 <b>编码</b>(不是加密,etcd 默认明文,开 Encryption at Rest 才真加密),注入容器时自动还原明文:envFrom 的键名直接当变量名,卷挂载的键名当文件名。kubelet 只把 Pod 用到的 Secret 送到它所在节点的 tmpfs,Pod 删了就清。完整考试化练习(6 项一键审计,连"容器里 echo 的明文对不对"都查)进 <a href="k8s-cka-exam.html">模拟考场第 3 题</a>。</div>
+</section>
+
 <section id="q3">
-  <h2><span class="no">C2D</span>题目 3:NetworkPolicy —— 网络隔离"先全封,再放行" ★已精讲</h2>
+  <h2><span class="no">第 4 题</span>NetworkPolicy —— 网络隔离"先全封,再放行"</h2>
   <p>服务与网络领域(20%)经典题。前两题 RBAC 管"谁能调 API",这题管"谁能连流量"——<b>思路大反转:RBAC 是给权限,NetworkPolicy 是先全封、再放行</b>。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 4 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套)。</p>
   <pre><code>被管控 Pod(backend,app=backend)一旦被 NetworkPolicy 选中:
   入方向 ──▶ 默认全拒(★没有规则 = 拒绝,不是放行!)
@@ -356,8 +536,67 @@ kubectl -n secure get pods -o wide                      # 4 个 Pod 全 Running 
   <div class="tip"><b>💡 原理一句话:</b>NetworkPolicy 是<b>白名单模型</b> —— Pod 一被策略选中,入方向默认全拒,规则只负责"开孔"(谁、什么端口);没被任何策略选中的 Pod 完全不受影响。它管<b>数据面流量</b>(Pod↔Pod),不管 API 面(那是 RBAC 的地盘);对经 Service 的流量照样生效(流量最终落到后端 Pod IP)。完整考试化练习(含 9 项一键审计,首项就查 Calico)进 <a href="k8s-cka-exam.html">模拟考场第 4 题</a>。</div>
 </section>
 
+<section id="q6">
+  <h2><span class="no">第 5 题</span>Deployment 滚动更新与回滚</h2>
+  <p>工作负载与调度领域(15%)经典题 —— <b>改镜像 → 看滚完 → 按修订号回滚</b>,一条命令链走完。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 5 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
+  <pre><code>改镜像(set image)─▶ 滚动出Pod(新RS)─▶ 历史自动记 revision
+        ▲                                    │
+        └──── rollout undo --to-revision=N ───┘   ← ★默认 undo 只回上一版,指定版本必带 N</code></pre>
+
+  <h3>考题(与考场页第 5 题同源)</h3>
+  <p>在<b>已存在的</b>命名空间 <code>gitops</code> 中,对 Deployment <code>frontend</code>(当前镜像 <code>nginx:1.25</code>,已有 3 个修订版本)执行:① 将 Deployment 的镜像更新为 <code>nginx:1.26</code>;② 确认本次滚动更新完成;③ 将 Deployment 回滚到修订版本 <code>2</code>;④ 最终运行的镜像应恢复为 <code>nginx:1.24</code>。</p>
+
+  <h3>模拟环境准备(★kind 造题 —— 这段<b>不是答题</b>!是替考试环境预置"已有 3 个修订版本"的现场;真实考试里环境自带、直接从下方"解法"开始)</h3>
+  <pre><code># ⓪ 一次性(kind 离线集群,四档 nginx 不先灌,做题时新 Pod 会卡 ContainerCreating 十来分钟;末尾 💡tip 有提速原理):
+#   (若 kind load 报 "ctr: content digest … not found" → 修法见 第 6 题 的 ⓪ ⚠,通用)
+docker pull nginx:1.23; docker pull nginx:1.24; docker pull nginx:1.25; docker pull nginx:1.26
+kind load docker-image nginx:1.23 nginx:1.24 nginx:1.25 nginx:1.26 --name cka
+kubectl create ns gitops
+kubectl -n gitops create deployment frontend --image=nginx:1.23      # rev1(★容器名自动=镜像名 nginx,与 deployment 名无关)
+kubectl -n gitops set image deployment/frontend nginx=nginx:1.24  # rev2 ← 回滚目标(容器名 nginx,写 frontend 必报错)
+kubectl -n gitops set image deployment/frontend nginx=nginx:1.25  # rev3 = 当前
+kubectl -n gitops rollout history deployment/frontend   # 确认 3 个修订,题目从这开始</code></pre>
+
+  <div class="tip"><b>💡 镜像拉得慢/卡 ContainerCreating(kind 国内网络高频坑,★实测):</b><code>set image</code> 后新 Pod 卡 ContainerCreating 十来分钟 = 节点在拉 docker.io 镜像。提速神器 —— 宿主机先拉好,一次性灌进 kind 节点(集群内不再走网络,滚动秒级完成):
+<pre><code>docker pull nginx:1.23; docker pull nginx:1.24; docker pull nginx:1.25; docker pull nginx:1.26
+kind load docker-image nginx:1.23 nginx:1.24 nginx:1.25 nginx:1.26 --name cka   # 集群名不符时 kind get clusters 查</code></pre></div>
+
+  <h3>解法:三条命令(本地 PS 实测通过)</h3>
+  <pre><code># ① 改镜像(★"容器名=镜像",容器名≠deployment 名,变体题两者常不同,先看一眼)
+kubectl -n gitops get deploy frontend -o wide                 # 先看当前镜像
+kubectl -n gitops describe deploy frontend                    # ← 容器名在 Pod Template → Containers: 段(★命令最短好记;本题=nginx,不是 deployment 名!)
+kubectl -n gitops set image deployment/frontend nginx=nginx:1.26     # ★容器名 nginx(=create 时镜像名)
+# ② 等滚动完成(看到 successfully rolled out 再动,别发完命令就走)
+kubectl -n gitops rollout status deployment/frontend
+# ③ 回滚到指定修订(★必须带 --to-revision=2:默认 undo 只回上一版 1.25,回不到 1.24)
+kubectl -n gitops rollout undo deployment/frontend --to-revision=2</code></pre>
+
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <code>rollout undo</code> 不带 <code>--to-revision</code> = 回到<b>上一版</b>(本题即 1.25)—— 结果镜像不对,<b>整题 0 分</b>;先 <code>rollout history</code> 看清目标修订号再 undo。② <code>set image</code> 的"容器名"写错 → 报 <code>error: unable to find container named "frontend"</code>(<b>★实测高频,就发生在造题这步</b>:create deployment 的默认容器名 = <b>镜像名</b>,本题现场是 <code>nginx</code>,跟 deployment 名 frontend 无关)—— 好在是硬报错、集群啥也没改,<code>get deploy -o jsonpath='{.spec.template.spec.containers[*].name}'</code> 查到真名重跑即可;更危险的是 deployment 名打错却输出 <code>image updated</code> —— 老规矩,看输出前缀认对象。③ 改完镜像不等 <code>rollout status</code> 就 undo,滚动半路改道,最终修订号对不上。④ 本题初始就有 3 个 revision —— 别把"历史里躺着 1.23/1.24"当成自己做错了什么,那是题目预置的。</div>
+
+  <h3>验证三连(评分系统干的事,提前人肉做)</h3>
+  <pre><code>kubectl -n gitops get deploy frontend -o jsonpath='{.spec.template.spec.containers[0].image}'   # 期望 nginx:1.24
+kubectl -n gitops get deploy frontend -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}'   # 期望 5
+kubectl -n gitops rollout history deployment/frontend   # 期望 4 个修订:1/3/4/5(★rev2 被 undo 顶替为 5,消失是正常!)
+kubectl -n gitops rollout history deployment/frontend --revision=5   # ↑ 看指定修订的镜像(Pod Template 里 Image: nginx:1.24)</code></pre>
+
+  <h3>恢复现场 = 就地重置(反复刷题用;★不删 ns —— 先删 deploy 再强删残留 Pod,全部秒级)</h3>
+  <pre><code># ── 一键重置(2>$null = 没有也不报错)──
+kubectl -n gitops delete deployment frontend 2>$null
+kubectl -n gitops delete pods --all --force --grace-period=0 2>$null
+# ── 白纸自查(资源为空 = 干净;ns 保持 Active 是正常的)──
+kubectl -n gitops get deploy,pods        # No resources found = 干净
+# ── 出题 / 重刷出题(首次也跑这段;镜像节点能自拉,免灌)──
+kubectl create ns gitops 2>$null          # 已存在会报 AlreadyExists,忽略
+kubectl -n gitops create deployment frontend --image=nginx:1.23      # rev1
+kubectl -n gitops set image deployment/frontend nginx=nginx:1.24  # rev2 ← 回滚目标(★容器名 nginx)
+kubectl -n gitops set image deployment/frontend nginx=nginx:1.25  # rev3 = 当前
+kubectl -n gitops rollout history deployment/frontend   # 3 个修订 = 出题完成</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>每次 <code>set image</code> 都会生成一个<b>新 ReplicaSet</b>,旧 RS 保留(副本缩到 0)= revision 历史;<code>undo</code> 不是删除也不是切换,而是把目标 RS 的<b>模板重新应用成新 revision</b>(修订号只增不减)—— 若该模板与某个旧 RS 完全一致(回滚必然如此),控制器会<b>直接复用那个 RS</b> 并把它的 revision 注解改成新号:所以实测 history 显示 <b>1/3/4/5</b>(rev2 被顶替成 5,"消失"是正常现象、不是历史丢了),当前修订号是 <b>5</b> 而不是 2。完整考试化练习(含 6 项一键审计)请进 <a href="k8s-cka-exam.html">模拟考场第 5 题</a>。</div>
+</section>
+
 <section id="q5">
-  <h2><span class="no">C2E</span>题目 5:Pod 日志收集 —— logs / --previous / 重定向 ★已精讲</h2>
+  <h2><span class="no">第 6 题</span>Pod 日志收集 —— logs / --previous / 重定向</h2>
   <p>故障排查领域(30%,<b>权重最高</b>)里最"白给"的题 —— 但丢分基本都丢在 <b>--previous</b>。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 6 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
   <pre><code>容器日志(kubectl logs 只读 stdout/stderr 落盘的那份)──┬─ 当前这一世:logs logger
                                                           └─ ★上一世(已死):logs logger --previous ← 重启过才有,判分就卡这条!
@@ -460,67 +699,8 @@ kubectl -n pod-log get pod logger -o wide      # STATUS=Running 且 RESTARTS=1 =
   <div class="tip"><b>💡 原理一句话:</b>kubelet 把每个容器的 stdout/stderr 落到节点目录,容器死了日志文件还在 —— <code>logs</code> 读当前这份、<code>--previous</code> 切到上一份,是"这一世/上一世"的维度,不是 <code>--since</code> 那种时间窗。完整考试化练习(7 项一键审计,连"旧在前新在后"的顺序都查)进 <a href="k8s-cka-exam.html">模拟考场第 6 题</a>。</div>
 </section>
 
-<section id="q6">
-  <h2><span class="no">C2C</span>题目 6:Deployment 滚动更新与回滚 ★已精讲</h2>
-  <p>工作负载与调度领域(15%)经典题 —— <b>改镜像 → 看滚完 → 按修订号回滚</b>,一条命令链走完。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 5 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
-  <pre><code>改镜像(set image)─▶ 滚动出Pod(新RS)─▶ 历史自动记 revision
-        ▲                                    │
-        └──── rollout undo --to-revision=N ───┘   ← ★默认 undo 只回上一版,指定版本必带 N</code></pre>
-
-  <h3>考题(与考场页第 5 题同源)</h3>
-  <p>在<b>已存在的</b>命名空间 <code>gitops</code> 中,对 Deployment <code>frontend</code>(当前镜像 <code>nginx:1.25</code>,已有 3 个修订版本)执行:① 将 Deployment 的镜像更新为 <code>nginx:1.26</code>;② 确认本次滚动更新完成;③ 将 Deployment 回滚到修订版本 <code>2</code>;④ 最终运行的镜像应恢复为 <code>nginx:1.24</code>。</p>
-
-  <h3>模拟环境准备(★kind 造题 —— 这段<b>不是答题</b>!是替考试环境预置"已有 3 个修订版本"的现场;真实考试里环境自带、直接从下方"解法"开始)</h3>
-  <pre><code># ⓪ 一次性(kind 离线集群,四档 nginx 不先灌,做题时新 Pod 会卡 ContainerCreating 十来分钟;末尾 💡tip 有提速原理):
-#   (若 kind load 报 "ctr: content digest … not found" → 修法见 题目 5 的 ⓪ ⚠,通用)
-docker pull nginx:1.23; docker pull nginx:1.24; docker pull nginx:1.25; docker pull nginx:1.26
-kind load docker-image nginx:1.23 nginx:1.24 nginx:1.25 nginx:1.26 --name cka
-kubectl create ns gitops
-kubectl -n gitops create deployment frontend --image=nginx:1.23      # rev1(★容器名自动=镜像名 nginx,与 deployment 名无关)
-kubectl -n gitops set image deployment/frontend nginx=nginx:1.24  # rev2 ← 回滚目标(容器名 nginx,写 frontend 必报错)
-kubectl -n gitops set image deployment/frontend nginx=nginx:1.25  # rev3 = 当前
-kubectl -n gitops rollout history deployment/frontend   # 确认 3 个修订,题目从这开始</code></pre>
-
-  <div class="tip"><b>💡 镜像拉得慢/卡 ContainerCreating(kind 国内网络高频坑,★实测):</b><code>set image</code> 后新 Pod 卡 ContainerCreating 十来分钟 = 节点在拉 docker.io 镜像。提速神器 —— 宿主机先拉好,一次性灌进 kind 节点(集群内不再走网络,滚动秒级完成):
-<pre><code>docker pull nginx:1.23; docker pull nginx:1.24; docker pull nginx:1.25; docker pull nginx:1.26
-kind load docker-image nginx:1.23 nginx:1.24 nginx:1.25 nginx:1.26 --name cka   # 集群名不符时 kind get clusters 查</code></pre></div>
-
-  <h3>解法:三条命令(本地 PS 实测通过)</h3>
-  <pre><code># ① 改镜像(★"容器名=镜像",容器名≠deployment 名,变体题两者常不同,先看一眼)
-kubectl -n gitops get deploy frontend -o wide                 # 先看当前镜像
-kubectl -n gitops describe deploy frontend                    # ← 容器名在 Pod Template → Containers: 段(★命令最短好记;本题=nginx,不是 deployment 名!)
-kubectl -n gitops set image deployment/frontend nginx=nginx:1.26     # ★容器名 nginx(=create 时镜像名)
-# ② 等滚动完成(看到 successfully rolled out 再动,别发完命令就走)
-kubectl -n gitops rollout status deployment/frontend
-# ③ 回滚到指定修订(★必须带 --to-revision=2:默认 undo 只回上一版 1.25,回不到 1.24)
-kubectl -n gitops rollout undo deployment/frontend --to-revision=2</code></pre>
-
-  <div class="warn"><b>⚠️ 实测翻车点:</b>① <code>rollout undo</code> 不带 <code>--to-revision</code> = 回到<b>上一版</b>(本题即 1.25)—— 结果镜像不对,<b>整题 0 分</b>;先 <code>rollout history</code> 看清目标修订号再 undo。② <code>set image</code> 的"容器名"写错 → 报 <code>error: unable to find container named "frontend"</code>(<b>★实测高频,就发生在造题这步</b>:create deployment 的默认容器名 = <b>镜像名</b>,本题现场是 <code>nginx</code>,跟 deployment 名 frontend 无关)—— 好在是硬报错、集群啥也没改,<code>get deploy -o jsonpath='{.spec.template.spec.containers[*].name}'</code> 查到真名重跑即可;更危险的是 deployment 名打错却输出 <code>image updated</code> —— 老规矩,看输出前缀认对象。③ 改完镜像不等 <code>rollout status</code> 就 undo,滚动半路改道,最终修订号对不上。④ 本题初始就有 3 个 revision —— 别把"历史里躺着 1.23/1.24"当成自己做错了什么,那是题目预置的。</div>
-
-  <h3>验证三连(评分系统干的事,提前人肉做)</h3>
-  <pre><code>kubectl -n gitops get deploy frontend -o jsonpath='{.spec.template.spec.containers[0].image}'   # 期望 nginx:1.24
-kubectl -n gitops get deploy frontend -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}'   # 期望 5
-kubectl -n gitops rollout history deployment/frontend   # 期望 4 个修订:1/3/4/5(★rev2 被 undo 顶替为 5,消失是正常!)
-kubectl -n gitops rollout history deployment/frontend --revision=5   # ↑ 看指定修订的镜像(Pod Template 里 Image: nginx:1.24)</code></pre>
-
-  <h3>恢复现场 = 就地重置(反复刷题用;★不删 ns —— 先删 deploy 再强删残留 Pod,全部秒级)</h3>
-  <pre><code># ── 一键重置(2>$null = 没有也不报错)──
-kubectl -n gitops delete deployment frontend 2>$null
-kubectl -n gitops delete pods --all --force --grace-period=0 2>$null
-# ── 白纸自查(资源为空 = 干净;ns 保持 Active 是正常的)──
-kubectl -n gitops get deploy,pods        # No resources found = 干净
-# ── 出题 / 重刷出题(首次也跑这段;镜像节点能自拉,免灌)──
-kubectl create ns gitops 2>$null          # 已存在会报 AlreadyExists,忽略
-kubectl -n gitops create deployment frontend --image=nginx:1.23      # rev1
-kubectl -n gitops set image deployment/frontend nginx=nginx:1.24  # rev2 ← 回滚目标(★容器名 nginx)
-kubectl -n gitops set image deployment/frontend nginx=nginx:1.25  # rev3 = 当前
-kubectl -n gitops rollout history deployment/frontend   # 3 个修订 = 出题完成</code></pre>
-
-  <div class="tip"><b>💡 原理一句话:</b>每次 <code>set image</code> 都会生成一个<b>新 ReplicaSet</b>,旧 RS 保留(副本缩到 0)= revision 历史;<code>undo</code> 不是删除也不是切换,而是把目标 RS 的<b>模板重新应用成新 revision</b>(修订号只增不减)—— 若该模板与某个旧 RS 完全一致(回滚必然如此),控制器会<b>直接复用那个 RS</b> 并把它的 revision 注解改成新号:所以实测 history 显示 <b>1/3/4/5</b>(rev2 被顶替成 5,"消失"是正常现象、不是历史丢了),当前修订号是 <b>5</b> 而不是 2。完整考试化练习(含 6 项一键审计)请进 <a href="k8s-cka-exam.html">模拟考场第 5 题</a>。</div>
-</section>
-
 <section id="q8">
-  <h2><span class="no">C2F</span>题目 8:节点维护 —— cordon / drain / uncordon ★已精讲</h2>
+  <h2><span class="no">第 7 题</span>节点维护 —— cordon / drain / uncordon</h2>
   <p>集群架构领域经典题,也是日常运维的真实动作:<b>cordon = 拉警戒线(只拒新客),drain = 清场(优雅驱逐),uncordon = 解除</b> —— 一条链三步,考试常考前两步并要求"保持不可调度"。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 7 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
   <pre><code>cordon ─▶ 节点 SchedulingDisabled(新 Pod 不来,老 Pod 不动)
    │
@@ -550,7 +730,7 @@ spec:
 "@
 $y | kubectl apply -f -
 Start-Sleep 15
-kubectl -n drain-test get pod web -o wide      # 在 cka-worker 上 Running = 出题完成(★卡 ContainerCreating 超 30s/IP none → describe 看 Events,处理见题目 5 翻车点⑧)</code></pre>
+kubectl -n drain-test get pod web -o wide      # 在 cka-worker 上 Running = 出题完成(★卡 ContainerCreating 超 30s/IP none → describe 看 Events,处理见第 6 题翻车点⑧)</code></pre>
 
   <div class="tip"><b>💡 为什么用 nodeName:</b><code>kubectl run</code> 不能指定节点、调度器又随机;写死 <code>nodeName: cka-worker</code> 让 Pod 跳过调度直接落在目标节点 —— 题目要 drain 谁,就先往谁身上放东西。</div>
 
@@ -579,6 +759,67 @@ kubectl get nodes                                # 三个都 Ready、无 Schedul
 kubectl -n drain-test get pod web                # NotFound = 干净(ns 保持 Active 是正常的)</code></pre>
 
   <div class="tip"><b>💡 原理一句话:</b>cordon 改的是节点 <code>spec.unschedulable</code>(调度器跳过它);drain 先自动 cordon,再对每个 Pod 调 <b>Eviction API</b>(遵守 graceful period、尊重 PDB)—— 受控制器管的 Pod 在别处重建、裸 Pod 一去不返,所以 drain 对"删了回不来"的东西一律要你显式授权。完整考试化练习(含 7 项一键审计)进 <a href="k8s-cka-exam.html">模拟考场第 7 题</a>。</div>
+</section>
+
+<section id="c2">
+  <h2><span class="no">题库 1</span>Kubernetes 集群升级(考场未录 · 虚机题)</h2>
+  <p>这正是<b>集群架构领域的核心考点</b>。考试会要求你将现有集群(如 1.31.0)的<b>主节点升级到指定新版本(如 1.31.1)</b>。</p>
+  <div class="warn"><b>⚠️ 核心原则:控制平面优先,逐个升级。</b>绝对不能先升级工作节点,必须遵循 <b>控制平面 → 工作节点(逐个)</b> 的顺序。考试通常只要求升级主节点。</div>
+
+  <h3>升级流程总览(10 步)</h3>
+  <pre><code>①切上下文 ─▶ ②排水master ─▶ ③SSH+提权 ─▶ ④解锁版本包 ─▶ ⑤装指定版本包
+                                                              │
+⑩验证版本 ◀─ ⑨解除排水 ◀─ ⑧重启kubelet ◀─ ⑦重新锁定包 ◀─ ⑥升级控制平面</code></pre>
+
+  <h3>每步详细命令与说明(考试必练)</h3>
+  <pre><code># ────────── 1. 切换集群上下文 ──────────
+# 考试环境有多个集群,必须先切换到题目要求的集群(如 xk8s)
+kubectl config use-context xk8s
+
+# ────────── 2. 排水主节点 ──────────
+# 将节点标记为不可调度,并驱逐其上的 Pod(除 DaemonSet 管理的 Pod 外)
+kubectl drain master --ignore-daemonsets
+
+# ────────── 3. 登录主节点并提权 ──────────
+# 使用题目提供的 SSH 命令登录,并切换到 root 权限
+ssh master
+sudo -i
+
+# ────────── 4. 解锁版本包 ──────────
+# Ubuntu 系统使用 apt-mark 来管理包版本
+apt-mark unhold kubeadm kubelet kubectl
+
+# ────────── 5. 更新软件源并安装指定版本 ──────────
+# 确保安装与目标版本匹配的包(版本号必须精确到 -1.1 这种完整后缀)
+apt-get update
+apt-get install kubeadm=1.31.1-1.1 kubelet=1.31.1-1.1 kubectl=1.31.1-1.1
+
+# ────────── 6. 升级控制平面组件(★核心步骤)──────────
+# --etcd-upgrade=false 表示不升级 etcd
+kubeadm upgrade apply v1.31.1 --etcd-upgrade=false
+
+# ────────── 7. 重新锁定版本包 ──────────
+# 防止后续意外升级
+apt-mark hold kubeadm kubelet kubectl
+
+# ────────── 8. 重启 kubelet 服务 ──────────
+# 使新的 kubelet 配置生效
+systemctl daemon-reload
+systemctl restart kubelet
+
+# ────────── 9. 退出主节点并解除排水 ──────────
+# 返回到你的考试终端,解除节点的不可调度状态
+exit
+kubectl uncordon master
+
+# ────────── 10. 最终验证 ──────────
+# 检查节点状态,确认版本已更新且节点 Ready
+kubectl get nodes
+# NAME     STATUS   ROLES           AGE   VERSION
+# master   Ready    control-plane   10d   v1.31.1   ← 版本已更新 + Ready 即完成</code></pre>
+
+  <div class="warn"><b>⚠️ 注意:</b>考试环境可能使用不同的包管理器(如 <code>yum</code>)或 Kubernetes 发行版,但<b>核心逻辑和顺序不变</b> —— 切上下文 → drain → 升级 kubeadm/kubelet/kubectl 三件套 → kubeadm upgrade apply → uncordon → 验证。务必在模拟环境中反复练习。</div>
+  <div class="tip"><b>💡 两个高频丢分点:</b>① <code>apt-get install</code> 忘写精确版本号后缀(<code>=1.31.1-1.1</code>)装成最新版,直接污染集群;② 升级完忘了 <code>kubectl uncordon</code>,节点一直 <code>NotReady/SchedulingDisabled</code> —— 最后 <code>kubectl get nodes</code> 看一眼 STATUS 列再交卷。</div>
 </section>
 
 <section id="c3">
@@ -620,10 +861,10 @@ kubectl -n drain-test get pod web                # NotFound = 干净(ns 保持 A
     <tr><td>11</td><td>Service 调整(类型/端口/扩缩副本)</td><td>服务与网络</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 8 题)</a> · 学习页精讲待补</td></tr>
     <tr><td>12</td><td>静态 Pod:在指定节点跑 /etc/kubernetes/manifests 下的 Pod</td><td>集群架构</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 11 题)</a> · 学习页精讲待补</td></tr>
     <tr><td>13</td><td>kubelet 配置修复(节点 NotReady 排查)</td><td>故障排查</td><td>○ 待更新</td></tr>
-    <tr><td>14</td><td>Secret 创建与挂载(环境变量 / 卷两种姿势)</td><td>存储</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 3 题)</a> · 学习页精讲待补</td></tr>
+    <tr><td>14</td><td>Secret 创建与挂载(环境变量 / 卷两种姿势)</td><td>存储</td><td>✅ <a href="#q14">已精讲(见 题目 14)</a> · 🎯 <a href="k8s-cka-exam.html">考场页(第 3 题)</a></td></tr>
     <tr><td>15</td><td>消耗资源最高 Pod 排名(kubectl top --sort-by)</td><td>故障排查</td><td>○ 待更新</td></tr>
     <tr><td>16</td><td>修复损坏的控制面组件(如 kube-scheduler 不跑)</td><td>故障排查</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 12 题)</a> · 学习页精讲待补</td></tr>
-    <tr><td>17</td><td>ServiceAccount 权限 / Pod 指定 SA 在指定 ns 运行</td><td>集群架构</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 2 题)</a> · 学习页精讲待补</td></tr>
+    <tr><td>17</td><td>ServiceAccount 权限 / Pod 指定 SA 在指定 ns 运行</td><td>集群架构</td><td>✅ <a href="#q17">已精讲(见 题目 17)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 2 题)</a></td></tr>
   </table>
 
   <h3>🎯 备考建议(5 条)</h3>
@@ -750,6 +991,7 @@ vagrant destroy -f    # 用完销毁,开发机毫发无损</code></pre>
   </table>
   <div class="tip"><b>💡 刷题节奏建议:</b>在 kind 里按上表逐题造场景,<b>每题掐表 7 分钟</b>(模拟真实考试节奏);kind 覆盖不了的 1/13 两题,周末开虚机集中练一轮。都刷熟后再消耗 killer.sh 的 36 小时 session 做全真模拟,性价比最高。</div>
 </section>
+</main>
 </div>
 <footer>K8S Web · CKA 备考学习 · 配套:<a href="k8s-cmd.html">kubectl 速查</a> · <a href="k8s-issues.html">问题总汇</a> · <a href="ingress.html">Ingress</a></footer>
 </body>

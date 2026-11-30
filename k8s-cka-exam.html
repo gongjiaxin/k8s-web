@@ -371,7 +371,7 @@ function qhtml(n){
       +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
       +'\n'
       +"$ph=kubectl -n $ns get pod $pod -o jsonpath='{.status.phase}' 2>$null\n"
-      +"Chk '① Pod pod-log/logger 存在且 Running' ($ph -eq 'Running') \"phase: $ph\"\n"
+      +"Chk '① Pod pod-log/logger 存在且 Running' ($ph -eq 'Running') \"phase: $ph(空 = Pod 已不在:刚做过第 7 题 drain 会把它驱逐,重跑本题出题块即可)\"\n"
       +"$rc=kubectl -n $ns get pod $pod -o jsonpath='{.status.containerStatuses[0].restartCount}' 2>$null\n"
       +"$rcn=if($rc){[int]\"$rc\"}else{0}\n"
       +"Chk '② 容器重启过(restartCount≥1)' ($rcn -ge 1) \"restartCount: $rc\"\n"
@@ -429,6 +429,7 @@ function qhtml(n){
       +'<p>节点 <code>cka-worker</code> 需要下线维护:① 将其设为<b>不可调度</b>;② 驱逐其上<b>所有 Pod</b>(允许删除 emptyDir 数据、忽略 DaemonSet;★节点上有<b>不受控制器管理的裸 Pod</b>,drain 会拒绝删它们 —— 需 <code>--force</code> 显式确认);③ 完成后<b>保持不可调度</b>状态。</p>'
       +'<p class="self">💡 flag 记不住不用背(考试开卷):先敲 <code>kubectl drain cka-worker</code>,报错会明说该加哪个 —— DaemonSet 报错对应 --ignore-daemonsets、local storage 报错对应 --delete-emptydir-data、"not managed by ..." 对应 --force;或 <code>kubectl drain --help</code> / 官方文档 "Safely Drain a Node" 页。</p>'
       +'<p class="self">★首次做题:先滚到本页最底「恢复现场 → 出题」,跑那段造一个在 cka-worker 上的 Pod(约 30 秒),再回来按题面做。</p>'
+      +'<p class="self">★ 跨题提醒:drain 会把第 6 题的 <code>pod-log/logger</code>(它正好跑在 cka-worker 上)一并驱逐 —— 这是正常的,不是做错;之后想重做第 6 题,重新跑第 6 题的「出题」块造一次即可(第 6 题审计的①②靠它才绿)。</p>'
       +'<div class="divider"></div>'
       +'<p class="self">验证三连(评分系统干的事,提前人肉做)—— 核心:节点 SchedulingDisabled + 上面只剩 DaemonSet</p>'
       +'<pre>kubectl get nodes                                    # 期望:cka-worker 的 STATUS=Ready,SchedulingDisabled\n'
@@ -492,7 +493,8 @@ function qhtml(n){
       +'<pre>kubectl -n sa-test get sa,role,rolebinding        # 期望:三个对象都在\n'
       +'kubectl auth can-i list pods -n sa-test --as=system:serviceaccount:sa-test:app-sa     # 期望:yes\n'
       +'kubectl auth can-i delete pods -n sa-test --as=system:serviceaccount:sa-test:app-sa    # 期望:no\n'
-      +"kubectl -n sa-test get pod sa-pod -o jsonpath='{.spec.serviceAccountName}'   # 期望:app-sa(Pod 真用上了这个 SA)</pre>"
+      +'kubectl -n sa-test describe pod sa-pod | Select-String Service   # 期望:Service Account: app-sa(本机 PS;考场 bash 换 | grep Service;docs 原版 = get pod -o yaml 看 serviceAccountName)\n'
+      +"kubectl -n sa-test get pod sa-pod -o jsonpath='{.spec.serviceAccountName}'   # 等价 jsonpath 写法,不想记就跳过</pre>"
       +'<div class="divider"></div>'
       +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):8 项 —— 漏绑定 / verbs 给多 / can-i 不符 / Pod 没用 SA,当场抓出来</p>'
       +'<pre class="audit"># ═══ 第 2 题 · 一键审计:SA + RBAC 三件套 + 最小权限(共 8 项)═══\n'
@@ -522,9 +524,12 @@ function qhtml(n){
       +'<div class="divider"></div>'
       +'<p class="self">恢复现场 = 就地重置(★不删 ns,避开 Terminating 卡顿;Role/Binding/SA 点名删,全部秒级):</p>'
       +'<pre># ── 一键重置(2>$null = 没有也不报错)──\n'
-      +'kubectl -n sa-test delete pod,rolebinding,role,sa --all --force --grace-period=0 2>$null   # 四件全清(ns 保留)\n'
+      +'kubectl -n sa-test delete pod,rolebinding,role,sa --all --force --grace-period=0 2>$null   # sa-test 四件全清(ns 保留)\n'
+      +'kubectl -n default delete role/pod-reader rolebinding/app-sa-pod-reader sa/app-sa pod/sa-pod --force --grace-period=0 2>$null   # ★通杀:漏 -n 建到 default 的同名对象点名清(default 禁止 --all,会误杀别的题的 Pod)\n'
+      +'Remove-Item sa-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(kubectl 管不了本地文件;考场 bash:rm -f sa-pod.yaml)\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl -n sa-test get pod,sa,role,rolebinding   # No resources found = 干净\n'
+      +'kubectl get role pod-reader -A 2>$null            # 无输出 = default 残留也清了\n'
       +'# ── 出题 / 重刷出题(首次也跑这段;本题零造题 —— ns 存在即可,其余由答案创建)──\n'
       +'kubectl create ns sa-test 2>$null</pre>';
   }
@@ -572,13 +577,15 @@ function qhtml(n){
   }
   if(n===3){
     return '<div class="qmeta"><span class="zh">【中文卷】</span>第 3 题 / 共 17 题 · Secret 创建 + envFrom 注入</div>'
-      +'<p>在命名空间 <code>secret-test</code> 中:① 创建 Secret <code>db-creds</code>(generic),含 <code>username=admin</code>、<code>password=S3cret</code> 两个键;② 创建 Pod <code>secret-pod</code>(busybox:1.36,<code>sleep 3600</code>),用 <b>envFrom</b> 把该 Secret 整体注入为环境变量;③ 进容器执行 <code>echo $PASSWORD</code> 应输出 <code>S3cret</code>。</p>'
+      +'<p>在命名空间 <code>secret-test</code> 中:① 创建 Secret <code>db-creds</code>(generic),含 <code>username=admin</code>、<code>password=S3cret</code> 两个键;② 创建 Pod <code>secret-pod</code>(busybox:1.36,<code>sleep 3600</code>),用 <b>envFrom</b> 把该 Secret 整体注入为环境变量;③ 进容器执行 <code>echo $password</code> 应输出 <code>S3cret</code>。</p>'
+      +'<p class="self">★ envFrom 的环境变量名 = Secret 的键名(大小写敏感):键是小写 <code>password</code>,变量就是 <code>$password</code>;写成 <code>$PASSWORD</code> 会得到空行(本机实测),不是 Secret 建错。</p>'
       +'<div class="divider"></div>'
-      +'<p class="self">验证三连 —— 核心:容器里真能 echo 出明文(base64 只是存储编码,注入时自动解码)</p>'
+      +'<p class="self">验证三连 —— 核心:容器里真能 echo 出明文(base64 只是存储编码,注入时自动解码;变量名 = 键名,小写)</p>'
       +'<pre>'
       +"kubectl -n secret-test get secret db-creds -o jsonpath='{.data.password}'   # 期望:UzNjcmV0(base64 的 S3cret)\n"
-      +"kubectl -n secret-test exec secret-pod -- sh -c 'echo $PASSWORD'           # 期望:S3cret\n"
-      +"kubectl -n secret-test exec secret-pod -- sh -c 'echo $USERNAME'           # 期望:admin</pre>"
+      +"kubectl -n secret-test exec secret-pod -- sh -c 'echo $password'           # 期望:S3cret(单引号让变量在容器里展开;写 $PASSWORD = 空行)\n"
+      +"kubectl -n secret-test exec secret-pod -- sh -c 'echo $username'           # 期望:admin\n"
+      +"kubectl -n secret-test exec secret-pod -- env | Select-String 'password|username'   # 排查:容器里全部相关变量一眼看(考场 bash:| grep -i -E 'password|username')</pre>"
       +'<div class="divider"></div>'
       +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 键名拼错 / 没 envFrom / 明文对不上,当场抓出来</p>'
       +'<pre class="audit"># ═══ 第 3 题 · 一键审计:Secret 内容 + 注入 + 容器内验证(共 6 项)═══\n'
@@ -595,16 +602,17 @@ function qhtml(n){
       +"Chk '④ Pod secret-pod 存在且 Running' ($pod -and $pod.status.phase -eq 'Running') \"phase: $($pod.status.phase)\"\n"
       +"$ef=@(); if($pod){$ef=@($pod.spec.containers[0].envFrom | Where-Object { $_.secretRef.name -eq 'db-creds' })}\n"
       +"Chk '⑤ Pod 用 envFrom 注入了 db-creds' ($ef.Count -ge 1) '检查 containers[0].envFrom.secretRef.name'\n"
-      +"$env=kubectl -n $ns exec secret-pod -- sh -c 'echo $PASSWORD' 2>$null\n"
-      +"Chk '⑥ 容器内 $PASSWORD = S3cret' ($env -match 'S3cret') \"实际: $env\"\n"
+      +"$env=kubectl -n $ns exec secret-pod -- sh -c 'echo $password' 2>$null\n"
+      +"Chk '⑥ 容器内 $password = S3cret(变量名 = 键名,小写)' ($env -match 'S3cret') \"实际: [$env](空行 = 变量名大小写写错 / 没注入)\"\n"
       +'\n'
-      +"if($global:f -eq 0){Write-Host '★ 全绿:Secret 建得对、注得进、容器里读得出!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:--from-literal 的键名写成 pass/user(题面要 password/username)\" -f Red}</pre>"
+      +"if($global:f -eq 0){Write-Host '★ 全绿:Secret 建得对、注得进、容器里读得出!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:--from-literal 的键名写成 pass/user(题面要 password/username);exec 时变量名写成大写 $PASSWORD(键是小写 → 变量是 $password,大写 echo 出来是空行)\" -f Red}</pre>"
       +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q3.ps1(免粘贴,一条命令跑)</button>'
       +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q3.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
       +'<div class="divider"></div>'
       +'<p class="self">恢复现场(反复刷题用):</p>'
       +'<pre># ── 一键全清 ──\n'
-      +'kubectl delete ns secret-test\n'
+      +'kubectl delete ns secret-test                 # 整 ns 删最省事;要等里面 Pod Terminating 走完才返回(本机实测约 45 秒,别急)\n'
+      +'Remove-Item secret-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f secret-pod.yaml)\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl get ns secret-test                     # NotFound = 干净\n'
       +'# ── 出题 / 重刷出题(首次也跑这段;Secret 与 Pod 由答案创建,题面即要求你建)──\n'
