@@ -74,7 +74,7 @@
 <body>
 <div class="topbar"><div class="wrap"><a class="home" href="index.html">← 返回首页</a><span class="crumb">K8S Web / 文档 / CKA 备考学习</span></div></div>
 <header class="doc wrap">
-  <h1>CKA 备考学习(Certified Kubernetes Administrator)<small>基于实操的认证 · 17 道题 / 限时 2 小时 · 真实集群环境解决实际问题 · 已精讲:题目 1(集群升级)、题目 2(RBAC)、题目 3(NetworkPolicy)、题目 5(Pod 日志)、题目 6(滚更/回滚)、题目 8(节点维护)、题目 17(ServiceAccount)、题目 14(Secret)· 模拟考场已录入 12 题,其余逐题持续更新</small></h1>
+  <h1>CKA 备考学习(Certified Kubernetes Administrator)<small>基于实操的认证 · 17 道题 / 限时 2 小时 · 真实集群环境解决实际问题 · 已精讲:题目 1(集群升级)、题目 2(RBAC)、题目 3(NetworkPolicy)、题目 5(Pod 日志)、题目 6(滚更/回滚)、题目 8(节点维护)、题目 11(Service 修正)、题目 17(ServiceAccount)、题目 14(Secret)· 模拟考场已录入 12 题,其余逐题持续更新</small></h1>
 </header>
 <div class="wrap learn-layout">
 <nav class="toc"><b>目录</b>
@@ -86,7 +86,7 @@
   <li class="done"><a href="#q6"><em class="tn">第 5 题</em>滚动更新与回滚</a></li>
   <li class="done"><a href="#q5"><em class="tn">第 6 题</em>Pod 日志收集</a></li>
   <li class="done"><a href="#q8"><em class="tn">第 7 题</em>节点维护 drain</a></li>
-  <li class="todo-item"><em class="tn">第 8 题</em>Service 修正</li>
+  <li class="done"><a href="#q8svc"><em class="tn">第 8 题</em>Service 修正</a></li>
   <li class="todo-item"><em class="tn">第 9 题</em>PV / PVC</li>
   <li class="todo-item"><em class="tn">第 10 题</em>etcd 快照备份</li>
   <li class="todo-item"><em class="tn">第 11 题</em>静态 Pod</li>
@@ -453,26 +453,32 @@ kubectl get ns secret-test                 # NotFound = 干净</code></pre>
   <b>【英文卷】</b>Create a NetworkPolicy named <code>allow-frontend-only</code> in the existing namespace <code>secure</code>. A Deployment <code>backend</code>(label <code>app=backend</code>)and a Service <code>backend</code> are running there. The policy must allow ingress traffic <b>only from Pods in the same namespace</b> with label <code>app=frontend</code> to the backend Pods on TCP port 80; all other ingress traffic must be denied; egress traffic is not affected.</p>
 
   <h3>模拟环境准备(★仅 kind 造题用 —— "CNI 前置":★本机集群是 kindnet + Calico 叠加、Pod IP 仍 10.244.x,自查大概率不过 → 需干净重装一次,约 10 分钟;节点能自拉镜像,kind load 那步可跳过)</h3>
-  <pre><code># ── 第 0 步:CNI 自查(两条都过才能做 NP;★实测本机是 kindnet + Calico 叠加 —— Pod IP 仍 10.244.x = 数据面还是 kindnet,NP 会"apply 成功但不生效")──
+  <pre><code># ── 第 0 步:CNI 自查(三条都过才能做 NP;★实测本机是 kindnet + Calico 叠加 —— 数据面多半还是 kindnet,NP 会"apply 成功但不生效";不想重装的替代路径见本节末 💡)──
 kubectl -n kube-system get ds                        # ① 有 calico-node 且★没有 kindnet(双 CNI 并存 = 假装支持 NP)
-kubectl get pods -A -o wide | findstr 192.168        # ② 新建 Pod 的 IP 应是 192.168.x(Calico 地址池);还是 10.244.x = kindnet 在管 → 跑下方"重装段"
-# ── (仅当上面无输出才需要:kind 默认 kindnet 不支持 NP —— 重装集群 + Calico,只做一次)──
+kubectl get pods -A -o wide | findstr 192.168        # ② 新建 Pod 的 IP 应是 192.168.x(Calico 默认地址池);10.244.x 不一定是 kindnet(Calico 池也可能被改成 10.244)→ 以 ③ 为准
+kubectl get workloadendpoints -A -o custom-columns='NS:.metadata.namespace,POD:.spec.pod,IP:.spec.ipNetworks'   # ③ ★决定性:正在跑的 Pod 在 Calico 的 WEP 表里有记录 = Calico 真在管;为空 = kindnet 在管;报 "the server doesn't have a resource type" = Calico 的 CRD 根本没装全(有 DS 没 CRD 的半吊子安装)—— 后两种 NP 都不生效 → 跑下方"重装段",或走本节末"不想重装"
+# ③ 报 "the server doesn't have a resource type":先 kubectl get crd -o name | findstr calico —— 应列出一整排 CRD 且含 workloadendpoints;真少了 = calico.yaml 没落全 → 原样再 kubectl apply -f 一次(幂等,只补缺的;之后新建 Pod 若卡 ContainerCreating 也是这个原因);全都有 = kubectl 发现缓存过期 → Remove-Item $env:USERPROFILE\.kube\cache -Recurse -Force 后重跑 ③
+# ── 重装段(仅当 ① 列出了 kindnet、或 ② 仍是 10.244.x 才需要:kind 默认 kindnet 不支持 NP —— 重装集群 + Calico,只做一次,约 10 分钟)──
+# ★代价:集群内所有题的对象全部清零(第 7 题的 cordon 状态也没了,新集群全部可调度);本机 C:\cka 下的 YAML 原样保留,可直接复用
 kind delete cluster --name cka
 @'
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
-nodes:
+nodes:                           # ★必须 3 节点(1 控制面 + 2 worker):第 7 题要 drain cka-worker,只建控制面会没有 cka-worker/cka-worker2
 - role: control-plane
+- role: worker
+- role: worker
 networking:
   disableDefaultCNI: true        # 禁用 kindnet,podSubnet 对齐 Calico 默认地址池
   podSubnet: 192.168.0.0/16
 '@ | kind create cluster --name cka --config=-
+kubectl get nodes                                          # 此刻三个 NotReady 是正常的(还没装 CNI),装完下面这条才 Ready
 kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/calico.yaml
 kubectl -n kube-system wait --for=condition=ready pod -l k8s-app=calico-node --timeout=300s
 kubectl get nodes                                          # 全部 Ready = CNI 生效
 docker pull busybox:1.36                                   # ★集群重装 = kind load 的镜像清零,全部重 load!
 kind load docker-image busybox:1.36 nginx:1.23 nginx:1.24 nginx:1.25 nginx:1.26 --name cka
-# (第 1/2 题要重刷时:先跑各自题的"重刷出题"段,环境从零造)
+# (其他题要重刷时:先跑各自题的"重刷出题"段,环境从零造;本机已有的 sa-pod.yaml / secret-pod.yaml 直接 apply 即可)
 
 # ── 出题五条(约 1 分钟)──
 kubectl create ns secure
@@ -482,9 +488,28 @@ kubectl -n secure run client-ok --image=busybox:1.36 --labels=app=frontend --res
 kubectl -n secure run client-no --image=busybox:1.36 --labels=app=hacker  --restart=Never -- sleep 3600   # 非法访客
 kubectl -n secure get pods -o wide                         # 4 个 Pod 全 Running = 出题完成</code></pre>
 
+  <div class="tip"><b>💡 不想重装也能练(三档任选):</b>① 先跑第 0 步 ③ —— Pod 已是 Calico 管的 → 直接做,真绿;② kindnet 在管时不改任何东西直接做也行:审计 ①~⑥ 是真的(写法对错当场见),只有行为 ⑦⑧ 会红(client-no 也通 = 策略没生效,环境的锅),同一个 np.yaml 换到 Calico 独占的集群就是 9 项全绿;③ 想要真绿又不动现有集群:另起一个 1 节点小集群专供本题(本题不用 worker;做完 <code>kind delete cluster --name np</code>,再 <code>kubectl config use-context kind-cka</code> 切回 —— 新集群建好后 kubeconfig 会自动切到 kind-np,别把别的题建到它里面;★考场页第 4 题已内置这整条流程 —— 第 0 步 环境恢复 → 出题 → 验证 → 审计):
+  <pre><code># 本机一条龙:powershell -ExecutionPolicy Bypass -File C:\cka\make-np.ps1(建集群 + 装 Calico + 等 Ready;脚本已写好)
+@'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane             # 本题不用 worker,1 个节点就够
+networking:
+  disableDefaultCNI: true
+  podSubnet: 192.168.0.0/16
+'@ | kind create cluster --name np --config=-
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/calico.yaml
+kubectl -n kube-system wait --for=condition=ready pod -l k8s-app=calico-node --timeout=300s
+kubectl get nodes                # Ready = 做题(Docker Desktop 内存吃紧的话做完就删)</code></pre></div>
+
   <h3>解法:NetworkPolicy 没有命令式 —— 唯一出路是 YAML(官方文档复制改)</h3>
   <pre><code># 考场路径:右侧 Firefox → kubernetes.io → 搜 NetworkPolicy → Network Policies 概念页
-# → 复制页面里的 NetworkPolicy 示例 → 粘成 np.yaml → 改 6 处:名字 / namespace / 两层选择器 / policyTypes / 端口
+# → 复制概念页里的 test-network-policy → 粘成 np.yaml 要删 15 行(ipBlock / namespaceSelector / 整个 egress)+ 改 5 处(name / namespace / 两层 role 标签 / 端口),漏删 egress 或漏改 namespace: default 就翻车 —— 不推荐
+# ★更省事的模板:搜索框输 "Declare Network Policy"(任务页"声明网络策略")→ 示例 access-nginx 只有 podSelector + ingress.from.podSelector
+#   → 改 3 个值(name / app: nginx→backend / access: "true"→app: frontend)+ 补 namespace: secure、policyTypes、ports(共 6 行)—— 不用删 ipBlock/namespaceSelector/egress 那一堆
+#   ★要中文:地址栏把 /docs/ 改成 /zh-cn/docs/ 即可(两页都有中文版;任务页 = zh-cn/docs/tasks/administer-cluster/declare-network-policy/,标题"声明网络策略";或点页面右上角语言菜单的 中文)
+#   ★字段在哪查:policyTypes → 概念页「默认策略」一节(default-deny-ingress 示例就是 policyTypes: - Ingress);首个示例 test-network-policy 里 policyTypes / ports 都有;权威定义 → 左侧 参考 → Kubernetes API → 策略资源 → NetworkPolicy(地址栏 /docs/reference/kubernetes-api/policy-resources/network-policy-v1/,搜 policyTypes 即到)
 # 本地直接写(已对齐题面,存为 C:\cka\np.yaml,UTF-8):
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -495,7 +520,8 @@ spec:
   podSelector:                    # ① 管谁:被选中的 Pod 立刻"默认全封"
     matchLabels:
       app: backend
-  policyTypes: ["Ingress"]        # ② 只管入方向(不写 Egress = 出流量自由)
+  policyTypes:                    # ② 只管入方向(官方文档逐行写法,与 ["Ingress"] 等价;不写 Egress = 出流量自由)
+  - Ingress
   ingress:
   - from:
     - podSelector:                # ③ 放行谁:★只写 podSelector、不带 namespaceSelector = 仅同 ns!
@@ -508,7 +534,7 @@ spec:
 PS C:\cka&gt; kubectl apply -f np.yaml
 networkpolicy.networking.k8s.io/allow-frontend-only created   # ★前缀 = 对象类型:networkpolicy 才算建对</code></pre>
 
-  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>kind 默认 kindnet 不支持 NetworkPolicy</b> —— 策略照常 apply 成功、但<b>完全不生效</b>(client-no 也通,全假绿)!先自查 <code>kubectl -n kube-system get ds | findstr calico</code>,有输出 = CNI 就绪,没有 = 跑上方"环境准备"重装。② <code>from</code> 里画蛇添足写了 <code>namespaceSelector: {}</code>(空 = 全部 ns)→ 跨 ns 也放行,题面②被破坏;<b>只写 podSelector 本身就是"仅同 ns"</b>。③ 顶层 <code>podSelector</code>(管谁)与 <code>from.podSelector</code>(放谁进)是<b>两层不同选择器</b>,写反 = 封错对象、放错人。④ 漏 <code>ports</code> = 对 app=frontend 放行所有端口(行为测试发现不了,从严别漏)。⑤ 题面"已存在(existing)"的 backend/Service 千万别动,你只加 NetworkPolicy。⑥ YAML 缩进必须 2 空格,<code>policyTypes</code> 用中括号一行或 <code>- Ingress</code> 逐行写都合法;文件存 UTF-8(记事本另存选 UTF-8)。</div>
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>kind 默认 kindnet 不支持 NetworkPolicy</b> —— 策略照常 apply 成功、但<b>完全不生效</b>(client-no 也通,全假绿)!先自查 <code>kubectl -n kube-system get ds | findstr calico</code>,有输出 = CNI 就绪,没有 = 跑上方"环境准备"重装。② <code>from</code> 里画蛇添足写了 <code>namespaceSelector: {}</code>(空 = 全部 ns)→ 跨 ns 也放行,题面②被破坏;<b>只写 podSelector 本身就是"仅同 ns"</b>。③ 顶层 <code>podSelector</code>(管谁)与 <code>from.podSelector</code>(放谁进)是<b>两层不同选择器</b>,写反 = 封错对象、放错人。④ 漏 <code>ports</code> = 对 app=frontend 放行所有端口(行为测试发现不了,从严别漏)。⑤ 题面"已存在(existing)"的 backend/Service 千万别动,你只加 NetworkPolicy。⑥ YAML 缩进必须 2 空格;<code>policyTypes</code> 按官方文档逐行写 <code>- Ingress</code>(中括号一行 <code>["Ingress"]</code> 完全等价,大小写必须是 Ingress);文件存 UTF-8(记事本另存选 UTF-8)。</div>
 
   <h3>验证三连(评分系统干的事,提前人肉做 —— 行为测试,光看 YAML 不算数)</h3>
   <pre><code># 合法访客(同 ns + app=frontend)→ 期望:吐出 nginx 欢迎页 HTML
@@ -516,15 +542,18 @@ kubectl -n secure exec client-ok -- wget -qO- -T 2 http://backend
 # 非法访客(同 ns 但标签不对)→ 期望:卡 2 秒后 wget: download failed(被 DROP)
 kubectl -n secure exec client-no -- wget -qO- -T 2 http://backend
 # 跨 ns 访客(default ns)→ 期望:同样超时失败(★from 没带 namespaceSelector 的铁证)
-kubectl -n default run tmpchk --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 2 http://backend.secure.svc.cluster.local</code></pre>
+kubectl -n default run tmpchk --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 2 http://backend.secure.svc.cluster.local
+# ★exec 报 "completed pod"(phase Succeeded)= client 的 sleep 3600 到期了(出题超 1 小时,或 Docker Desktop 休眠后时钟跳了)→ 重跑下方"出题"段最后两行 kubectl run,策略和 backend 不用动</code></pre>
 
   <h3>恢复现场 = 就地重置(反复刷题用;★不删 ns —— 先删策略/deploy 再强删 Pod,全部秒级,避开 Terminating 卡顿)</h3>
   <pre><code># ── 一键重置(2>$null = 没有也不报错)──
 kubectl -n secure delete networkpolicy allow-frontend-only 2>$null
 kubectl -n secure delete deployment backend 2>$null
 kubectl -n secure delete pods --all --force --grace-period=0 2>$null
+Remove-Item C:\cka\np.yaml -ErrorAction SilentlyContinue     # 本地 np.yaml 一起清:下一轮照官方模板从零重写(考场上没有现成文件;文件在别处就改路径)
 # ── 白纸自查(资源为空 = 干净;ns 保持 Active 是正常的)──
 kubectl -n secure get networkpolicy,deploy,pods      # No resources found = 干净
+Test-Path C:\cka\np.yaml                                # False = 答案文件也清了
 # ── 出题 / 重刷出题(首次也跑这段;镜像能自拉免灌;第 0 步先确认 Calico 独占、无 kindnet)──
 kubectl create ns secure 2>$null                       # 已存在会报 AlreadyExists,忽略
 kubectl -n secure create deployment backend --image=nginx:1.25
@@ -761,6 +790,70 @@ kubectl -n drain-test get pod web                # NotFound = 干净(ns 保持 A
   <div class="tip"><b>💡 原理一句话:</b>cordon 改的是节点 <code>spec.unschedulable</code>(调度器跳过它);drain 先自动 cordon,再对每个 Pod 调 <b>Eviction API</b>(遵守 graceful period、尊重 PDB)—— 受控制器管的 Pod 在别处重建、裸 Pod 一去不返,所以 drain 对"删了回不来"的东西一律要你显式授权。完整考试化练习(含 7 项一键审计)进 <a href="k8s-cka-exam.html">模拟考场第 7 题</a>。</div>
 </section>
 
+<section id="q8svc">
+  <h2><span class="no">第 8 题</span>Service 修正 —— type / targetPort</h2>
+  <p>服务与网络领域(20%)经典题 —— Service 对象本身没坏,是<b>配错</b>:端口映射对不上后端、类型不符合要求。考法固定:给一个跑着的工作负载 + 一个不通的 Service,让你改到通为止。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 8 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
+  <pre><code>访问方 ─▶ Service web.svc-test.svc.cluster.local:80 ─▶ targetPort ─▶ Pod 容器端口
+                                                              │
+       题目现场:targetPort=8080 ──✗ nginx 只听 80 ──┘ 拒连(Endpoints 有 IP 也不通!)
+       修正后:targetPort=80   ──✓                      ──▶ 200 OK 欢迎页
+type: ClusterIP(默认)──▶ NodePort(自动分配 30000-32767 的 nodePort;留空别手填)</code></pre>
+
+  <h3>考题(与考场页第 8 题同源)</h3>
+  <p>命名空间 <code>svc-test</code> 中 Deployment <code>web</code>(nginx:1.25,容器监听 80)已运行,其 Service <code>web</code> 配置有误(<code>port 80 → targetPort 8080</code>,而后端根本不监听 8080)。要求:① 把 <code>targetPort</code> 修正为 <code>80</code>;② 类型改为 <code>NodePort</code>;③ 修完在集群内访问 <code>http://web.svc-test.svc.cluster.local</code> 应返回 nginx 欢迎页。</p>
+
+  <h3>模拟环境准备(★kind 造题 —— expose 时故意把 target-port 写错 = 题目现场;真实考试环境自带,直接从"解法"开始)</h3>
+  <pre><code># ⓪ 先切回主集群(第 4 题在 kind-np,本题回 kind-cka)
+kubectl config use-context kind-cka
+kubectl get nodes                                  # 三个 Ready、无 SchedulingDisabled(第 7 题 drain 过记得 uncordon)
+# ── 出题(约 40 秒;nginx:1.25 第 5/7 题已灌进节点,Pod 秒起)──
+kubectl create ns svc-test
+kubectl -n svc-test create deployment web --image=nginx:1.25
+kubectl -n svc-test expose deployment web --name=web --port=80 --target-port=8080   # ★故意错配
+Start-Sleep 30
+kubectl -n svc-test get deploy,svc                 # 都在 = 出题完成(此时 svc 不通,等你来修)
+kubectl -n svc-test get endpoints web              # 修前:Pod IP:8080 —— ★有 IP ≠ 通,端口对不上照样拒连</code></pre>
+
+  <h3>解法(答案):原地改两处字段,别删重建</h3>
+  <pre><code># ① kubectl -n svc-test edit svc web 打开后,整个文件只改下面 2 行,其余一行都别碰:
+#    改 1:  targetPort: 8080   →   targetPort: 80
+#    改 2:  type: ClusterIP    →   type: NodePort
+#    (不加 nodePort 行,自动分配)改完保存退出(vi :wq / 记事本保存关闭)
+kubectl -n svc-test edit svc web
+kubectl -n svc-test get svc web                   # 期望:TYPE=NodePort  PORT(S)=80:3xxxx/TCP
+# ② 等价一行命令(不想开编辑器时;★PowerShell 会剥 -p 里 JSON 的双引号 → "The request is invalid",本机 PS 用 --patch-file 绕开)
+'{"spec":{"type":"NodePort","ports":[{"port":80,"targetPort":80,"protocol":"TCP"}]}}' | Out-File -Encoding ascii svc-patch.json
+kubectl -n svc-test patch svc web --type=merge --patch-file svc-patch.json
+kubectl -n svc-test get svc web -o wide            # TYPE=NodePort,PORT(S)=80:3xxxx/TCP = 改完</code></pre>
+  <div class="tip"><b>💡 为什么不删了重建:</b><code>delete svc</code> 再 <code>expose</code> 也能通,但考场原则是"没让你删的东西别删",而且 expose 默认又是 ClusterIP、还得再改 type;<code>edit / patch</code> 原地改两个字段才是评分系统想看到的动作。NodePort 在 kind 里不从宿主机访问(<code>extraPortMappings</code> 没映射),本题只验集群内访问,不用管。</div>
+
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>只改 type 不改 targetPort</b> —— 最常见:nodePort 分到了,流量照样被拒(NodePort 也要经过 targetPort 这一层),审计 ③④ 连挂;② 把 <code>port</code> 改成 8080 去迁就后端 —— 题目要求的是"port 80 → targetPort 80",验证地址 <code>http://web.svc-test...</code> 没写端口 = 默认 80,改了 port 等于把入口改没了;③ 手填 <code>nodePort: 8080</code> —— 合法范围 30000-32767,报 <code>provided port is not in the valid range</code>,留空最稳;④ PowerShell 直接 <code>-p '{"spec":...}'</code> —— 双引号被剥,报 <code>unable to parse</code> / <code>The request is invalid</code>,用 --patch-file 或改走 edit;⑤ 验证 Pod 没加 <code>-T 5</code>(wget 超时)—— 不通时卡几十秒,考场白耗时间;<code>--rm -i</code> 跑完即删,重复跑不冲突;⑥ 看到 Endpoints 有 IP 就以为通了 —— 端口对不上照样拒连,<b>最终只认 curl/wget 吐出的 HTML</b>;⑦ 改完立刻 curl 偶发一次失败(Endpoints 刚刷新)—— 等 5 秒再试,别急着回滚改动;⑧ 在 Windows 宿主机上直接 <code>curl http://web.svc-test.svc.cluster.local</code> → <code>Could not resolve host</code>:<code>*.svc.cluster.local</code> 只有集群内的 CoreDNS(10.96.0.10)认,宿主机和 kind 节点都不认 —— <b>"集群内访问"= 借一个 Pod 的网络去发请求</b>,最短解法:<code>kubectl -n svc-test exec deploy/web -- curl -s http://web.svc-test.svc.cluster.local</code>(nginx 官方镜像自带 curl,实测吐欢迎页);Pod 镜像没 curl 时再用 <code>kubectl run</code> busybox + wget。</div>
+
+  <h3>验证三连(评分系统干的事,提前人肉做)</h3>
+  <pre><code>kubectl -n svc-test get svc web -o jsonpath='{.spec.type} {.spec.ports[0].port} {.spec.ports[0].targetPort} {.spec.ports[0].nodePort}'   # 期望:NodePort 80 80 3xxxx
+kubectl -n svc-test get endpoints web           # 期望:Pod IP:80(修前是 :8080)
+kubectl -n svc-test exec deploy/web -- curl -s http://web.svc-test.svc.cluster.local   # 期望:吐出 nginx 欢迎页 HTML(nginx 自带 curl;Pod 镜像没 curl 就 kubectl run busybox + wget)</code></pre>
+  <div class="tip"><b>💡 手动自测(最短写法,10 秒):</b><code>kubectl -n svc-test exec deploy/web -- curl -s http://web.svc-test.svc.cluster.local</code> —— nginx 官方镜像自带 curl,直接在 web Pod 里发请求,DNS → ClusterIP → targetPort 整条链走一遍;加 <code>-I</code> 只看一行 <code>HTTP/1.1 200 OK</code>。Pod 镜像没 curl(httpd/redis 等)再用工具箱 Pod:<code>kubectl run t --rm -it --image=busybox --restart=Never -- sh</code> 进去 <code>wget -qO- ...</code>,<code>exit</code> 自动删。只想在 Windows 浏览器看页面通不通:<code>kubectl -n svc-test port-forward svc/web 8080:80</code> → 打开 http://localhost:8080(绕过了 DNS,不算验证③)。宿主机直接 curl 永远解析不到 svc 域名。<b>考场无外网</b>:只能用 Important Instructions 清单里预拉取的镜像,且写清单上的<b>精确 tag</b>,否则 ImagePullBackOff;curlimages/curl 之类考场拉不下来。</div>
+  <div class="tip"><b>💡 <code>sh -c</code> 什么时候要:</b><code>kubectl exec pod -- cmd args</code> 里 <code>--</code> 后面的内容<b>不经过任何 shell</b>,kubectl 原样作为参数交给容器里的程序(<code>--</code> = "kubectl 参数到此为止"),所以 <code>-- curl -s URL</code> 直接启动 curl,不用 <code>sh -c</code>。只有需要 <b>shell 解释</b>时才套:<code>$VAR</code> 在容器里展开(第 3 题 <code>sh -c 'echo $password'</code>)、<code>|</code> / <code>&gt;</code> / <code>&amp;&amp;</code> / <code>*</code> 通配 / <code>cd</code> 等 shell 内建。能不套就不套:少一层引号,PowerShell 下少一个坑。</div>
+
+  <div class="tip"><b>💡 考场化练习:</b>考场页第 8 题带 6 项一键审计(存在 / type / port / targetPort / nodePort 自动分配 / <b>真实发 curl</b>),全绿才算掌握。</div>
+
+  <h3>恢复现场 = 整 ns 删(Deployment/RS/Pod/Svc 全在 svc-test 里,删 ns 最省事;本机实测约 45 秒 Terminating,别急)</h3>
+  <pre><code># ── 一键全清 ──
+kubectl delete ns svc-test
+Remove-Item svc-patch.json -ErrorAction SilentlyContinue   # 顺手删补丁草稿(考场 bash:rm -f svc-patch.json)
+# ── 白纸自查 ──
+kubectl get ns svc-test                        # NotFound = 干净
+# ── 出题 / 重刷出题(首次也跑这段;expose 的 target-port 故意写错 = 题目现场)──
+kubectl create ns svc-test
+kubectl -n svc-test create deployment web --image=nginx:1.25
+kubectl -n svc-test expose deployment web --name=web --port=80 --target-port=8080   # ★故意错配
+Start-Sleep 30
+kubectl -n svc-test get deploy,svc             # 都在 = 出题完成(此时 svc 不通,等你来修)</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>Service = "稳定入口 + 转发规则":<code>port</code> 是 Service 自己对外监听的端口(DNS 解析到的 ClusterIP 上),<code>targetPort</code> 是流量投递到 Pod 时用的端口 —— 两者可以不同,但 targetPort 必须等于容器<b>真实监听</b>的端口;Endpoints/EndpointSlice 里记的端口就是 targetPort,所以"Endpoints 有 IP"只说明 selector 对了,不代表通。<code>type</code> 只决定入口形态(ClusterIP 集群内 / NodePort 每个节点开一个 30000-32767 / LoadBalancer 再套一层云 LB),改 type 不碰转发规则 —— targetPort 错了哪种 type 都不通。完整考试化练习(含 6 项一键审计)进 <a href="k8s-cka-exam.html">模拟考场第 8 题</a>。</div>
+</section>
+
 <section id="c2">
   <h2><span class="no">题库 1</span>Kubernetes 集群升级(考场未录 · 虚机题)</h2>
   <p>这正是<b>集群架构领域的核心考点</b>。考试会要求你将现有集群(如 1.31.0)的<b>主节点升级到指定新版本(如 1.31.1)</b>。</p>
@@ -858,7 +951,7 @@ kubectl get nodes
     <tr><td>8</td><td><b>节点维护</b>:cordon 禁调度 + drain 驱逐(三个 flag)+ uncordon 恢复</td><td>集群架构</td><td>✅ <a href="#q8">已精讲(见 题目 8)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 7 题)</a></td></tr>
     <tr><td>9</td><td>PV / PVC 创建与挂载(hostPath / 动态供给)</td><td>存储</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 9 题)</a> · 学习页精讲待补</td></tr>
     <tr><td>10</td><td>Ingress 部署(域名 + path 路由到指定 Service)</td><td>服务与网络</td><td>○ 待更新</td></tr>
-    <tr><td>11</td><td>Service 调整(类型/端口/扩缩副本)</td><td>服务与网络</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 8 题)</a> · 学习页精讲待补</td></tr>
+    <tr><td>11</td><td>Service 调整(类型/端口/扩缩副本)</td><td>服务与网络</td><td>✅ <a href="#q8svc">已精讲(见 第 8 题)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 8 题)</a></td></tr>
     <tr><td>12</td><td>静态 Pod:在指定节点跑 /etc/kubernetes/manifests 下的 Pod</td><td>集群架构</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 11 题)</a> · 学习页精讲待补</td></tr>
     <tr><td>13</td><td>kubelet 配置修复(节点 NotReady 排查)</td><td>故障排查</td><td>○ 待更新</td></tr>
     <tr><td>14</td><td>Secret 创建与挂载(环境变量 / 卷两种姿势)</td><td>存储</td><td>✅ <a href="#q14">已精讲(见 题目 14)</a> · 🎯 <a href="k8s-cka-exam.html">考场页(第 3 题)</a></td></tr>

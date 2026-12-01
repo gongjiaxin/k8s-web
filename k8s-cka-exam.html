@@ -302,11 +302,12 @@ function qhtml(n){
       +'<p>② 除上述流量外,拒绝所有其他入方向流量(包括来自其他命名空间的);</p>'
       +'<p>③ 不限制出方向流量。</p>'
       +'<div class="divider"></div>'
-      +'<p class="self">验证三连(评分系统干的事,提前人肉做)—— 行为测试:该通的通、不该通的被拒;★kind 默认 kindnet 不支持 NP,审计第 ⓪ 项会先查 Calico(假绿当场现形)</p>'
+      +'<p class="self">验证三连(评分系统干的事,提前人肉做)—— 行为测试:该通的通、不该通的被拒;★本题在 np 集群(Calico 独占)做才是真的:在 cka 上 client-no 也通 = 环境假绿,审计 ⓪ 会当场抓出来</p>'
       +'<pre>kubectl -n secure exec client-ok -- wget -qO- -T 2 http://backend        # 期望:nginx 欢迎页 HTML(通!)\n'
       +'kubectl -n secure exec client-no -- wget -qO- -T 2 http://backend        # 期望:卡 2 秒后 download failed(被拒)\n'
       +"kubectl -n default run tmpchk --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 2 http://backend.secure.svc.cluster.local\n"
-      +"   # 期望:超时被拒(跨 ns;一次性 Pod,跑完自动删)</pre>"
+      +"   # 期望:超时被拒(跨 ns;一次性 Pod,跑完自动删)\n"
+      +'# ★exec 报 "cannot exec into a container in a completed pod" = client 的 sleep 3600 到期了(出题超 1 小时,或 Docker Desktop 休眠后时钟跳了)→ 重跑出题块最后两行 kubectl run,策略和 backend 不用动</pre>'
       +'<div class="divider"></div>'
       +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell 一次粘贴即可,控制台自动逐行执行;重复粘贴计数自动归零):查 YAML 结构 6 项 + 行为 3 项 —— "from 画蛇添足 / ports 漏写 / kindnet 假绿"当场抓出来</p>'
       +'<pre class="audit"># ═══ 第 4 题 · 一键审计:YAML + 行为一起查(共 9 项)═══\n'
@@ -314,7 +315,8 @@ function qhtml(n){
       +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
       +'\n'
       +'$cal=kubectl -n kube-system get ds calico-node -o name 2>$null\n'
-      +"Chk '⓪ CNI=Calico 就绪(否则下面全是假绿!)' (!!$cal) 'kindnet 不支持 NP,重装见学习页环境准备'\n"
+      +'$crd=kubectl get crd ippools.crd.projectcalico.org -o name 2>$null\n'
+      +'Chk "⓪ CNI=Calico 就绪(DS 在 + CRD 装全;否则下面全是假绿!)" (!!$cal -and !!$crd) "DS: $cal / CRD: $crd ← 空 = kindnet 在管 / 半吊子 Calico(有 DS 没 CRD),NP 都不生效;→ 跑下方第 0 步,在 np 集群做"\n'
       +'$npRaw=kubectl -n $ns get networkpolicy $npn -o json 2>$null;$npj=if($npRaw){$npRaw|ConvertFrom-Json}\n'
       +"Chk '① NP secure/allow-frontend-only 存在' (!!$npj) ''\n"
       +"$pts=if($npj){@($npj.spec.policyTypes)}\n"
@@ -336,23 +338,41 @@ function qhtml(n){
       +"$null=kubectl -n default run tmpchk --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 2 http://backend.secure.svc.cluster.local 2>&1\n"
       +"Chk '⑧ 行为:跨 ns 访问被拒' ($LASTEXITCODE -ne 0) \"exit: $LASTEXITCODE\"\n"
       +'\n'
-      +"if($global:f -eq 0){Write-Host '★ 全绿:结果对,过程也对 —— 稳了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方红字修正 —— 最常见:from 画蛇添足写了 namespaceSelector / kindnet 假绿(重装 Calico)\" -f Red}</pre>"
+      +"if($global:f -eq 0){Write-Host '★ 全绿:结果对,过程也对 —— 稳了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方红字修正 —— 最常见:from 画蛇添足写了 namespaceSelector / 环境假绿(cka 双 CNI —— 去 np 集群做,见下方第 0 步)\" -f Red}</pre>"
       +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q4.ps1(免粘贴,一条命令跑)</button>'
       +'<p class="self">下载后:PS 里 cd 到下载目录(一般 <code>cd ~\\Downloads</code>),执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q4.ps1</code> —— 文件自带 UTF-8 BOM(中文不乱码);Bypass 只对这一次生效,不改系统任何设置。</p>'
       +'<div class="divider"></div>'
-      +'<p class="self">恢复现场 = 就地重置(★不删 ns —— 先删策略/deploy 再强删 Pod,全部秒级,避开 Terminating 卡顿):</p>'
+      +'<p class="self">第 0 步 · 环境恢复(★本题在专用的 <code>np</code> 集群做 —— <code>cka</code> 是 kindnet + 半吊子 Calico 叠加,NP 不生效;首次建约 3-5 分钟,之后秒切。做完本题用 <code>kubectl config use-context kind-cka</code> 切回,别在 kind-np 上跑其他题):</p>\n'
+      +'<pre># ── 看当前在哪个集群 ──\n'
+      +'kubectl config get-contexts                         # CURRENT 列的 * 在 kind-np = 已在题环境,直接跳下方"出题"\n'
+      +'# ── 列表里没有 kind-np → 一条龙建(1 节点 + Calico + 等 Ready;脚本不在时逐条命令见学习页第 4 题 💡)──\n'
+      +'powershell -ExecutionPolicy Bypass -File C:\\cka\\make-np.ps1\n'
+      +'# ── 有 kind-np 但 * 不在它上面 → 切过去(刚建完 kind 会自动切,这条是保险)──\n'
+      +'kubectl config use-context kind-np\n'
+      +'# ── 环境自查:四条都对 = 真绿;有一条不对,本题 ⑦⑧ 必红(环境的锅,不是 YAML 的锅)──\n'
+      +'kubectl -n kube-system get ds                      # ① 有 calico-node、没有 kindnet(kube-proxy 另算,正常;有 kindnet = 双 CNI 假绿)\n'
+      +'kubectl get crd ippools.crd.projectcalico.org      # ② 能列出来(有 DS 没这个 = 半吊子 Calico,同样假绿)\n'
+      +'kubectl get pods -A -o wide | findstr 192.168      # ③ coredns 是 192.168.x(Calico 在发 IP);10.244.x = kindnet 在管\n'
+      +"kubectl get workloadendpoints -A -o custom-columns='NS:.metadata.namespace,POD:.spec.pod,IP:.spec.ipNetworks'   # ④ 正在跑的 Pod 在 Calico 的 WEP 表里有记录 = 真在管\n"
+      +"# ④ 报 \"the server doesn't have a resource type\":先 kubectl get crd -o name | findstr calico —— 应列出一整排 CRD 且含 workloadendpoints;真少了 = calico.yaml 没落全 → 原样再 kubectl apply -f 一次(幂等,只补缺的;之后新建 Pod 若卡 ContainerCreating 也是这个原因);全都有 = kubectl 发现缓存过期 → Remove-Item $env:USERPROFILE\\.kube\\cache -Recurse -Force 后重跑 ④\n"
+      +'</pre>\n'
+      +'<div class="divider"></div>\n'
+      +'<p class="self">重刷出题(同一 np 集群反复练:先就地重置再出题,首次也跑这段 —— 删不存在的对象不报错;★不删 ns:先删策略/deploy 再强删 Pod,秒级,避开 Terminating 卡顿):</p>'
       +'<pre># ── 一键重置(2>$null = 没有也不报错)──\n'
       +'kubectl -n secure delete networkpolicy allow-frontend-only 2>$null\n'
       +'kubectl -n secure delete deployment backend 2>$null\n'
       +'kubectl -n secure delete pods --all --force --grace-period=0 2>$null\n'
+      +'Remove-Item C:\\cka\\np.yaml -ErrorAction SilentlyContinue     # 本地 np.yaml 一起清:下一轮照官方模板从零重写(考场上没有现成文件;文件在别处就改路径)\n'
       +'# ── 白纸自查(资源为空 = 干净;ns 保持 Active 是正常的)──\n'
       +'kubectl -n secure get networkpolicy,deploy,pods      # No resources found = 干净\n'
-      +'# ── 出题 / 重刷出题(首次也跑这段;镜像节点能自拉;★第 0 步先确认 Calico 独占、无 kindnet:kubectl -n kube-system get ds)──\n'
+      +'Test-Path C:\\cka\\np.yaml                                # False = 答案文件也清了\n'
+      +'# ── 出题(在 kind-np 上跑;首次也跑这段;新节点第一次拉 nginx/busybox,ContainerCreating 一会儿正常)──\n'
       +'kubectl create ns secure 2>$null\n'
       +'kubectl -n secure create deployment backend --image=nginx:1.25\n'
       +'kubectl -n secure expose deployment backend --port=80\n'
       +'kubectl -n secure run client-ok --image=busybox:1.36 --labels=app=frontend --restart=Never -- sleep 3600\n'
-      +"kubectl -n secure run client-no --image=busybox:1.36 --labels=app=hacker  --restart=Never -- sleep 3600   # 两个 client 都 Running = 出题完成</pre>';\n"
+      +"kubectl -n secure run client-no --image=busybox:1.36 --labels=app=hacker  --restart=Never -- sleep 3600   # backend / client-ok / client-no 全 Running = 出题完成\n"
+      +'</pre>';
   }
   if(n===6){
     return '<div class="qmeta"><span class="zh">【中文卷】</span>第 6 题 / 共 17 题 · Pod 日志收集</div>'
@@ -537,7 +557,7 @@ function qhtml(n){
       +'<pre>'
       +"kubectl -n svc-test get svc web -o jsonpath='{.spec.type} {.spec.ports[0].port} {.spec.ports[0].targetPort} {.spec.ports[0].nodePort}'   # 期望:NodePort 80 80 3xxxx\n"
       +'kubectl -n svc-test get endpoints web           # 期望:有 Pod IP:80(Endpoints 空 = selector/targetPort 还有问题)\n'
-      +'kubectl -n default run tmp --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 5 http://web.svc-test.svc.cluster.local   # 期望:吐出 nginx 欢迎页 HTML</pre>'
+      +'kubectl -n svc-test exec deploy/web -- curl -s http://web.svc-test.svc.cluster.local   # 期望:吐出 nginx 欢迎页 HTML(nginx 自带 curl;Pod 镜像没 curl 就 kubectl run busybox + wget)</pre>'
       +'<div class="divider"></div>'
       +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 只改 type 不改 targetPort(通不了)/ 改错 port,当场抓出来</p>'
       +'<pre class="audit"># ═══ 第 8 题 · 一键审计:Service 配置 + 真实连通(共 6 项)═══\n'
@@ -551,8 +571,8 @@ function qhtml(n){
       +"Chk '④ targetPort = 80(已从 8080 修正)' ($svc.spec.ports[0].targetPort -eq 80) \"实际: $($svc.spec.ports[0].targetPort)\"\n"
       +"$np=$svc.spec.ports[0].nodePort\n"
       +"Chk '⑤ nodePort 已自动分配(30000-32767)' ($np -ge 30000 -and $np -le 32767) \"实际: $np\"\n"
-      +"$html=kubectl -n default run tmpchk --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 5 http://web.svc-test.svc.cluster.local 2>$null\n"
-      +"Chk '⑥ 集群内访问 web:80 返回 nginx 欢迎页' ($html -match 'nginx') '不通 = targetPort 没改对 / Endpoints 为空(约 15 秒跑完)'\n"
+      +"$html=kubectl -n $ns exec deploy/web -- curl -s http://web.svc-test.svc.cluster.local 2>$null\n"
+      +"Chk '⑥ 集群内访问 web:80 返回 nginx 欢迎页' ($html -match 'nginx') '不通 = targetPort 没改对 / Endpoints 为空(秒级;Pod 镜像没 curl 的题才退回 kubectl run busybox + wget)'\n"
       +'\n'
       +"if($global:f -eq 0){Write-Host '★ 全绿:Service 修得干净利落,流量真通了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:只改了 type 没改 targetPort(③④)\" -f Red}</pre>"
       +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q8.ps1(免粘贴,一条命令跑)</button>'
@@ -767,7 +787,7 @@ function qhtml(n){
 }
 
 // ── 学习进度三色:done=已掌握(审计满分) learn=正在学 —— 改这两个数组即可更新题号颜色 ──
-var DONE=[1,2,5,6,7],LEARNING=[3];
+var DONE=[1,2,3,4,5,6,7,8],LEARNING=[];
 function render(){
   var nav=document.getElementById('qnav');nav.innerHTML='';
   for(var i=1;i<=N;i++){
