@@ -69,12 +69,17 @@
   .learn-layout .toc .drow .db i{display:block;height:100%;border-radius:4px}
   .learn-layout .toc .drow .dp{flex:0 0 30px;text-align:right;color:var(--muted)}
   @media(max-width:960px){.learn-layout{flex-direction:column}.learn-layout .toc{position:static;order:0;width:auto;flex:auto;max-height:none;overflow:visible;margin:24px 0 8px}}
+  /* ── 命令块一键复制(与考场页同款交互,配色随暗色主题)── */
+  pre{position:relative}
+  .copybtn{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:2px 9px;font-size:11.5px;color:var(--muted);cursor:pointer;font-family:inherit;z-index:2}
+  .copybtn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .copybtn.ok{background:rgba(72,187,120,.15);color:var(--green);border-color:var(--green)}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="wrap"><a class="home" href="index.html">← 返回首页</a><span class="crumb">K8S Web / 文档 / CKA 备考学习</span></div></div>
 <header class="doc wrap">
-  <h1>CKA 备考学习(Certified Kubernetes Administrator)<small>基于实操的认证 · 17 道题 / 限时 2 小时 · 真实集群环境解决实际问题 · 已精讲:题目 1(集群升级)、题目 2(RBAC)、题目 3(NetworkPolicy)、题目 5(Pod 日志)、题目 6(滚更/回滚)、题目 8(节点维护)、题目 11(Service 修正)、题目 17(ServiceAccount)、题目 14(Secret)· 模拟考场已录入 12 题,其余逐题持续更新</small></h1>
+  <h1>CKA 备考学习(Certified Kubernetes Administrator)<small>基于实操的认证 · 17 道题 / 限时 2 小时 · 真实集群环境解决实际问题 · 已精讲:第 1~14 题全部(每题含考题/出题/解法/验证三连/恢复现场)· 第 15~17 题精讲陆续补 · 模拟考场已录入全 17 题</small></h1>
 </header>
 <div class="wrap learn-layout">
 <nav class="toc"><b>目录</b>
@@ -87,12 +92,12 @@
   <li class="done"><a href="#q5"><em class="tn">第 6 题</em>Pod 日志收集</a></li>
   <li class="done"><a href="#q8"><em class="tn">第 7 题</em>节点维护 drain</a></li>
   <li class="done"><a href="#q8svc"><em class="tn">第 8 题</em>Service 修正</a></li>
-  <li class="todo-item"><em class="tn">第 9 题</em>PV / PVC</li>
-  <li class="todo-item"><em class="tn">第 10 题</em>etcd 快照备份</li>
-  <li class="todo-item"><em class="tn">第 11 题</em>静态 Pod</li>
-  <li class="todo-item"><em class="tn">第 12 题</em>控制面修复</li>
-  <li class="todo-item"><em class="tn">第 13 题</em>待录入</li>
-  <li class="todo-item"><em class="tn">第 14 题</em>待录入</li>
+  <li class="done"><a href="#q9pv"><em class="tn">第 9 题</em>PV / PVC 创建与挂载</a></li>
+  <li class="done"><a href="#q10"><em class="tn">第 10 题</em>etcd 快照备份</a></li>
+  <li class="done"><a href="#q11"><em class="tn">第 11 题</em>静态 Pod</a></li>
+  <li class="done"><a href="#q12"><em class="tn">第 12 题</em>控制面修复</a></li>
+  <li class="done"><a href="#q13"><em class="tn">第 13 题</em>Deployment 扩缩容 + 指定节点调度</a></li>
+  <li class="done"><a href="#q14b"><em class="tn">第 14 题</em>SecurityContext 非 root 运行</a></li>
   <li class="todo-item"><em class="tn">第 15 题</em>待录入</li>
   <li class="todo-item"><em class="tn">第 16 题</em>待录入</li>
   <li class="todo-item"><em class="tn">第 17 题</em>待录入</li>
@@ -168,6 +173,19 @@
   </table>
   <p>了解这个分布能帮你更好地分配复习精力:<b>故障排查(30%)+ 集群架构(25%)两项占一半以上</b>,是备考主战场。</p>
   <div class="tip"><b>💡 关键提示:</b>17 道题是<b>题库变体</b> —— 具体参数(命名空间、标签、版本号)每次考试都会变化,但核心知识点和解题思路不变。<b>切勿死记硬背命令,务必理解原理并熟练操作。</b></div>
+
+  <h3>Windows 练习 vs 考场 Linux:差异清单与补环境方案</h3>
+  <p>本站模拟命令全部按 <b>Windows(PowerShell + Docker Desktop kind)</b> 适配;考场是<b>纯 Linux(Ubuntu 桌面 + bash 内嵌终端)</b>。差异只在"壳"不在"题" —— kubectl 命令本体一字不差:</p>
+  <table>
+    <tr><th>差异点</th><th>本机 Windows(现状)</th><th>考场 Linux</th><th>影响与对策</th></tr>
+    <tr><td>进节点</td><td>kind 节点是容器,<b>ssh 连不上</b> → <code>docker exec &lt;节点&gt; …</code></td><td>题面给 <code>ssh node01</code>(免密直连,<code>sudo -i</code> 提权)</td><td>只换入口,命令同款:静态 Pod / etcd / 控制面修复 / kubelet 故障四类题全部已按 docker exec 适配</td></tr>
+    <tr><td>编辑器</td><td>notepad(<code>kubectl edit</code> 自动开记事本)</td><td>vim/vi(<code>vi f</code> → <code>i</code> → 粘贴 → <code>Esc</code> → <code>:wq</code>)</td><td>★唯一真缺口:vim 手感必须提前练,建议 WSL 里把写 YAML 的题重做 3~4 道</td></tr>
+    <tr><td>shell</td><td>PowerShell(<code>Select-String</code> / findstr 过滤)</td><td>bash(<code>grep</code> / awk;<code>&gt;</code> <code>&gt;&gt;</code> 重定向两边一致)</td><td>只有"过滤输出"的辅助命令不同,题目动作无差</td></tr>
+    <tr><td>文件落点</td><td><code>C:\cka\xx.yaml</code></td><td>题面给绝对路径(<code>/opt/…</code> / <code>/var/…</code> / <code>/root/…</code>)</td><td>只是改重定向目标,无技术差异(第 6 题日志、第 10 题快照都是这类)</td></tr>
+    <tr><td>写 manifest</td><td>notepad + <code>kubectl apply -f</code>(PowerShell 无 <code>&lt;&lt;EOF</code>,有 <code>@'…'@</code> here-string)</td><td><code>cat &lt;&lt;EOF &gt;/etc/kubernetes/manifests/xx.yaml</code> 整段粘贴最快</td><td>考场首选 heredoc;思路一样:模板照抄 → 只改该改的行</td></tr>
+  </table>
+  <div class="tip"><b>💡 剩余题摩擦点速览(结论:没有会卡死的题):</b>第 4 题(NP)→ kubectl + notepad + make-np.ps1;第 12 题(控制面修复)→ docker exec + sed(容器里本来就是 Linux);第 13 题(扩缩容/调度)→ 纯 kubectl;第 14/15/16 题(SecurityContext / 边车 / Ingress)→ notepad 写 YAML + apply;第 17 题(kubelet 故障)→ <code>docker exec cka-worker2 systemctl …</code>(考场 = ssh + sudo systemctl,命令同款)。<b>唯一 kind 覆盖不了的实操题是题库 C2 集群升级(kubeadm upgrade / apt)—— 那道只在真/虚机 kubeadm 集群练得了,思路可先背(见下方 C2)。</b></div>
+  <div class="warn"><b>⚠️ 建议补一套 WSL2 Ubuntu(10 分钟,考场差异归零):</b>管理员 PowerShell 跑 <code>wsl --install -d Ubuntu</code>,装完进 Ubuntu:① <code>cp /mnt/c/cka/*.yaml ~/cka/</code> 把题目资产迁过来;② Docker Desktop → Settings → Resources → <b>WSL Integration</b> 打开 Ubuntu 开关 → WSL 里直接用 <code>docker</code>/<code>kubectl</code>(和 Windows 共用同一个 daemon);③ <code>mkdir -p ~/.kube &amp;&amp; cp /mnt/c/Users/&lt;你&gt;/.kube/config ~/.kube/config</code> 试 <code>kubectl get nodes</code> —— 通了就白捡现有 8 天集群;不通(个别 WSL 版本 127.0.0.1 不互通)就在 WSL 里 <code>kind create cluster --name cka</code> 重建一套(共用 daemon,5 分钟,再把 C:\cka 的 yaml 逐题重刷)。此后 bash / vim / ssh 姿势 / heredoc 全都有,每题"★ 真实考场版"可 1:1 照练。VirtualBox/VMware + kubeadm 自建三节点属"全真模拟"(真 ssh、真 systemd、能练 C2 升级题),内存 8G+、和 kind 资产割裂,考前几天想练升级题再上,非必需。</div>
 </section>
 <section id="q2">
   <h2><span class="no">第 1 题</span>RBAC —— 权限绑定(RoleBinding)</h2>
@@ -252,7 +270,7 @@ kubectl get clusterrolebinding,rolebinding -A -o wide | findstr cicd-token</code
 SA 在 RBAC 里的用户名固定格式:system:serviceaccount:&lt;ns&gt;:&lt;sa名&gt;  ← auth can-i --as 就靠它</code></pre>
 
   <h3>考题(与考场页第 2 题同源)</h3>
-  <p>在命名空间 <code>sa-test</code> 中:① 创建 ServiceAccount <code>app-sa</code>;② 创建 Role <code>pod-reader</code>,允许对 <code>pods</code> 执行 <code>get、list、watch</code>;③ 创建 RoleBinding <code>app-sa-pod-reader</code> 把 Role 绑给该 SA;④ 验证最小权限:该 SA <b>能 list pods、不能 delete pods</b>;⑤ 创建 Pod <code>sa-pod</code>(busybox:1.36,sleep 3600)<b>以该 SA 身份运行</b>(<code>serviceAccountName: app-sa</code>)。</p>
+  <p>在命名空间 <code>sa-test</code> 中:① 创建 ServiceAccount <code>app-sa</code>;② 创建 Role <code>pod-reader</code>,允许对 <code>pods</code> 执行 <code>get、list、watch</code>;③ 创建 RoleBinding <code>app-sa-pod-reader</code> 把 Role 绑给该 SA;④ 验证最小权限:该 SA <b>能 list pods、不能 delete pods</b>;⑤ 创建 Pod <code>sa-pod</code>(busybox:1.36,保持运行)<b>以该 SA 身份运行</b>(<code>serviceAccountName: app-sa</code>)。</p>
 
   <h3>模拟环境准备(★本题零造题 —— ns 存在即可,SA / Role / Binding / Pod 全是答案要建的)</h3>
   <pre><code>kubectl create ns sa-test 2>$null     # 已存在会报 AlreadyExists,忽略
@@ -273,7 +291,7 @@ kubectl auth can-i list pods   -n sa-test --as=system:serviceaccount:sa-test:app
 kubectl auth can-i delete pods -n sa-test --as=system:serviceaccount:sa-test:app-sa     # 期望 no
 
 # ⑤ Pod 以该 SA 身份运行(serviceAccountName 创建后不可改,一次写对)
-kubectl -n sa-test run sa-pod --image=busybox:1.36 --restart=Never --overrides='{"spec":{"serviceAccountName":"app-sa"}}' -- sleep 3600</code></pre>
+kubectl -n sa-test run sa-pod --image=busybox:1.36 --restart=Never --overrides='{"spec":{"serviceAccountName":"app-sa"}}' -- sleep 1d</code></pre>
 
   <div class="tip"><b>📖 考场文档抄法(长命令不用背):</b>④ can-i —— 文档搜索框输 <code>can-i</code> → <b>kubectl auth can-i</b> 参考页,Examples 第 3 条就是模板:<code>kubectl auth can-i list pods --as=system:serviceaccount:dev:foo -n prod</code>,把 dev→sa-test、foo→app-sa、prod→sa-test 改掉,再复制一行把 list 换 delete;③ rolebinding 同理(参考页示例 <code>--serviceaccount=monitoring:sa-dev</code>)。⑤ 的 <code>--overrides</code> <b>文档里没有现成示例</b>(只有参数说明),考场更稳的写法是 YAML:搜索 <b>Configure Service Accounts for Pods</b>,页里有 <code>spec.serviceAccountName: build-robot</code> 片段可抄 —— <code>kubectl -n sa-test run sa-pod --image=busybox:1.36 --restart=Never --dry-run=client -o yaml &gt; sa-pod.yaml</code> → vim 在 <code>spec:</code> 下加一行 <code>serviceAccountName: app-sa</code> → <code>kubectl apply -f sa-pod.yaml</code>(不用手敲引号 JSON,不会翻车);或更省事:直接抄「Concepts → Pods」页骨架改 3 处,见下方 ⑤-A / ⑤-B。</div>
 
@@ -338,7 +356,7 @@ kubectl get role pod-reader -A 2>$null            # 无输出 = default 残留�
   ★base64 只是编码不是加密;注入到容器时自动还原成明文 —— 容器里 echo / cat 出来的就是原文</code></pre>
 
   <h3>考题(与考场页第 3 题同源)</h3>
-  <p>在命名空间 <code>secret-test</code> 中:① 创建 Secret <code>db-creds</code>(generic),含 <code>username=admin</code>、<code>password=S3cret</code> 两个键;② 创建 Pod <code>secret-pod</code>(busybox:1.36,<code>sleep 3600</code>),用 <b>envFrom</b> 把该 Secret 整体注入为环境变量;③ 进容器执行 <code>echo $password</code> 应输出 <code>S3cret</code>。</p>
+  <p>在命名空间 <code>secret-test</code> 中:① 创建 Secret <code>db-creds</code>(generic),含 <code>username=admin</code>、<code>password=S3cret</code> 两个键;② 创建 Pod <code>secret-pod</code>(busybox:1.36,保持运行),用 <b>envFrom</b> 把该 Secret 整体注入为环境变量;③ 进容器执行 <code>echo $password</code> 应输出 <code>S3cret</code>。</p>
 
   <h3>模拟环境准备(★零造题 —— ns 存在即可,Secret / Pod 全是答案要建的)</h3>
   <pre><code>kubectl create ns secret-test 2&gt;$null     # 已存在会报 AlreadyExists,忽略
@@ -381,7 +399,7 @@ spec:
   containers:
   - name: secret-pod                     # ← 改(可不改)
     image: busybox:1.36                  # ← 改
-    command: ["sleep", "3600"]           # ★ 加:常驻(题面 sleep 3600;写 args: ["sleep", "3600"] 等价)
+    command: ["sleep", "1d"]             # ★ 加:常驻(写 args: ["sleep", "1d"] 等效;3600 只活 1 小时,考场别用)
     envFrom:
     - secretRef:
         name: db-creds                   # ← 改:Secret 名(写错 Pod 卡 ContainerCreating,describe 看 Events:secret not found)
@@ -396,7 +414,7 @@ kubectl -n secret-test exec secret-pod -- sh -c 'echo $password'                
 kubectl -n secret-test exec secret-pod -- env | Select-String 'password|username' # 排查:容器里全部相关变量一眼看(考场 bash:| grep -i -E 'password|username')
 # 本机 PS 解码 base64:[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('UzNjcmV0'))   → S3cret</code></pre>
 
-  <div class="warn"><b>⚠️ 实测翻车点(三个都是静默的,做完必 exec 一次):</b>① <b>变量名大小写</b> —— envFrom 的变量名就是 Secret 键名,键是 <code>password</code> 则变量是 <code>$password</code>;<code>echo $PASSWORD</code> 输出空行(本机实测为空),不是 Secret 建错。② <b>双引号坑</b> —— <code>sh -c "echo $password"</code> 在 PowerShell 里 PS 先把 <code>$password</code> 展开成空再传给容器(bash 同理)→ 永远空行;<b>单引号</b>才让变量在容器里展开。③ <b>键名手滑</b> —— <code>--from-literal=pass=…</code> 创建照样成功、DATA 也是 2,但审计 ②③ 红;<code>get secret -o jsonpath='{.data}'</code> 一眼看清键名。</div>
+  <div class="warn"><b>⚠️ 实测翻车点(前三个都是静默的,做完必 exec 一次):</b>① <b>变量名大小写</b> —— envFrom 的变量名就是 Secret 键名,键是 <code>password</code> 则变量是 <code>$password</code>;<code>echo $PASSWORD</code> 输出空行(本机实测为空),不是 Secret 建错。② <b>双引号坑</b> —— <code>sh -c "echo $password"</code> 在 PowerShell 里 PS 先把 <code>$password</code> 展开成空再传给容器(bash 同理)→ 永远空行;<b>单引号</b>才让变量在容器里展开。③ <b>键名手滑</b> —— <code>--from-literal=pass=…</code> 创建照样成功、DATA 也是 2,但审计 ②③ 红;<code>get secret -o jsonpath='{.data}'</code> 一眼看清键名。④ <b>创建错了怎么删</b> —— <code>delete</code> 的语法是 <code>delete 类型 名字 [名字2 ...]</code>,<b>没有 generic 子命令</b>(generic 只是 create 的子命令):<code>delete secret generic db-creds</code> 会把 generic 当成另一个 Secret 名 —— db-creds 删成功、再报 generic NotFound(本机实测,其实已经删掉了,后面再删都是 NotFound);全删用开关 <code>--all</code>(<code>delete secret all</code> 是删一个叫 all 的);不带名字直接报错,要给名字 / <code>-l 标签</code> / <code>--all</code> / <code>-f</code> 之一。不带 <code>--from-literal</code> 建出的是 DATA=0 的空 Secret(不报错)。★删了重建 Secret 后<b>正在跑的 Pod 里环境变量不会刷新</b>(envFrom 在容器启动时注入一次)→ <code>delete pod secret-pod --force --grace-period=0</code> 后重新 apply,再 exec 验证。</div>
 
   <h3>题库变体(同一页文档的另外两种注入姿势 + 两个常考变体,认字段就行)</h3>
   <pre><code># 变体 A:单键注入(env 变量名可自定,与键名无关)
@@ -451,6 +469,7 @@ kubectl get ns secret-test                 # NotFound = 干净</code></pre>
   <h3>考题(中文卷题面为主,英文卷对照保留)</h3>
   <p><b>【中文卷】</b>在已存在的命名空间 <code>secure</code> 中,运行着 Deployment <code>backend</code>(镜像 <code>nginx:1.25</code>,标签 <code>app=backend</code>,容器端口 80)和 Service <code>backend</code>。创建一个名为 <code>allow-frontend-only</code> 的 NetworkPolicy,满足:① 只允许<b>同一命名空间内</b>标签为 <code>app=frontend</code> 的 Pod 访问 <code>backend</code> 的 TCP 80 端口;② 除此以外,拒绝所有其他入方向流量(包括来自其他命名空间的);③ 不限制出方向流量。<br>
   <b>【英文卷】</b>Create a NetworkPolicy named <code>allow-frontend-only</code> in the existing namespace <code>secure</code>. A Deployment <code>backend</code>(label <code>app=backend</code>)and a Service <code>backend</code> are running there. The policy must allow ingress traffic <b>only from Pods in the same namespace</b> with label <code>app=frontend</code> to the backend Pods on TCP port 80; all other ingress traffic must be denied; egress traffic is not affected.</p>
+  <p class="self">★ 考场第一动作(真实考场每题开头都标 <b>Context</b>,先切再做 —— 切错集群整题 0 分):<code>kubectl config use-context &lt;题面context&gt;</code>。本机模拟:本题在专用的 <code>kind-np</code>(Calico 独占小集群,见下方 💡 / 考场页第 4 题"第 0 步"一条龙)或重装成纯 Calico 的主集群做;在 np 做完用 <code>kubectl config use-context kind-cka</code> 切回,别把其他题建进去。</p>
 
   <h3>模拟环境准备(★仅 kind 造题用 —— "CNI 前置":★本机集群是 kindnet + Calico 叠加、Pod IP 仍 10.244.x,自查大概率不过 → 需干净重装一次,约 10 分钟;节点能自拉镜像,kind load 那步可跳过)</h3>
   <pre><code># ── 第 0 步:CNI 自查(三条都过才能做 NP;★实测本机是 kindnet + Calico 叠加 —— 数据面多半还是 kindnet,NP 会"apply 成功但不生效";不想重装的替代路径见本节末 💡)──
@@ -484,8 +503,8 @@ kind load docker-image busybox:1.36 nginx:1.23 nginx:1.24 nginx:1.25 nginx:1.26 
 kubectl create ns secure
 kubectl -n secure create deployment backend --image=nginx:1.25
 kubectl -n secure expose deployment backend --port=80     # 造出 DNS 名 backend
-kubectl -n secure run client-ok --image=busybox:1.36 --labels=app=frontend --restart=Never -- sleep 3600   # 合法访客
-kubectl -n secure run client-no --image=busybox:1.36 --labels=app=hacker  --restart=Never -- sleep 3600   # 非法访客
+kubectl -n secure run client-ok --image=busybox:1.36 --labels=app=frontend --restart=Never -- sleep 1d   # 合法访客
+kubectl -n secure run client-no --image=busybox:1.36 --labels=app=hacker  --restart=Never -- sleep 1d   # 非法访客
 kubectl -n secure get pods -o wide                         # 4 个 Pod 全 Running = 出题完成</code></pre>
 
   <div class="tip"><b>💡 不想重装也能练(三档任选):</b>① 先跑第 0 步 ③ —— Pod 已是 Calico 管的 → 直接做,真绿;② kindnet 在管时不改任何东西直接做也行:审计 ①~⑥ 是真的(写法对错当场见),只有行为 ⑦⑧ 会红(client-no 也通 = 策略没生效,环境的锅),同一个 np.yaml 换到 Calico 独占的集群就是 9 项全绿;③ 想要真绿又不动现有集群:另起一个 1 节点小集群专供本题(本题不用 worker;做完 <code>kind delete cluster --name np</code>,再 <code>kubectl config use-context kind-cka</code> 切回 —— 新集群建好后 kubeconfig 会自动切到 kind-np,别把别的题建到它里面;★考场页第 4 题已内置这整条流程 —— 第 0 步 环境恢复 → 出题 → 验证 → 审计):
@@ -543,7 +562,7 @@ kubectl -n secure exec client-ok -- wget -qO- -T 2 http://backend
 kubectl -n secure exec client-no -- wget -qO- -T 2 http://backend
 # 跨 ns 访客(default ns)→ 期望:同样超时失败(★from 没带 namespaceSelector 的铁证)
 kubectl -n default run tmpchk --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 2 http://backend.secure.svc.cluster.local
-# ★exec 报 "completed pod"(phase Succeeded)= client 的 sleep 3600 到期了(出题超 1 小时,或 Docker Desktop 休眠后时钟跳了)→ 重跑下方"出题"段最后两行 kubectl run,策略和 backend 不用动</code></pre>
+# ★exec 报 "completed pod"(phase Succeeded)= client 过期了(sleep 1d 几乎不会到期,一般是 Docker Desktop 休眠后时钟跳了;以前写 3600 时出题超 1 小时也会)→ 重跑下方"出题"段最后两行 kubectl run,策略和 backend 不用动</code></pre>
 
   <h3>恢复现场 = 就地重置(反复刷题用;★不删 ns —— 先删策略/deploy 再强删 Pod,全部秒级,避开 Terminating 卡顿)</h3>
   <pre><code># ── 一键重置(2>$null = 没有也不报错)──
@@ -558,8 +577,8 @@ Test-Path C:\cka\np.yaml                                # False = 答案文件�
 kubectl create ns secure 2>$null                       # 已存在会报 AlreadyExists,忽略
 kubectl -n secure create deployment backend --image=nginx:1.25
 kubectl -n secure expose deployment backend --port=80
-kubectl -n secure run client-ok --image=busybox:1.36 --labels=app=frontend --restart=Never -- sleep 3600
-kubectl -n secure run client-no --image=busybox:1.36 --labels=app=hacker  --restart=Never -- sleep 3600
+kubectl -n secure run client-ok --image=busybox:1.36 --labels=app=frontend --restart=Never -- sleep 1d
+kubectl -n secure run client-no --image=busybox:1.36 --labels=app=hacker  --restart=Never -- sleep 1d
 kubectl -n secure get pods -o wide                      # 4 个 Pod 全 Running = 出题完成</code></pre>
 
   <div class="tip"><b>💡 原理一句话:</b>NetworkPolicy 是<b>白名单模型</b> —— Pod 一被策略选中,入方向默认全拒,规则只负责"开孔"(谁、什么端口);没被任何策略选中的 Pod 完全不受影响。它管<b>数据面流量</b>(Pod↔Pod),不管 API 面(那是 RBAC 的地盘);对经 Service 的流量照样生效(流量最终落到后端 Pod IP)。完整考试化练习(含 9 项一键审计,首项就查 Calico)进 <a href="k8s-cka-exam.html">模拟考场第 4 题</a>。</div>
@@ -600,7 +619,7 @@ kubectl -n gitops rollout status deployment/frontend
 # ③ 回滚到指定修订(★必须带 --to-revision=2:默认 undo 只回上一版 1.25,回不到 1.24)
 kubectl -n gitops rollout undo deployment/frontend --to-revision=2</code></pre>
 
-  <div class="warn"><b>⚠️ 实测翻车点:</b>① <code>rollout undo</code> 不带 <code>--to-revision</code> = 回到<b>上一版</b>(本题即 1.25)—— 结果镜像不对,<b>整题 0 分</b>;先 <code>rollout history</code> 看清目标修订号再 undo。② <code>set image</code> 的"容器名"写错 → 报 <code>error: unable to find container named "frontend"</code>(<b>★实测高频,就发生在造题这步</b>:create deployment 的默认容器名 = <b>镜像名</b>,本题现场是 <code>nginx</code>,跟 deployment 名 frontend 无关)—— 好在是硬报错、集群啥也没改,<code>get deploy -o jsonpath='{.spec.template.spec.containers[*].name}'</code> 查到真名重跑即可;更危险的是 deployment 名打错却输出 <code>image updated</code> —— 老规矩,看输出前缀认对象。③ 改完镜像不等 <code>rollout status</code> 就 undo,滚动半路改道,最终修订号对不上。④ 本题初始就有 3 个 revision —— 别把"历史里躺着 1.23/1.24"当成自己做错了什么,那是题目预置的。</div>
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <code>rollout undo</code> 不带 <code>--to-revision</code> = 回到<b>上一版</b>(本题即 1.25)—— 结果镜像不对,<b>整题 0 分</b>;先 <code>rollout history</code> 看清目标修订号再 undo。② <code>set image</code> 的"容器名"写错 → 报 <code>error: unable to find container named "frontend"</code>(<b>★实测高频,就发生在造题这步</b>:create deployment 的默认容器名 = <b>镜像名</b>,本题现场是 <code>nginx</code>,跟 deployment 名 frontend 无关)—— 好在是硬报错、集群啥也没改,<code>get deploy -o jsonpath='{.spec.template.spec.containers[*].name}'</code> 查到真名重跑即可;更危险的是 deployment 名打错却输出 <code>image updated</code> —— 老规矩,看输出前缀认对象。③ 改完镜像不等 <code>rollout status</code> 就 undo,滚动半路改道,最终修订号对不上。④ 本题初始就有 3 个 revision —— 别把"历史里躺着 1.23/1.24"当成自己做错了什么,那是题目预置的。⑤ <code>rollout undo deployment/frontend nginx=nginx:1.24</code> → 报 <code>there is no need to specify a resource type…</code>(文案很迷惑):<b>undo 只认修订号,不接"容器=镜像"</b>;<code>--to-revision</code> 拼错(★实测 to-resovion / to-resivion 各一次)→ <code>unknown flag</code>;拿不准就 <code>kubectl rollout undo --help</code> 看 Usage 行,一次搞定,别猜着试。</div>
 
   <h3>验证三连(评分系统干的事,提前人肉做)</h3>
   <pre><code>kubectl -n gitops get deploy frontend -o jsonpath='{.spec.template.spec.containers[0].image}'   # 期望 nginx:1.24
@@ -683,7 +702,7 @@ kubectl -n pod-log logs logger           &gt;&gt; C:\cka\logger-all.log
 Get-Content C:\cka\logger-all.log
 # 若 C:\cka 不存在:先 mkdir C:\cka(重定向不会自建目录,会直接报错)</code></pre>
 
-  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>忘 --previous</b> —— 题面说"全部日志"就是专坑这个,文件里只有当前世一半,判分直接扣;② 第二条写成 <code>&gt;</code> 而非 <code>&gt;&gt;</code> —— ①的成果当场蒸发,永远只剩最后一段;③ 手贱加 <code>-f / --follow</code> —— 终端被挂死,两小时考试被一条命令冻住(Ctrl+C 解);④ 报 <code>previous container not found</code> = 容器还没重启过(RESTARTS=0,出题没完成),等 15 秒再试;⑤ 多容器 Pod 必须 <code>-c 容器名</code> 指定(本题单容器,不用);⑥ 考试真实环境文件落在<b>集群节点</b>的 /opt 下(SSH 到节点落盘),本地模拟落 C:\cka —— 命令内核一模一样,别纠结落点;⑦ PowerShell 的 <code>&gt;</code> 默认写出 UTF-16 编码,Get-Content 能正常读回、判分无碍;若想纯 UTF-8,写法 <code>| Out-File -Encoding utf8 C:\cka\logger-all.log</code>(两个命令都要换)。⑧ <b>Pod 卡 ContainerCreating 超 30 秒且 IP 为 none</b> = sandbox 网络没建起来(<code>describe</code> 的 Events 会写 <code>failed to setup network for sandbox</code>)—— 不是镜像问题。★本机实测 Events 为 <code>plugin type="calico" failed (add): … connection is unauthorized</code> = Calico CNI 的凭证失效(双 CNI 叠加 + 跨天重启的典型症状):先查 <code>kubectl auth can-i get clusterinformations.crd.projectcalico.org --as=system:serviceaccount:kube-system:calico-node</code>(no = 重新 apply calico.yaml 恢复 RBAC),再 <code>kubectl -n kube-system delete pod -l k8s-app=calico-node</code> 重启刷新 token,然后删掉卡住的 Pod 重建;急做题可先 <code>cordon</code> 故障节点绕开。根治 = 重装为单 CNI(本机 kindnet + Calico 叠加是病根)。</div>
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>忘 --previous</b> —— 题面说"全部日志"就是专坑这个,文件里只有当前世一半,判分直接扣;② 第二条写成 <code>&gt;</code> 而非 <code>&gt;&gt;</code> —— ①的成果当场蒸发,永远只剩最后一段;③ 手贱加 <code>-f / --follow</code> —— 终端被挂死,两小时考试被一条命令冻住(Ctrl+C 解);④ 报 <code>previous container not found</code> = 容器还没重启过(RESTARTS=0,出题没完成),等 15 秒再试;⑤ 多容器 Pod 必须 <code>-c 容器名</code> 指定(本题单容器,不用);⑥ 考试真实环境文件落在<b>集群节点</b>的 /opt 下(SSH 到节点落盘),本地模拟落 C:\cka —— 命令内核一模一样,别纠结落点;⑦ PowerShell 的 <code>&gt;</code> 默认写出 UTF-16 编码,Get-Content 能正常读回、判分无碍;若想纯 UTF-8,写法 <code>| Out-File -Encoding utf8 C:\cka\logger-all.log</code>(两个命令都要换)。⑧ <b>Pod 卡 ContainerCreating 超 30 秒且 IP 为 none</b> = sandbox 网络没建起来(<code>describe</code> 的 Events 会写 <code>failed to setup network for sandbox</code>)—— 不是镜像问题。★本机实测 Events 为 <code>plugin type="calico" failed (add): … connection is unauthorized</code> = Calico CNI 的凭证失效(双 CNI 叠加 + 跨天重启的典型症状):先查 <code>kubectl auth can-i get clusterinformations.crd.projectcalico.org --as=system:serviceaccount:kube-system:calico-node</code>(no = 重新 apply calico.yaml 恢复 RBAC),再 <code>kubectl -n kube-system delete pod -l k8s-app=calico-node</code> 重启刷新 token,然后删掉卡住的 Pod 重建;急做题可先 <code>cordon</code> 故障节点绕开。根治 = 重装为单 CNI(本机 kindnet + Calico 叠加是病根)。⑨ <code>logs pods --previous</code> → NotFound:<code>logs</code> 后面跟的是 <b>Pod 名</b>(logger),不是资源类型 —— 想按标签选 Pod 用 <code>-l app=logger</code>(单容器 Pod 可不点名)。</div>
 
   <h3>验证三连(评分系统干的事,提前人肉做)</h3>
   <pre><code>kubectl -n pod-log get pod logger -o jsonpath='{.status.containerStatuses[0].restartCount}'   # 期望:1(重启过,--previous 才有料)
@@ -770,7 +789,7 @@ kubectl get nodes        # 期望:cka-worker = Ready,SchedulingDisabled</code></
 
   <div class="tip"><b>💡 三个 flag 的含义(记不住不用背 —— 先敲短的,报错会告诉你加哪个):</b><code>--ignore-daemonsets</code> = DaemonSet 的 Pod(kube-proxy/CNI)每节点一份、驱逐了会在原地重建,跳过它们;<code>--delete-emptydir-data</code> = 用 emptyDir 的 Pod 一删数据就没,显式授权"可丢";<code>--force</code> = 裸 Pod(无控制器)驱逐后不会在别处复活,drain 默认拒绝,显式授权"可删"。考试开卷:<code>kubectl drain --help</code> 或官方文档 "Safely Drain a Node" 页都有。</div>
 
-  <div class="warn"><b>⚠️ 实测翻车点:</b>① drain 不带 <code>--ignore-daemonsets</code> 直接报错拒绝(<b>必带</b>,kind/kubeadm 集群都有 DaemonSet);② 漏 <code>--delete-emptydir-data</code> → 报 <code>cannot delete Pods with local storage</code>(kube-system 里就有用 emptyDir 的);③ 节点上有裸 Pod 却漏 <code>--force</code> → 报 <code>cannot delete Pods not managed by ...</code>,drain 半途中止;④ 题目要求"保持不可调度",做完手贱 <code>uncordon</code> 了 —— 审计直接挂;⑤ 反过来:进下一题 / 恢复现场时<b>忘了 uncordon</b>,后面所有 Pod 都调不上 worker(排 Pending 先看 <code>kubectl get nodes</code> 有没有 SchedulingDisabled);⑥ drain 是<b>优雅驱逐</b>(Eviction API),不是 delete —— 别图快直接 <code>delete pod</code> 绕过,考试看的是动作是否标准;⑦ cordon 只影响<b>新</b> Pod,已在跑的完全不动 —— 别以为 cordon 完节点上就空了。</div>
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① drain 不带 <code>--ignore-daemonsets</code> 直接报错拒绝(<b>必带</b>,kind/kubeadm 集群都有 DaemonSet);② 漏 <code>--delete-emptydir-data</code> → 报 <code>cannot delete Pods with local storage</code>(kube-system 里就有用 emptyDir 的);③ 节点上有裸 Pod 却漏 <code>--force</code> → 报 <code>cannot delete Pods not managed by ...</code>,drain 半途中止;④ 题目要求"保持不可调度",做完手贱 <code>uncordon</code> 了 —— 审计直接挂;⑤ 反过来:进下一题 / 恢复现场时<b>忘了 uncordon</b>,后面所有 Pod 都调不上 worker(排 Pending 先看 <code>kubectl get nodes</code> 有没有 SchedulingDisabled);⑥ drain 是<b>优雅驱逐</b>(Eviction API),不是 delete —— 别图快直接 <code>delete pod</code> 绕过,考试看的是动作是否标准;⑦ cordon 只影响<b>新</b> Pod,已在跑的完全不动 —— 别以为 cordon 完节点上就空了。⑧ 敲 <code>drain -help</code>(单横杠)→ <code>unknown shorthand flag: 'e' in -elp</code>:帮助是 <code>--help</code>(双横杠)或 <code>-h</code>,单横杠只给单字母短选项。</div>
 
   <h3>验证三连(评分系统干的事,提前人肉做)</h3>
   <pre><code>kubectl get nodes                                    # 期望:cka-worker 的 STATUS=Ready,SchedulingDisabled
@@ -852,6 +871,546 @@ Start-Sleep 30
 kubectl -n svc-test get deploy,svc             # 都在 = 出题完成(此时 svc 不通,等你来修)</code></pre>
 
   <div class="tip"><b>💡 原理一句话:</b>Service = "稳定入口 + 转发规则":<code>port</code> 是 Service 自己对外监听的端口(DNS 解析到的 ClusterIP 上),<code>targetPort</code> 是流量投递到 Pod 时用的端口 —— 两者可以不同,但 targetPort 必须等于容器<b>真实监听</b>的端口;Endpoints/EndpointSlice 里记的端口就是 targetPort,所以"Endpoints 有 IP"只说明 selector 对了,不代表通。<code>type</code> 只决定入口形态(ClusterIP 集群内 / NodePort 每个节点开一个 30000-32767 / LoadBalancer 再套一层云 LB),改 type 不碰转发规则 —— targetPort 错了哪种 type 都不通。完整考试化练习(含 6 项一键审计)进 <a href="k8s-cka-exam.html">模拟考场第 8 题</a>。</div>
+</section>
+
+<section id="q9pv">
+  <h2><span class="no">第 9 题</span>PV / PVC —— 静态供给 + Pod 挂载</h2>
+  <p>存储领域(10%)的标配题:PV(供给)→ PVC(需求)→ Pod(挂载)三件套,全是 YAML、没有命令式。<b>核心只有一句话:PVC 靠 storageClassName + 访问模式 + 容量三关匹配 PV</b>,一关不一致就永远 Pending。</p>
+  <pre><code>PV(集群级,不分 ns)   = 谁提供:capacity / accessModes / storageClassName / 回收策略 / 卷类型(hostPath 等)
+PVC(ns 级)           = 谁要:requests.storage / accessModes / storageClassName
+绑定规则              = 三关全过才 Bound:class 一致(两边都"无类"也算)→ 模式兼容 → 容量 ≥ 请求(多给不报错)
+Pod                   = 只认 PVC 名(claimName),不认 PV;PVC 没 Bound 就 ContainerCreating 干等</code></pre>
+
+  <h3>考题(与考场页第 9 题同源)</h3>
+  <p>① 创建 PV <code>pv-log</code>:容量 <code>5Gi</code>、访问模式 <code>ReadWriteOnce</code>、hostPath <code>/data/log</code>(type: <code>DirectoryOrCreate</code>);② 在 <code>default</code> 命名空间创建 PVC <code>pvc-log</code>:请求 <code>5Gi / RWO</code>,绑定到 <code>pv-log</code>(两边 storageClassName 都"留空":PV 删掉这行或写 <code>""</code>,PVC 必须写 <code>""</code> —— ★"留空"≠删行;PV 是集群级,不要写 namespace);③ 创建 Pod <code>log-writer</code>(busybox:1.36):把 PVC 挂到 <code>/output</code>,<b>启动时</b>向 <code>/output/log.txt</code> 写入 <code>pv-ok</code> 并常驻 sleep;④ 验证:exec 进 Pod <code>cat /output/log.txt</code> 能看到 <code>pv-ok</code>。</p>
+
+  <h3>模拟环境准备(★零造题 —— PV / PVC / Pod 全是答案要建的;ns 用现成的 default)</h3>
+  <pre><code>kubectl config use-context kind-cka              # ★第 4 题用了 kind-np 小集群,先切回来(考场:按题面切 context)
+kubectl uncordon cka-worker 2>$null                 # 第 7 题保持的不可调度,做存储题前恢复(否则 Pod 只能落另两个节点)
+kubectl get sc                                       # 看一眼默认 StorageClass(kind 自带 standard,带 (default))—— 本题不用它,但它是翻车点① 的主角
+kubectl get pv,pvc                                   # 白纸:No resources found = 干净</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(关键字 + 步骤):</b>搜 <b>pv</b> / 「持久卷」第一条是<b>概念页</b>「持久卷」(concepts/storage/persistent-volumes)—— 它只讲字段,没有 hostPath 模板(页内 YAML 只有原始块卷 / 快照 / 克隆 / 填充器的 PV/PVC 片段)。模板在同站<b>任务页</b>,两条路到:<b>A. 搜索框</b>输 <b>Configure a Pod to Use a PersistentVolume for Storage</b>(中文标题「配置 Pod 以使用 PersistentVolume 作为存储」),或地址栏直敲 <code>kubernetes.io/zh-cn/docs/tasks/configure-pod-container/configure-persistent-volume-storage/</code>;<b>B. 从概念页跳</b> —— 首屏「介绍」段末尾「参见<b>基于运行示例的详细演练</b>」链接,或页底「接下来 → 创建 PV / 创建 PVC」。→ 任务页从上到下正是三段:① 「创建 PersistentVolume」(hostPath /mnt/data、10Gi、storageClassName manual)→ ② 「创建 PersistentVolumeClaim」(3Gi)→ ③ 「创建 Pod」(nginx 挂 /usr/share/nginx/html)。本题三段<b>原样全抄</b>(labels / ports 留着无害、少动一笔),只动 15 处(改 11、加 4,解法里逐行标了 ←),核心是:改名 / 改容量 / 改路径 / 镜像换 busybox 加 command;<b>两处 storageClassName 改成 ""</b>(题面要求的"留空";★PVC 必须是引号空串,删行 / 只写冒号 = 没写 → 被默认 SC 顶包;PV 删行或 "" 随意)。<b>PV 别写 namespace</b>(集群级资源,写了直接 BadRequest)。三段<b>可以合并进同一个 pv.yaml</b>:段与段之间用顶格的 <code>---</code> 分隔,一次 <code>kubectl apply -f pv.yaml</code> 建三个对象(官方分三个文件 apply 三次,考场没必要;漏了 <code>---</code> 会报 <code>mapping key &quot;apiVersion&quot; already defined</code>)。<code>hostPath.type</code> 任务页没写 —— 搜 <b>hostPath</b> 去「卷」页看类型表,或 <code>kubectl explain pv.spec.hostPath.type</code>(不要网)。★顺带:概念页「动态制备」一节原文「如果 PVC 申领指定存储类为 ""，则相当于为自身禁止使用动态制备的卷」—— 这就是翻车点① 的官方依据。</div>
+
+  <h3>解法:官方三段原样合并 + 只动 15 处(改 11、加 4),其余照抄;apply 一次</h3>
+  <pre><code># 本机:notepad pv.yaml 粘贴保存;考场:vi pv.yaml → i → 右键粘贴 → Esc → :wq
+# ↓↓↓ 三段就是任务页原样(含 labels / ports 这些"摆设",留着无害、少动一笔) ↓↓↓
+apiVersion: v1
+kind: PersistentVolume
+metadata:                               # ← PV 没有 namespace 这行:集群级资源,写了会被 API server 拒(BadRequest)
+  name: pv-log                             # ← 改:task-pv-volume → pv-log
+  labels:
+    type: local                            # ← 留:PV 标签纯摆设,PVC 不按它选,不影响绑定(删了也行)
+spec:
+  storageClassName: ""                     # ← 改:manual → ""(或整行删掉,两者等价 = 无类;PV 是普通 string 字段,怎么"空"都行)
+  capacity:
+    storage: 5Gi                           # ← 改:10Gi → 5Gi
+  accessModes:
+    - ReadWriteOnce                        # ← 留
+  hostPath:
+    path: "/data/log"                      # ← 改:/mnt/data → /data/log
+    type: DirectoryOrCreate                # ← 加:题面要的类型(目录不存在自动建;官方模板没这行)
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-log                            # ← 改:task-pv-claim → pvc-log
+  namespace: default                       # ← 加(可省):不写 = 当前 context 的 ns,kind-cka 默认就是 default;显式写不怕 context 漂
+spec:
+  storageClassName: ""                     # ← 改:manual → ""(★必须是引号的空串:删行 / 只写 storageClassName: 一个冒号 = 没写 → 被默认 SC standard 顶包)
+  accessModes:
+    - ReadWriteOnce                        # ← 留
+  resources:
+    requests:
+      storage: 5Gi                         # ← 改:3Gi → 5Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: log-writer                         # ← 改:task-pv-pod → log-writer
+  namespace: default                       # ← 加(可省,同上)
+spec:
+  volumes:
+    - name: task-pv-storage                # ← 留:卷名随便,只要 volumeMounts 里 name 对上
+      persistentVolumeClaim:
+        claimName: pvc-log                 # ← 改:task-pv-claim → pvc-log(★写错 Pod 卡 ContainerCreating:claim not found)
+  containers:
+    - name: task-pv-container              # ← 留:容器名题面不查
+      image: busybox:1.36                  # ← 改:nginx → busybox:1.36
+      ports:
+        - containerPort: 80                # ← 留/删都行:containerPort 只是声明,没人查(busybox 不监听 80 也无害)
+          name: "http-server"
+      command: ["sh", "-c", "echo pv-ok > /output/log.txt &amp;&amp; sleep 1d"]   # ← 加:覆盖 busybox 默认 CMD(不加 = 秒退 CrashLoopBackOff),写完常驻(漏 sleep = Completed,exec 进不去)
+      #   ↑ 一行顶 command+args:两者会拼接成一条命令,拆成 command: ["sh", "-c"] + args: 两行完全等价;常驻写 sleep 1d / sleep 86400 / tail -f /dev/null 都行 —— 考试 120 分钟,别写 sleep 3600:只活 1 小时,交卷时 Pod 已 Completed
+      volumeMounts:
+        - mountPath: "/output"             # ← 改:/usr/share/nginx/html → /output
+          name: task-pv-storage            # ← 留:必须与 volumes[].name 一致
+# ── storageClassName 两条路(二选一,两边必须一致)──
+#  A(上面这版,题面要求的"留空"):PV 删行或写 "",PVC 写 "" → 无类 PV + 无类 PVC
+#     ★"留空"≠删行:PVC 这行删掉、或只写 storageClassName: 一个冒号(null),都 = 没写 → 被默认 SC standard 顶包;必须是引号 ""
+#       根源:PV 的字段是普通 string(删行 / "" / 冒号 三种等价),PVC 的字段是"写没写有区别"的指针 —— 这就是不对称的来源
+#  B(偷懒版):官方模板的 manual 两边都留着 → 这两行零改动,也能绑(考场题面没说"留空"时才用)
+# ── 应用 + 验证 ──
+kubectl apply -f pv.yaml                   # 期望三行:persistentvolume/pv-log created / persistentvolumeclaim/pvc-log created / pod/log-writer created
+kubectl get pv pv-log                      # STATUS=Bound  CLAIM=default/pvc-log  CAPACITY=5Gi  ACCESS RWO  RECLAIM Retain(★不是 Bound 就 describe 看 Events,别往下走)
+kubectl get pvc pvc-log                    # STATUS=Bound  VOLUME=pv-log  STORAGECLASS 列空(显示 standard = 翻车点①:被默认 SC 顶包;显示 manual = 两边留了 manual,能绑但偏离题面)
+kubectl get pod log-writer                 # Running(刚建时 ContainerCreating 几秒正常 —— 在等 PVC Bound;Completed = 漏了 sleep)
+kubectl exec log-writer -- cat /output/log.txt   # pv-ok(题面验证;考场只认 Bound + 这一条)</code></pre>
+
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>PVC 的 storageClassName "留空"≠删行 —— 删了 / 只写冒号 = 被默认 StorageClass 顶包</b> —— 绑定第一关是 class 一致,题面要求两边"留空",正确写法:PV 删行或 <code>""</code>(普通 string 字段,三种写法等价)+ PVC <code>""</code>(指针字段,必须是引号空串 = 明说"我要无类的 PV",同时关掉动态供给;官方概念页「动态制备」原文)。❌ PVC 把这行删掉、或只写 <code>storageClassName:</code> 一个冒号(null)—— 都等于"没写",集群有默认 SC(kind 是 standard/local-path)时会被自动补成 standard,根本不绑你手建的无类 PV,而是动态供给绑到新建的 <code>pvc-xxxx</code> 卷,<code>get pvc</code> 的 STORAGECLASS 列显示 standard、VOLUME 列不是 pv-log 就是铁证。反过来 PV <code>manual</code> + PVC <code>""</code>(或两边名字不一致)→ Pending,<code>describe pvc</code> 的 Events 写 <code>no persistent volumes available for this claim</code>;两边都留官方的 manual 其实也能绑,只是偏离题面"留空"。② <b>访问模式 / 容量不匹配</b> —— PVC 要 6Gi 而 PV 只有 5Gi、PVC 要 ReadWriteMany 而 PV 是 ReadWriteOnce,都 Pending(同一句 Events);PVC 容量 ≤ PV 即可绑定。③ <b>ns 写错</b> —— PV 是集群级没有 ns,但 PVC/Pod 必须在题面给的 ns(本题 default);PVC 建到别的 ns,Pod 就 <code>claim not found</code>。④ <b>Pod 先于绑定</b> —— Pod 卡 ContainerCreating,describe 的 Events 是 <code>pod has unbound immediate PersistentVolumeClaims</code>:这是在等 PVC,PVC 一 Bound 它自动起来,<b>不用删 Pod</b>;Events 是 <code>claim not found</code> 才是 claimName 写错。⑤ <b>忘了 command / 漏了 sleep</b> —— busybox 默认 CMD 是 sh,没有输入立刻退出 → CrashLoopBackOff,文件根本没写;写法上 <code>command</code> 与 <code>args</code> 会拼接成一条命令,一行 <code>["sh", "-c", "…"]</code> 或拆成两行等价,常驻写 <code>sleep 1d</code>(或 <code>sleep 86400</code> / <code>tail -f /dev/null</code>)—— <b>考试 120 分钟,sleep 3600 只活 1 小时</b>:早做的题到交卷时 Pod 已 Completed,评分脚本按交卷那一刻的状态算,这项就是 0 分;题面明确写了 <code>sleep 3600</code> 的照抄(题目是评分依据,别自作主张改 36000),交卷前 <code>get pods</code> 巡检一遍,Completed 了重新 apply 一次;写了文件但没常驻,容器写完就退出 → Pod Completed,<code>exec</code> 报 <code>cannot exec into a container in a completed pod</code>(和第 4 题 client Pod 过期同一个报错)。⑥ <b>Retain 回收策略</b> —— PVC 删掉后 PV 变 <code>Released</code>(不是 Available),带着旧 claimRef 不会再绑新 PVC;重做要 <code>kubectl delete pv pv-log</code> 重建。反过来 PV 先删而 PVC 还绑着 → PV 卡 <code>Terminating</code>(<code>kubernetes.io/pv-protection</code> finalizer 在等 PVC),<code>delete pvc</code> 一删它就自己消失;一键全清改成 <code>delete pvc --all</code> → <code>delete pv --all</code>(顺序别反),PVC 叫啥都通杀;考场别用 --all,按名字删。⑦ <b>hostPath 是节点本地盘</b> —— DirectoryOrCreate 只在 Pod 所在节点建目录,Pod 漂到别的节点数据“没了”(其实还在原节点);kind 里 /data/log 在 Pod 所在的节点容器里,不在宿主机。⑧ 考场镜像只能用 Important Instructions 清单里的(busybox 系列一般有),写精确 tag。⑨ <b>YAML 缩进错一格</b> —— <code>command:</code> 比 <code>volumeMounts:</code> 多缩进一格,报 <code>yaml: line N: did not find expected key</code>(N 是出错行的上一行,看它下面那行);冒号后少空格 <code>type:DirectoryOrCreate</code> → <code>could not find expected ':'</code>,行号就是它本身(YAML 的 <code>key: value</code> 冒号后必须有空格);kubectl 逐段解析,前面的 PV/PVC 已经建了。<code>command</code> 放 <code>volumeMounts</code> 上面还是下面都行 —— YAML 的键无序,只看缩进是否和 <code>image</code> / <code>ports</code> 同级。⑩ <b>echo 的重定向被引号包住</b> —— <code>'echo "pv-ok > /output/log.txt" &amp;&amp; sleep 3600'</code> 只把那串字打印到 stdout,文件根本没写,exec <code>cat</code> 报 <code>No such file or directory</code>;引号去掉。重定向用 <code>&gt;</code> 不用 <code>&gt;&gt;</code>:hostPath 文件留在节点上,Pod 删了重建 / 容器重启都会再追加一行,精确比对的评分脚本就挂(本页审计是 -match 包含即过,所以练时看不出来);题面明说"追加"才用 <code>&gt;&gt;</code>。★PVC 名写错要删 PVC 重来时,PV 会变 Released(翻车点⑥),得 <code>kubectl delete pvc</code> + <code>kubectl delete pv</code> 一起删再 apply。⑪ <b>名字三连环没对齐</b> —— Pod 里 <code>volumeMounts[].name</code> 必须等于 <code>volumes[].name</code>(不等 API 直接拒收:<code>spec.containers[0].volumeMounts[0].name: Not found: "task-pv-storage"</code>);<code>claimName</code> 必须是真实存在的 PVC(否则 ContainerCreating + <code>claim not found</code>);PVC 自己的 <code>metadata.name</code> 按题面叫 <code>pvc-log</code>(审计 ⑤ 查它)。抄官方模板时 <code>task-pv-storage</code> / <code>task-pv-claim</code> / <code>task-pv-container</code> 这几个名字最容易漏改。</div>
+
+  <h3>验证三连(评分系统干的事,提前人肉做;考场页第 9 题已录 8 项一键审计,逐项对应)</h3>
+  <pre><code>kubectl get pv pv-log                                             # 期望:STATUS=Bound  CLAIM=default/pvc-log  CAPACITY=5Gi  ACCESS MODES RWO  RECLAIM Retain
+kubectl get pvc pvc-log                                            # 期望:STATUS=Bound  VOLUME=pv-log  CAPACITY=5Gi  STORAGECLASS 列空(不是 standard;manual = 两边留了 manual,能绑但偏离题面)
+kubectl get pod log-writer                                         # 期望:Running(READY 1/1)
+kubectl exec log-writer -- cat /output/log.txt                     # 期望:pv-ok(卷里的文件真能被读到)
+kubectl exec log-writer -- sh -c 'df -h /output | tail -1'         # 进阶:挂载点真挂上了(有管道 → sh -c)
+# 进阶:节点上真有文件(本机 kind 节点 = docker 容器;考场 ssh 到节点 ls)
+kubectl get pod log-writer -o jsonpath='{.spec.nodeName}'          # 先看 Pod 在哪个节点,例如 cka-worker
+docker exec cka-worker ls /data/log                                # log.txt(考场:ssh node02 ls /data/log)</code></pre>
+
+  <h3>题库变体(存储领域三种常考姿势)</h3>
+  <pre><code># 变体 A:修 Pending 的 PVC(题面:"PVC 挂不上 / Pod 起不来")
+kubectl -n &lt;ns&gt; describe pvc &lt;pvc&gt;             # 看 Events:storageClass 不一致 / accessMode 不符 / 容量超过 → 对症改 PV 或 PVC
+kubectl get pv                                # 对照 STORAGECLASS / ACCESS MODES / CAPACITY 三列
+# 变体 B:动态供给(题面:"用 StorageClass xxx 创建 PVC")—— 不建 PV,PVC 写 storageClassName,控制器自动建 PV
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-pvc
+  namespace: &lt;ns&gt;
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 500Mi
+  storageClassName: standard                  # ← 改成题面给的 class(kubectl get sc 查)
+# 变体 C:给现有 Deployment 挂卷:kubectl -n &lt;ns&gt; edit deploy &lt;名&gt; 在 template.spec 下加 volumes(persistentVolumeClaim.claimName)+ 容器里 volumeMounts
+#   缩进错了 edit 会拒绝保存,别慌,照上方 Pod 模板抄层级</code></pre>
+
+  <h3>🚑 解卡急救包(PVC/PV 卡 Terminating、delete 命令挂死时,单独跑这四行就通)</h3>
+  <pre><code>Set-Content C:\cka\fin.json -Value '{"metadata":{"finalizers":null}}' -Encoding Ascii   # 抠锁补丁落文件(★PS5.1 直接 -p 会剥 JSON 双引号,必哑弹)
+kubectl patch pvc pvc-log --patch-file C:\cka\fin.json --type=merge                      # 抠掉 pvc-protection 保护锁
+kubectl patch pv  pv-log --patch-file C:\cka\fin.json --type=merge                       # 抠掉 pv-protection 保护锁
+kubectl get pv,pvc        # → No resources found = 解卡成功</code></pre>
+
+  <h3>恢复现场 = 就地重置(反复刷题用;★通杀版:--wait=false 不等待 + patch 抠 finalizer 保护锁,永不卡)</h3>
+  <pre><code># ── 一键全清(Pod → PVC → PV;顺序别反 —— PVC 在 PV 前,否则 PV 卡 Released)──
+kubectl delete pod log-writer --force --grace-period=0 --wait=false 2>$null   # 强删且不等待
+kubectl delete pvc pvc-log --wait=false 2>$null                              # 发起删 PVC,命令立即返回(--all 通杀也行)
+Set-Content C:\cka\fin.json -Value '{"metadata":{"finalizers":null}}' -Encoding Ascii   # 抠锁补丁落成文件 —— ★PS5.1 给 exe 传参会剥掉 JSON 里的双引号,-p 直接写必哑弹(报错还被 2>$null 吞);Set-Content 是 cmdlet 不过这层,全版本稳
+kubectl patch pvc pvc-log --patch-file C:\cka\fin.json --type=merge 2>$null   # ★抠掉 pvc-protection 保护锁:卡 Terminating 秒消失
+kubectl delete pv pv-log --wait=false 2>$null                                # ★必删:Retain 下它变 Released 一直躺着,下一轮 PVC 绑不上
+kubectl patch pv pv-log --patch-file C:\cka\fin.json --type=merge 2>$null     # ★抠掉 pv-protection 保护锁(PV 卡 Terminating 时用它)
+Remove-Item C:\cka\pv.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f pv.yaml)
+# 节点残留(可选;节点名按上一轮 get pod -o jsonpath='{.spec.nodeName}' 的结果改)
+docker exec cka-worker rm -rf /data/log             # 考场:ssh node02 sudo rm -rf /data/log
+# ── 白纸自查 ──
+kubectl get pv,pvc                                        # No resources found = 干净
+kubectl get pod log-writer                                # NotFound = 干净</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>PV 是集群级的"供给"(多大、什么访问模式、哪个 class、怎么回收),PVC 是 ns 级的"需求";控制器按 <b>storageClassName → 访问模式 → 容量</b> 三关找 PV,全过才 Bound,之后 Pod 只认 PVC 名;本题按题面走"无类"路线:PV 不写 class(或 "")、PVC 写 "" —— 空字符串是明说"我要无类的 PV",同时关掉动态供给;真正要躲的是 PVC 把这行删掉(= 没写 → 被默认 StorageClass 顶包);两边都留官方的 manual 也能绑,但偏离题面;hostPath 只是单节点练习用的卷类型(真实集群用本地盘 / NFS / 云盘),Retain = PVC 删了 PV 也不删数据,要人手清。一键审计已录进模拟考场第 9 题(8 项:PV Bound / 5Gi / RWO / 路径、PVC volumeName=pv-log、PVC storageClassName=""、Pod 挂 PVC、cat→pv-ok)。</div>
+</section>
+
+<section id="q10">
+  <h2><span class="no">第 10 题</span>etcd 快照备份 —— etcdctl snapshot save / status</h2>
+  <p>集群架构领域的必考型:etcd 是整个集群的<b>唯一事实来源</b>(所有对象都存在它里面),所以"备份 etcd"命令上就是 <code>etcdctl snapshot save</code> 一条;丢分全丢在<b>证书参数漏一个、文件存错地方</b>。本站 <a href="k8s-cka-exam.html">模拟考场第 10 题</a>同源题已录 5 项一键审计。</p>
+  <pre><code>etcd 位置     = kube-system 里的静态 Pod:etcd-cka-control-plane(名字固定 = etcd-节点名)
+工具          = etcdctl 就在 etcd 容器里(kind;镜像是极简版,连 ls 都没有);考场一般预装在 control-plane 节点(ssh 上去直接敲)
+证书三件套    = /etc/kubernetes/pki/etcd/ 下:ca.crt / server.crt / server.key —— ★不是 etcd 的默认值,是 kubeadm 的部署约定;确切路径写在 etcd Pod 的启动参数里(--cert-file / --key-file / --trusted-ca-file),describe pod 一眼看到
+命令骨架      = ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=… --cert=… --key=… 子命令</code></pre>
+
+  <h3>考题(与考场页第 10 题同源)</h3>
+  <p>① 用 <code>etcdctl snapshot save</code> 把 <code>cka-control-plane</code> 上 etcd 的快照存到 <code>/var/lib/etcd/etcd-snapshot.db</code>(考场版题面路径:<code>/data/etcd-snapshot.db</code>);② 用 <code>etcdctl snapshot status</code> 校验快照可读(输出 hash / revision)。</p>
+
+  <h3>模拟环境准备(★零造题 —— etcd 随 kind 集群自带,先侦察)</h3>
+  <pre><code>kubectl config use-context kind-cka                                   # 第 4 题用了 kind-np 的话先切回
+kubectl -n kube-system get pods | Select-String etcd                  # → etcd-cka-control-plane 1/1 Running(静态 Pod,带节点后缀)
+# ── 侦察证书路径(写在这几行参数里,照抄进 etcdctl;考场 Linux 用 grep,本机 Windows PS 用 Select-String)──
+kubectl -n kube-system get pod etcd-cka-control-plane -o yaml | grep -E 'cert-file|key-file|trusted-ca'          # 考场(Linux 有 grep;-E 多模式或)
+kubectl -n kube-system get pod etcd-cka-control-plane -o yaml | Select-String 'cert-file|key-file|trusted-ca'    # 本机 Windows PS(没有 grep,别硬敲)
+kubectl -n kube-system get pod etcd-cka-control-plane -o yaml | findstr "cert-file key-file trusted-ca"          # PS 土办法 findstr(空格分隔 = 或,实测一次出全部)
+# → 输出带 --cert-file / --key-file / --trusted-ca-file(还有 peer- 同款)的几行,路径全在里面:/etc/kubernetes/pki/etcd/{server.crt,server.key,ca.crt}
+#   ★etcd 镜像是极简版没有 ls,exec 进去 ls 会报 executable not found;describe pod 同样能看到这几行参数</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(已对照官网原文):</b>搜索框输 <b>etcd</b> → 任务页「操作 Kubernetes 中的 etcd 集群」(configure-upgrade-etcd,地址直达 <code>kubernetes.io/zh-cn/docs/tasks/administer-cluster/configure-upgrade-etcd/</code>)→「备份 etcd 集群」小节原文模板:<code>ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=&lt;trusted-ca-file&gt; --cert=&lt;cert-file&gt; --key=&lt;key-file&gt; snapshot save &lt;backup-file-location&gt;</code>,页面原话「可以从 etcd Pod 的描述中获得 trusted-ca-file / cert-file / key-file」——照做:上面环境准备里的 grep / Select-String 侦察(或节点上 <code>ls /etc/kubernetes/pki/etcd</code>;注意 ls 在节点里有、etcd 容器里没有),把三件套名字套进去;「验证快照」小节给 <code>snapshot status &lt;落点&gt;</code>(加 <code>--write-table=pretty</code> 出 HASH/REVISION/TOTAL KEYS/TOTAL SIZE 四列表格);「恢复 etcd 集群」小节是变体题(snapshot restore / etcdutl --data-dir)的现成答案。etcdctl 3.4+ 默认就是 API 3,但 <code>ETCDCTL_API=3</code> 照写无害。</div>
+
+  <h3>解法:一条 save + 一条 status(kind = exec 进 etcd Pod;考场 = ssh 上节点)</h3>
+  <pre><code># ① 快照落盘(★证书四件套一个不能少,路径用上面侦察命令拿;漏了报 context deadline exceeded / permission denied)
+kubectl -n kube-system exec etcd-cka-control-plane -- sh -c "ETCDCTL_API=3 etcdctl \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key \
+  snapshot save /var/lib/etcd/etcd-snapshot.db"
+#   期望最后一行 Snapshot saved at /var/lib/etcd/etcd-snapshot.db(前面 skipped … 的几行是正常输出)
+# ② 校验可读(尾巴换成 snapshot status;★status 是本地读文件,证书可不带 —— 实测只带 --endpoints 就能出 hash;带上则与 save 共用同一条前缀,也无害)
+kubectl -n kube-system exec etcd-cka-control-plane -- sh -c "ETCDCTL_API=3 etcdctl \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key \
+  snapshot status /var/lib/etcd/etcd-snapshot.db"
+#   期望一行:hash:xxxxxx  revision:N  total keys:N  total size:x MB
+# ③ 节点侧确认落盘(etcd 容器的 /var/lib/etcd 就是节点容器同一路径)
+docker exec cka-control-plane ls -l /var/lib/etcd/etcd-snapshot.db     # 文件在,size 几 MB
+kubectl get nodes                                                       # 三个 Ready(快照只读,集群照常)</code></pre>
+
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>证书参数漏一个</b> —— 四件套 <code>--endpoints/--cacert/--cert/--key</code> 少任何一个都连不上:报 <code>context deadline exceeded</code>(endpoint 不通)或 <code>permission denied</code>(证书不对);endpoint 用 <code>https://127.0.0.1:2379</code>(在 etcd 本机),别瞎猜别的 IP。② <b>存到 /tmp</b> —— 快照必须存题面指定的持久路径:<code>/tmp</code> 随容器重启清空,评分复查时文件没了 = 0 分(审计第 ⑤ 项专抓这个)。③ <b>在错的地方跑 etcdctl</b> —— kind 的 etcdctl 只在 etcd 容器里(所以 <code>kubectl exec</code> 进去跑);考场 etcdctl 预装在 control-plane 节点,<code>ssh</code> 上去直接跑、文件落在节点本地 —— 两条路殊途同归,别在跳板机/自己电脑上跑。④ <b>status 报 no such file ≠ 证书问题</b> —— <code>snapshot status</code> 是<b>本地读文件</b>(新版 etcdctl 还提示改用 <code>etcdutl snapshot status</code>),不带证书也能跑出 hash(实测);报 <code>no such file or directory</code> = 快照没落盘(路径错 / 压根没 save),别去折腾证书。真正必须带四件套的是 <code>save</code>:不带会连不上 etcd,挂到 <code>context deadline exceeded</code> 才报错。⑤ <b>save / restore 混着记</b> —— save 是只读操作,随便跑不影响集群;restore 会生成新数据目录、要动 etcd 的 <code>--data-dir</code>,是<b>另一道题</b>(见下方变体 A),考 save 时千万别手贱 restore。⑥ kind 与考场的差异只有落点路径:<code>/var/lib/etcd/</code>(kind 的 etcd 只挂了这个)vs <code>/data/</code>(考场题面),命令一字不差。</div>
+
+  <h3>验证三连(评分系统干的事,提前人肉做;考场页第 10 题已录 5 项一键审计)</h3>
+  <pre><code>docker exec cka-control-plane ls -l /var/lib/etcd/etcd-snapshot.db      # 文件在、几 MB
+kubectl -n kube-system exec etcd-cka-control-plane -- sh -c "ETCDCTL_API=3 etcdctl snapshot status /var/lib/etcd/etcd-snapshot.db"   # hash/revision/total 一行(本地读文件,证书可省)
+kubectl get nodes                                                        # 三个 Ready</code></pre>
+
+  <h3>题库变体(etcd 三种考法)</h3>
+  <pre><code># 变体 A(高频):从旧快照恢复 etcd —— restore 生成新数据目录,再把 etcd 指过去
+kubectl -n kube-system exec etcd-cka-control-plane -- sh -c "ETCDCTL_API=3 etcdctl \
+  --endpoints=… --cacert=… --cert=… --key=… \
+  snapshot restore /var/lib/etcd/etcd-snapshot.db --data-dir=/var/lib/etcd-restore"
+#   然后改 etcd 静态 Pod manifest(/etc/kubernetes/manifests/etcd.yaml)的 --data-dir 指向新目录
+#   → kubelet 自动重建 etcd → kubectl get nodes 恢复(考场上等价做法:先停 etcd manifest 再移数据目录)
+# 变体 B:只问 etcd 健康 —— endpoint status / member list(四件套照带)
+#   etcdctl … endpoint status -w table        # 看哪个是 leader / DB 大小
+# 变体 C:题面给别的落点(/opt/backup.db 等)→ 只改 save 的目标路径,其余全不动</code></pre>
+
+  <h3>恢复现场 = 就地重置(反复刷题用;只删快照文件,etcd 本尊毫发不动)</h3>
+  <pre><code>docker exec cka-control-plane rm -f /var/lib/etcd/etcd-snapshot.db       # 删快照(etcd 的 /var/lib/etcd/member 数据目录本身别动!)
+Remove-Item C:\cka\etcd.sh -ErrorAction SilentlyContinue                # 顺手删命令草稿(考场 bash:rm -f etcd.sh)
+docker exec cka-control-plane ls /var/lib/etcd/etcd-snapshot.db 2>$null  # 无输出 = 干净
+kubectl -n kube-system get pod etcd-cka-control-plane                   # 1/1 Running(etcd 无恙)</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>etcd 是集群唯一的事实来源(API server 只是它的前台),<code>snapshot save</code> 在 etcd 端原子执行、把整个键值空间打进一个 db 文件,期间集群照常跑;<code>snapshot status</code> 能读出 hash/revision 就证明文件完整。证书就是身份:<code>--cacert</code> 验对方、<code>--cert/--key</code> 亮自己,缺一个都握手失败。一键审计已录进模拟考场第 10 题(5 项:etcd Pod 在 / 文件非空 / status 可读 / 有 hash+revision / 没存 /tmp)。</div>
+</section>
+
+<section id="q11">
+  <h2><span class="no">第 11 题</span>静态 Pod —— 往 /etc/kubernetes/manifests 丢个文件就完事</h2>
+  <p>工作负载领域的送分题:静态 Pod 由 <b>kubelet 直接管、绕过 apiserver</b> —— kubelet 周期扫描节点上的 manifest 目录,文件出现就建 Pod、消失就删 Pod。你天天看到的控制面四个组件(apiserver / etcd / scheduler / controller-manager)<b>全是静态 Pod</b>。丢分点就两个:用 <code>kubectl apply</code> 建成了普通 Pod / manifest 放错目录。本站 <a href="k8s-cka-exam.html">模拟考场第 11 题</a>同源题已录 6 项一键审计。</p>
+  <pre><code>staticPodPath = /etc/kubernetes/manifests(kubeadm 默认;确切值看节点 /var/lib/kubelet/config.yaml 里的 staticPodPath 行)
+镜像 Pod 名   = manifest 文件名-节点名:static-web.yaml → static-web-cka-control-plane(官方文档例子 static-web-my-node1 同款)
+静态 Pod 特征 = owner=Node(ownerReferences 指向节点 = kubelet 镜像 Pod 铁证;kind=Deployment/RS = 普通 Pod)、nodeName 固定本节点(不调度)、kubectl delete 删不掉(4s 后自己回来)
+侦察入口      = 节点上 cat /var/lib/kubelet/config.yaml | grep staticPod;ls /etc/kubernetes/manifests/
+与考场差异    = 0!本机 = 往 kind 节点容器灌文件;考场 = ssh 上去 vi,同一件事</code></pre>
+
+  <h3>考题(与考场页第 11 题同源)</h3>
+  <p>在 <code>cka-control-plane</code> 节点上配置静态 Pod <code>static-web</code>(镜像 <code>nginx:1.25</code>,containerPort 80)。</p>
+
+  <h3>模拟环境准备(★零造题 —— 控制面静态 Pod 随集群自带,先侦察)</h3>
+  <pre><code>kubectl config use-context kind-cka                                      # 第 4 题切过 kind-np 的话先切回
+kubectl -n kube-system get pods | Select-String 'apiserver|etcd|scheduler|controller-manager'   # 四个控制面 Pod 全是静态 Pod
+kubectl -n kube-system get pod kube-apiserver-cka-control-plane -o json | findstr config.source  # → "source": "file" = 来自本地 manifest
+docker exec cka-control-plane cat /var/lib/kubelet/config.yaml | findstr staticPod       # → staticPodPath: /etc/kubernetes/manifests(考场:ssh 后 sudo cat)
+docker exec cka-control-plane ls /etc/kubernetes/manifests/                              # → 4 个控制面 yaml(节点容器是完整系统有 ls;etcd 镜像里没有)</code></pre>
+
+  <h3>解法(考场动作:写一个 Pod manifest,丢进 staticPodPath,没了)</h3>
+  <pre><code># ① 本机写 manifest(考场:ssh 节点 + sudo vi /etc/kubernetes/manifests/static-web.yaml 直接写,内容同下)
+notepad C:\cka\static-web.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: static-web
+spec:
+  containers:
+  - name: web
+    image: nginx:1.25
+    ports:
+    - containerPort: 80            # 只声明端口;别写 hostPort(题面没要)
+# ② 复制进节点(kind;考场文件已在节点上,无此步)—— docker cp 一条搞定
+docker cp C:\cka\static-web.yaml cka-control-plane:/etc/kubernetes/manifests/static-web.yaml   # 等价老式管道:Get-Content … | docker exec -i … sh -c "cat &gt; …"
+# ③ kubelet ≤20s 自动拉起 —— 不用 apply、不用 restart、不用建 Deployment
+kubectl get pod static-web-cka-control-plane -w    # ContainerCreating → Running</code></pre>
+
+  <h3>★ 真实考场版(ssh 上节点直接写;节点上没有 kubectl,验证回跳板机)</h3>
+  <pre><code># 0 切题面给的 context(Instructions 页会给 ssh 命令,无密码直连;静态 Pod 题常给 worker 节点如 ssh node01,思路同款)
+kubectl config use-context &lt;题面context&gt;
+ssh node01                 # 本题模拟环境对应节点:cka-control-plane
+sudo -i                    # /etc/kubernetes/manifests 归 root,必须提权
+cat &lt;&lt;EOF &gt;/etc/kubernetes/manifests/static-web.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: static-web
+spec:
+  containers:
+  - name: web
+    image: nginx:1.25
+    ports:
+    - containerPort: 80
+EOF
+exit                       # 退 root;再 exit 退 ssh 回跳板机
+# 验证回跳板机跑(节点上没有 kubectl;节点侧看容器用 crictl ps):
+kubectl get pod static-web-node01 -o wide        # 本题模拟:static-web-cka-control-plane</code></pre>
+
+  <h3>验证三连(核心:manifest 在节点上、镜像 Pod 在 apiserver 里、且 owner=Node)</h3>
+  <pre><code>docker exec cka-control-plane ls /etc/kubernetes/manifests/                              # 期望:static-web.yaml 与 4 个控制面 manifest 并列
+kubectl get pod static-web-cka-control-plane -o wide                                     # 期望:Running,NODE=cka-control-plane
+kubectl get pod static-web-cka-control-plane -o jsonpath='{.metadata.ownerReferences}'   # 期望:[{"kind":"Node","name":"cka-control-plane",...}](owner=Node = kubelet 镜像 Pod 正常特征,本机实测如此;kind=Deployment/ReplicaSet = 你 apply 成了普通 Pod,题型错了)</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(已对照官网原文):</b>搜索框输 <b>static</b> → 任务页「Create static Pods / 创建静态 Pod」(地址直达 <code>kubernetes.io/docs/tasks/administer-cluster/static-pod/</code>)。原文例题和本题<b>一字不差同款</b>:往 <code>/etc/kubernetes/manifests/</code> 丢 <code>static-web.yaml</code> → 镜像 Pod 叫 <code>static-web-&lt;节点名&gt;</code>。三条原文结论直接背:① <code>kubectl delete</code> 镜像 Pod 只会删掉 apiserver 里的影子,4 秒后 AGE 归零重新 Running —— <b>删静态 Pod 的正确姿势 = 删节点上的 manifest 文件</b>;② kubelet 周期扫描目录,manifest <code>mv</code> 进 /tmp 再移回 = 动态增删原文演示(sleep 20 等同步);③ 节点上排查用 <code>crictl ps</code>(不经过 apiserver,apiserver 挂了它照样能用 —— 这正是 Q12 控制面修复题的排查手段)。<b>★照抄技巧:</b>官方示例 YAML(含 labels / ports.name / protocol)就是本题模板,唯一必改 = <code>image: nginx</code> → <code>nginx:1.25</code>(题面 tag,不改审计⑥挂),labels 等多余字段保留不扣分;mkdir 不用(kubeadm 集群目录已存在);考场 ssh 上节点后 <code>cat &lt;&lt;EOF</code> 整段粘贴最快(本机 PowerShell 没有 &lt;&lt;EOF 语法,走 notepad + docker cp)。</div>
+
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>kubectl apply 建成普通 Pod</b> —— 题型直接错:静态 Pod 的唯一入口是<b>节点上的文件</b>,审计②⑤连挂就是这条。② <b>manifest 放错目录</b> —— 必须放 <code>staticPodPath</code>(侦察:cat /var/lib/kubelet/config.yaml),放别处 kubelet 看不见,Pod 永远不出现。③ <b>metadata.name 决定 Pod 名</b> —— name: static-web → static-web-cka-control-plane(文件名不影响 Pod 名,以 manifest 内容为准);照抄官方示例别手滑改 name / 镜像,审计②⑥按这两项抓。④ <b>YAML 语法错(缩进/Tab)</b> —— 镜像 Pod 根本不出现;别慌,docker exec … cat 回读逐行查。⑤ <b>kubectl delete 删不掉</b> —— kubelet 秒重建(官方文档 AGE 0 4s),不是 bug。⑥ <b>没秒起就慌</b> —— kubelet 周期扫描,≤20s 属正常,先 sleep 再查。</div>
+
+  <h3>变体</h3>
+  <pre><code># 变体 A:删除静态 Pod → 删节点 manifest 文件,kubelet 自动收走镜像 Pod(kubectl delete 无效,见翻车点⑤)
+#   docker exec cka-control-plane rm -f /etc/kubernetes/manifests/static-web.yaml
+# 变体 B:改镜像版本 / 端口 → 直接改节点上的 manifest(对静态 Pod 用 kubectl edit 没意义),kubelet 原地重建
+# 变体 C:题面给别的 staticPodPath(非 kubeadm 默认)→ 先侦察 cat /var/lib/kubelet/config.yaml,文件丢它指定的目录
+# 变体 D:问"控制面组件是怎么跑起来的" → 答:静态 Pod(ls /etc/kubernetes/manifests/ 下的四个 yaml)</code></pre>
+
+  <h3>恢复现场 = 就地重置(反复刷题用;删 manifest,kubelet 自动收走镜像 Pod)</h3>
+  <pre><code># ── 一键全清(删文件即可;etcd.yaml 等四个控制面 manifest 别碰!)──
+docker exec cka-control-plane rm -f /etc/kubernetes/manifests/static-web.yaml   # 删文件(镜像 Pod 随之消失)
+Remove-Item C:\cka\static-web.yaml -ErrorAction SilentlyContinue               # 顺手删 YAML 草稿(考场 bash:rm -f static-web.yaml)
+Start-Sleep 10                                                                  # 等 kubelet 扫描周期
+# ── 白纸自查 ──
+kubectl get pod static-web-cka-control-plane                                    # NotFound = 干净
+docker exec cka-control-plane ls /etc/kubernetes/manifests/                     # 只剩 4 个控制面 yaml = 干净</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>kubelet 有两条建 Pod 的路 —— 走 apiserver(普通 Pod,有 Deployment/RS 控制器、可调度、删了就没了)和走本地 <code>staticPodPath</code> 目录(<b>文件即 Pod</b>:文件出现就建、改文件就重建、删文件就删,apiserver 里只是个影子/镜像 Pod)。控制面四个组件全住在那条目录里,所以它也叫"集群的心脏起搏器" —— 第 12 题的 apiserver 修复题,就是把这里的 yaml 弄坏再让你修好。一键审计已录进模拟考场第 11 题(6 项:manifest 在 / 镜像 Pod 在 / Running / 节点对 / owner=Node / 镜像 nginx:1.25)。</div>
+</section>
+
+<section id="q12">
+  <h2><span class="no">第 12 题</span>控制面修复 —— kube-apiserver 挂了,进节点修 manifest</h2>
+  <p>故障排查领域(30%)的压轴题:<code>kubectl</code> 突然失联(<i>The connection to the server … was refused</i>),集群"看起来死了"。真相:<b>apiserver 是静态 Pod,它挂了只是控制面失联 —— 节点、kubelet、etcd 全都活着</b>,修复 = 进节点把 <code>/etc/kubernetes/manifests/kube-apiserver.yaml</code> 里被弄坏的那一行改回去。丢分点:第一反应删集群重建 / 在失联的 kubectl 上反复空试 / 手贱动了别的 manifest。本站 <a href="k8s-cka-exam.html">模拟考场第 12 题</a>同源题(自带破坏出题脚本 + 5 项一键审计)。</p>
+  <pre><code>故障链    manifest 被改坏(镜像 tag 加了 BROKEN-)─▶ kubelet 拉不到镜像 ─▶ apiserver 起不来 ─▶ kubectl 全瘫
+排查铁律  apiserver 挂 ≠ 集群没救:kubectl 只是"客户端",节点侧一切照旧 —— 一切从"进节点看 manifest"开始
+修复闭环  进节点(kind=docker exec / 考场=ssh)─▶ grep image: 定位坏行 ─▶ 改回(vi/sed)─▶ kubelet ~20s 自动重建 ─▶ kubectl 复活
+★原理     静态 Pod = 文件即 Pod:kubelet 监听 manifest 文件变化,保存即重建 —— 不用 restart、不用 apply、不用删 Pod</code></pre>
+
+  <h3>考题(与考场页第 12 题同源)</h3>
+  <p><code>cka-control-plane</code> 的 kube-apiserver 出问题了:<code>kubectl</code> 突然连不上集群(<i>The connection to the server … was refused / timeout</i>)。请排查并修复,让 <code>kubectl get nodes</code> 恢复正常(三个 Ready)。</p>
+
+  <h3>模拟环境准备(★出题 = 人为破坏,完全可逆:只动一个 tag;考场不跑这段 —— 考试环境本来就是坏的)</h3>
+  <pre><code>kubectl config use-context kind-cka               # 第 4 题用过 kind-np 的话先切回;本题在主集群做
+kubectl get nodes                                 # 三个 Ready = 出发状态健康
+# ── 出题(把 apiserver 镜像 tag 加上 BROKEN- 前缀 → 拉不到镜像 → apiserver 起不来;tag 抄 grep image: 实际输出,已坏时重跑无副作用)──
+docker exec cka-control-plane sh -c 'sed -i "s/kube-apiserver:v1.31.0/kube-apiserver:BROKEN-v1.31.0/g" /etc/kubernetes/manifests/kube-apiserver.yaml'
+Start-Sleep 20                                    # 等 kubelet 同步(文件监听有 ~20s 延迟)
+kubectl get nodes                                 # 期望:connection refused/timeout = 破坏成功,题目开始
+# ⚠ 万一手滑改坏救不回的最后手段:kind delete cluster --name cka 再 kind create cluster --name cka(所有题重刷,能不用就不用)</code></pre>
+
+  <h3>解法(本机 kind 版):排查 → 定位 → 修复 → 验证,四步闭环(本地实测通过)</h3>
+  <pre><code># ① 排查:确认故障现象(kubectl 瘫 = apiserver 一条链;别在失联的 kubectl 上反复空试)
+kubectl get nodes                       # The connection to the server 172.18.0.3:6443 was refused
+# ② 定位:apiserver 是静态 Pod → 绕过 apiserver 直接看节点上的 manifest(kubectl 全瘫也照样查)
+docker exec cka-control-plane ls /etc/kubernetes/manifests/                                 # 四个控制面 yaml 都在 = 目录没坏
+docker exec cka-control-plane grep image: /etc/kubernetes/manifests/kube-apiserver.yaml    # ← 一眼看到 BROKEN tag
+# ③ 修复:把 tag 改回(vi/sed 等价;考场 = sudo vi 修坏的那一行,保存即生效)
+docker exec cka-control-plane sh -c 'sed -i "s/kube-apiserver:BROKEN-v1.31.0/kube-apiserver:v1.31.0/g" /etc/kubernetes/manifests/kube-apiserver.yaml'
+#    sed 拆解:sed = 流编辑器(命令行的查找替换);-i = in-place 直接写回文件(★不加 -i 只把替换结果打印到屏幕、文件不动 —— 可先去掉 -i 预演一遍再真改);s/旧/新/g = 替换命令(分隔符可任意换字:s#旧#新#、s|旧|新| 同义,替换串里含 / 时换分隔符免转义)
+#    匹配是"子串替换":坏行 image: registry.k8s.io/kube-apiserver:BROKEN-v1.31.0 里含 kube-apiserver:BROKEN-v1.31.0 → 换成 kube-apiserver:v1.31.0;等价更短写法:s/BROKEN-//(直接删前缀);tag 以 grep 实际输出为准,版本不同照抄实际的
+#    引号嵌套(本站统一「外单内双」):docker exec 节点 sh -c 'sed -i "s/…" /etc/…' —— PowerShell 单引号内一切原样传递,容器 sh 吃内层双引号;sh -c = 把整条命令交给节点容器里的 shell 执行(反过来的「外双内单」同样合法;但内层双引号里 sh 会展开 $ 和反引号,sed 表达式含 $ 时内层换单引号或转义 \$)
+#    ★铁律① docker exec 默认不经过 shell:它把后面每个词当"可执行文件名+参数"逐个传递 —— 把整条命令包成一个引号串(docker exec 节点 "sed -i … /etc/…")= 找一个名字叫这整串的可执行文件 → stat … no such file or directory。正确姿势二选一:A. 命令与参数分开写 docker exec 节点 sed -i 's/…/…/g' /etc/…;B. 套一层 shell docker exec 节点 sh -c 'sed -i "s/…/…/g" /etc/…'(本站姿势)
+#    ★铁律② sed 用 / 当分隔符时,新旧串里的每个 / 都要转义(\/),漏转会报 unknown option to 's' —— 这两条的替换串都不含 /,s/…/…/g 直接可用;若按整段镜像引用替换(registry.k8s.io/…),要么全部转义 \/ 要么换 # 分隔:s#registry.k8s.io/kube-apiserver:BROKEN-#registry.k8s.io/kube-apiserver:#
+#    进节点交互编辑:docker exec -it cka-control-plane bash —— 节点镜像精简,多半没有 vi/vim(探测:command -v vi vim;要 vim 就 apt-get update && apt-get install -y vim,本机模拟体验向;考场节点是真 Ubuntu 自带 vim,不用装);交互进去后 sed -i 同样用
+# ④ 验证:kubelet 监听 manifest,~20s 自动重建 apiserver —— 不用 restart、不用 apply(刚复活偶见 Forbidden = RBAC 授权器缓存未同步完的瞬态,等几秒重试即可,不是权限坏了)
+kubectl get nodes                                                    # 三个 Ready = 修复完成
+kubectl -n kube-system get pod kube-apiserver-cka-control-plane      # Running,RESTARTS 稳定</code></pre>
+  <h3>★ 真实考场版(ssh 上节点修;节点上没有 kubectl,验证回跳板机)</h3>
+  <pre><code># 0 切题面给的 context;kubectl 失联不影响 ssh —— 跳板机连节点走的是另一条路(Instructions 页给 ssh 命令,无密码直连)
+kubectl config use-context &lt;题面context&gt;
+ssh node01                 # 本题模拟环境对应节点:cka-control-plane(真题常就是控制面节点)
+sudo -i                    # /etc/kubernetes/manifests 归 root,必须提权
+ls /etc/kubernetes/manifests/                                              # etcd/kube-apiserver/kube-controller-manager/kube-scheduler 四个 yaml 都在 = 目录没坏
+grep image: /etc/kubernetes/manifests/kube-apiserver.yaml                  # 定位坏行(变体:tag 改坏 / 多了错行 / 少了参数)
+vi /etc/kubernetes/manifests/kube-apiserver.yaml                           # 只修坏的那一行,其余一行别碰(每一行都是启动参数)
+#   → i → 修 image: 那行 → Esc → :wq(kubelet 监听文件变化,保存即重建,~20s)
+exit                       # 退 root;再 exit 退 ssh 回跳板机
+kubectl get nodes          # 三个 Ready = 修复完成(节点侧兜底排查:crictl ps / crictl logs / journalctl -u kubelet)</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(官网关键字,已对照官网):</b>这类题文档给不了"标准答案",给的是<b>机制</b> —— 真正的答案在节点 manifest 里。两个关键字够用:① 搜索框输 <b>static pod</b> → 任务页「创建静态 Pod / Create static Pods」(<code>kubernetes.io/docs/tasks/administer-cluster/static-pod/</code>,中文站同页):控制面组件全是静态 Pod,由节点 kubelet 直管 <code>staticPodPath</code>(确切路径看节点 <code>/var/lib/kubelet/config.yaml</code>),"文件出现就建、改文件就重建" —— 本题"修 manifest 即修复"的理论根基。② 搜索框输 <b>troubleshooting kubeadm</b> → 「kubeadm 排错」(<code>kubernetes.io/docs/setup/production-environment/tools/kubeadm/troubleshooting-kubeadm/</code>):控制面容器起不来时的<b>节点侧三板斧</b> —— <code>crictl ps</code>(容器在不在)/ <code>crictl logs &lt;容器&gt;</code>(容器日志)/ <code>journalctl -u kubelet</code>(kubelet 日志),全部不依赖 apiserver;镜像 tag 对不对也可在节点上 <code>crictl pull registry.k8s.io/kube-apiserver:&lt;tag&gt;</code> 反证(拉不动 = tag 是坏的)。</div>
+
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>把 kubectl 失联当成集群报废</b> —— 第一反应删集群重建 = 考场全卷 0 分;失联只是"门"坏了,屋里(节点/kubelet/etcd/其余静态 Pod)都好好的。② <b>修好 apiserver 顺手"检查"别的 manifest,手滑改坏</b> —— 控制面四个 manifest 都是静态 Pod,改坏任何一个 kubectl 直接再瘫:动前 grep 定位、只改坏行。③ <b>改完立刻 get nodes 没通就慌</b> —— kubelet 同步有 ~20s 延迟,先 sleep 再验;apiserver 静态 Pod 会被删了重建(新 Pod,AGE 归零、RESTARTS 从 0 重计),这是正常现象不是没修好。④ <b>sed 分隔符与引号嵌套</b> —— 替换串里含 /(如 registry.k8s.io/…)时每个 / 都要转义 <code>\/</code>,或换任意分隔符(<code>s#旧#新#</code>);引号统一「外单内双」:<code>docker exec 节点 sh -c 'sed -i "s/…" /etc/…'</code>(整条包成一个引号串 = docker exec 去找叫这串的可执行文件,报 no such file or directory)。⑤ <b>vi 保存弄坏缩进/Tab</b> —— YAML 语法错时 Pod 起不来且报错更隐蔽,修完 grep 回读自查一遍 image 行。⑥ <b>本机与考场命令前缀</b> —— 本机 kind = <code>docker exec cka-control-plane …</code>,考场 = ssh 上节点后去掉前缀直接跑,命令本体一字不差。</div>
+
+  <h3>验证三连(评分系统干的事,提前人肉做;考场页第 12 题已录 5 项一键审计)</h3>
+  <pre><code>kubectl get nodes                                                     # 期望:三个 Ready(修复完成的标志)
+kubectl -n kube-system get pod kube-apiserver-cka-control-plane      # 期望:Running,RESTARTS 稳定不涨
+docker exec cka-control-plane grep image: /etc/kubernetes/manifests/kube-apiserver.yaml   # 期望:tag 正常(v1.xx.x),无 BROKEN 字样</code></pre>
+
+  <h3>变体(同一套闭环的四种出题姿势)</h3>
+  <pre><code># 变体 A:坏的不是 apiserver 而是 kube-scheduler / kube-controller-manager —— kubectl 还能用:
+#   scheduler 挂 = 新 Pod 一直 Pending(没人调度);controller-manager 挂 = 副本不补/Node 心跳异常
+#   排查:kubectl -n kube-system get pods | Select-String 'scheduler|controller' → describe 看状态 → 进节点修对应 yaml
+# 变体 B:manifest 被清空/删掉 —— ls /etc/kubernetes/manifests/ 少一个文件 → 按官方模板重写(或从备份恢复)
+# 变体 C:staticPodPath 不是默认值 —— 先侦察 cat /var/lib/kubelet/config.yaml | findstr staticPod,去它指的目录修
+# 变体 D:tag 改成了别的真实版本(版本漂移,不报错但错)—— 对齐 kubeadm 版本(kubeadm upgrade 套路,见 C2)</code></pre>
+
+  <h3>恢复现场 = 出题(本题"重置"就是把故障重新制造;修复本身不留任何集群残留)</h3>
+  <pre><code># ── 出题 / 重刷出题(见上方"模拟环境准备":一条 sed + sleep 20,无限循环)──
+# ── 白纸自查(修完后)──
+kubectl get nodes                                                  # 三个 Ready = 恢复正常
+docker exec cka-control-plane grep image: /etc/kubernetes/manifests/kube-apiserver.yaml   # 无 BROKEN = 干净
+kubectl -n kube-system get pod kube-apiserver-cka-control-plane    # Running,RESTARTS 稳定</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>kubectl 是 apiserver 的客户端,apiserver 又是整个集群的唯一入口 —— 它挂了所有 kubectl 命令全瘫,但这只是"门"坏了。控制面四组件全住在节点 <code>/etc/kubernetes/manifests/</code>(staticPodPath)里,kubelet 当"文件监听器":manifest 改回 → 静态 Pod 重建 → 门再开。所以这类题的修复动作永远是:<b>绕过 apiserver 进节点 → grep 定位 → 改回坏行 → 等 kubelet(~20s)</b>。一键审计已录进模拟考场第 12 题(5 项:kubectl 可用 / 三节点 Ready / manifest 无 BROKEN / apiserver Pod Running / tag 版本号完整)。</div>
+</section>
+
+<section id="q13">
+  <h2><span class="no">第 13 题</span>Deployment 扩缩容 + 指定节点调度(nodeSelector)</h2>
+  <p>工作负载与调度领域(15%)高频题,全程四条命令以内,是最该"秒杀"的送分题。两件事:① <b>scale 扩副本</b>(一条命令);② <b>nodeSelector 定向调度</b>(节点贴标签 + Deployment 模板里声明)。丢分点:scale 完不看 READY 就走 / nodeSelector 写错层级 / 标签节点不存在导致 Pod 全 Pending 还以为是"部署中"。本站 <a href="k8s-cka-exam.html">模拟考场第 13 题</a>同源题(自带出题脚本 + 6 项一键审计)。</p>
+  <pre><code>扩容    spec.replicas: 2→6   ─▶ RS(ReplicaSet)补齐差额 ─▶ 6 个 Pod 全 Running(READY 6/6 才算完)
+调度    节点贴标签 disk=ssd   ─▶ 模板声明 nodeSelector ─▶ 调度器硬过滤:只落在"标签全命中"的节点
+铁律    标签是钥匙,selector 是锁 —— 先有标签再有 Pod;标签不存在/拼错 = Pod 全 Pending,describe 一眼看到原因</code></pre>
+
+  <h3>考题(与考场页第 13 题同源)</h3>
+  <p><b>【中文卷】</b>命名空间 <code>scale-ns</code> 中已有 Deployment <code>api-gw</code>(2 副本)正在运行。将其扩容至 <code>6</code> 个副本;并为其添加节点选择器 <code>nodeSelector: disk=ssd</code>,使其所有 Pod 只调度到带有 <code>disk=ssd</code> 标签的节点上。<br>
+  <b>【英文卷】</b>Scale the deployment <code>api-gw</code> in namespace <code>scale-ns</code> to <code>6</code> replicas. Add a nodeSelector <code>disk=ssd</code> so that all its pods are scheduled only on nodes labeled <code>disk=ssd</code>.</p>
+  <div class="tip"><b>💡 中文卷注意:</b><code>nodeSelector</code>、<code>disk</code>、<code>ssd</code>、<code>api-gw</code> 都是要写进命令/YAML 的字面词,不翻译;"扩容至(scale to)"= <code>kubectl scale</code>;"已存在"= 环境预置,直接用勿重建。</div>
+
+  <h3>模拟环境准备(★仅 kind 造题用;考场不跑这段 —— 考试环境已预置)</h3>
+  <pre><code>kubectl config use-context kind-cka               # 本题在主集群做
+kubectl create ns scale-ns 2>$null
+kubectl label node cka-worker disk=ssd            # 给节点贴标签(考场可能已预置;重练摘标签:kubectl label node cka-worker disk-)
+kubectl -n scale-ns create deployment api-gw --image=nginx:1.25 --replicas=2
+Start-Sleep 25                                    # 等 2 副本 Running
+kubectl -n scale-ns get deploy,pods -o wide       # 2/2 Running = 出题完成,题目开始</code></pre>
+
+  <h3>解法(本机 kind 版):扩容 → 确认标签 → 加 nodeSelector → 验证,四步闭环</h3>
+  <pre><code># ① 扩容:一条命令(改 spec.replicas;RS 秒级补差额,已有 2 个 Pod 原样不动)
+kubectl -n scale-ns scale deployment api-gw --replicas=6
+# ② 确认标签:带 disk=ssd 的节点在不在(模拟环境已预置;考场题面没预置就自己贴)
+kubectl get nodes -l disk=ssd                     # 期望列出 cka-worker;No resources = kubectl label node cka-worker disk=ssd
+# ③ nodeSelector:edit 里本来就没有这项 —— 不是"找到它改",是亲手插两行进模板
+kubectl -n scale-ns edit deployment api-gw        # 本机自动开记事本;考场 = vim(i → 改 → Esc → :wq)
+#      ★认准"内层"spec:文件里有两个 spec: —— 顶层(下面是 replicas/selector/strategy)和内层(template: 下面、下一行是 containers:)
+#      nodeSelector 插在内层 spec: 正下方,与 containers: 平级:
+#          spec:
+#            nodeSelector:      ← 新插这行(6 空格缩进,和 containers: 对齐;★禁 Tab,只用空格)
+#              disk: ssd        ← 新插这行(8 空格)
+#          containers:
+#    插错位置(顶层/缩进错/Tab)不慌:kubectl 会把文件重新弹回让你改 —— 题头 "reopened with the relevant failures" 就是干这个的
+#    模板变更 = 触发滚动重建:旧 Pod(无约束)终止,新 Pod 只落带标签节点 —— 这一步后 READY 逐渐到 6/6
+#    不想开编辑器可用 patch 等价(★PowerShell 5.1 传 JSON 内层双引号要转义 \";考场 bash 单引号原样、不用转义):
+#      kubectl -n scale-ns patch deployment api-gw --type merge -p '{\"spec\":{\"template\":{\"spec\":{\"nodeSelector\":{\"disk\":\"ssd\"}}}}}'
+#      ★patch/merge 是"合并"不是"替换":想把 disk:ssd 换成别的键,旧键要显式置 null(如 '{…\"nodeSelector\":{\"disk\":null,\"qingfeng\":\"test2\"}}'),否则新旧两键并存 = 要求同一节点同时挂两个标签(AND)—— 没节点满足 → 全 Pending
+# ④ 验证(见下方验证三连):READY 6/6 + NODE 全是 cka-worker</code></pre>
+
+  <h3>★ 真实考场版(命令同款,context/节点名换成题面给的)</h3>
+  <pre><code>kubectl config use-context &lt;题面context&gt;      # 第一动作,切错集群 = 白做
+kubectl -n scale-ns scale deploy api-gw --replicas=6
+kubectl label node node01 disk=ssd             # 题面没预置标签才需要;有则跳过
+kubectl -n scale-ns edit deploy api-gw         # vim:spec.template.spec 下加 nodeSelector 两行 → Esc → :wq
+kubectl -n scale-ns get deploy api-gw          # READY 6/6
+kubectl -n scale-ns get pods -o wide           # NODE 全在带标签节点</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(官网关键字,两个够用):</b>① 搜索框输 <b>deployments</b>(<code>kubernetes.io/docs/concepts/workloads/controllers/deployment/</code>,中文站同页)→ <b>Scaling</b> 一节:<code>kubectl scale</code> 用法 + "勿与 HPA 并用"一句话提醒;② 搜索框输 <b>node selector</b>(<code>kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/</code>,中文站同页)→ <code>nodeSelector</code> 完整示例 YAML,照抄改两处字段即可;同页往下 <b>nodeAffinity</b> 是变体题素材。</div>
+
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>scale 完看一眼就走</b> —— READY 6/6 才算完成(镜像拉取要几秒,applied ≠ ready),考场评分只看集群最终状态;审计③专抓这个。② <b>nodeSelector 写错层级</b> —— 它属于 <code>spec.template.spec</code>(与 <code>containers:</code> 平级),写进 container 里 deployment 直接校验报错;缩进错一位 = YAML 解析错,edit 里最常见。③ <b>标签节点不存在/拼错</b>(<code>disk=ssd</code> 写成 <code>disc=ssd</code>)—— Pod 全 Pending,<code>describe</code> 事件里 "0/3 nodes are available" 才是真相,干等没用。④ <b>PowerShell 里 patch 的 JSON 双引号被 PS 5.1 吞掉</b> —— 内层引号转义 <code>\"</code> 或干脆用 edit(考场 bash 单引号原样,无此坑)。⑤ <b>以为扩容会重启旧 Pod</b> —— scale 只加减副本,旧 2 个原样不动;让全部 Pod 重排的是 nodeSelector 变更(模板变更 → 滚动重建)。⑥ <b>edit 报 "Edit cancelled, no changes made"</b> —— 不是报错,是 kubectl 逐字节比对"打开时/关闭时"的临时文件后判定一字未改:多半是记事本没按 Ctrl+S 就关了(关窗前看标题栏 * 号消失),或改的是上一次 edit 残留的<b>旧窗口</b>(每执行一次 edit 都开一个新 notepad,反复试会攒一摞,旧窗口随手关);怀疑没生效就回读 <code>jsonpath='{.spec.template.spec.nodeSelector}'</code> 对答案。</div>
+
+  <h3>验证三连(考场页第 13 题已录 6 项一键审计)</h3>
+  <pre><code>kubectl -n scale-ns get deploy api-gw             # 期望:READY 6/6
+kubectl -n scale-ns get pods -o wide              # 期望:6 个 Pod,NODE 全是同一个节点
+kubectl get nodes -l disk=ssd                     # 期望:只有贴了标签的那个节点(标签在哪,Pod 就该在哪)
+# ── 标签侦察(节点标签 vs Pod 标签,两套东西别混)──
+kubectl get nodes --show-labels                                  # 节点全部标签;★disk=ssd 埋在一堆 kubernetes.io 系统标签中间,肉眼扫容易漏
+kubectl get nodes -L disk                                        # -L 大写 = 把 disk 标签"当列显示"(有则 ssd,无则 <none>)—— 一眼定位比长串好认
+kubectl get nodes -l disk=ssd                                    # -l 小写 = 筛选:只列出挂了 disk=ssd"门牌"的节点(No resources = 没人挂/拼错)
+kubectl -n scale-ns get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,REQ:.spec.nodeSelector    # 一条命令同看"落点+要求":REQ=map[disk:ssd] 是每个 Pod spec 里揣着的要求 —— ★不在 Pod 的 LABELS 列里!
+kubectl -n scale-ns get pods --show-labels                       # Pod 的 LABELS 列 = 身份胸牌(app=api-gw 等),给 Service/Deployment"认亲"用 —— 这里【永远看不到】disk=ssd:它住在节点标签和 Pod spec 里</code></pre>
+
+  <div class="tip"><b>💡 ns、Pod 标签、nodeSelector —— 三件事别搅在一起:</b><b>ns = 房间</b>(<code>-n scale-ns</code> 只决定 Pod 存放在哪个隔离单元,房间不挑内容物);<b>Pod 标签 = 名牌</b>(<code>app=api-gw</code>:Service 靠它认后端、Deployment/RS 靠它点名"哪些 Pod 是我生的"、滚更靠 <code>pod-template-hash</code> 给新旧副本分组 —— 同一房间里十个应用,全靠标签互相认人,ns 只是把它们关在同一间房);<b>nodeSelector = 择床要求</b>(写在 Pod spec 里的调度约束,给调度器挑节点用,不是 Pod 的标签)。三个维度正交:ns 管"放哪",标签管"是谁",nodeSelector 管"落哪台机器"。动手体会(2 分钟):<code>kubectl -n scale-ns create deployment web-x --image=nginx:1.25</code> → <code>kubectl -n scale-ns get pods --show-labels</code>(同房间两个应用靠标签区分)→ <code>kubectl -n scale-ns get pods -l app=api-gw</code>(标签一过滤各回各家)→ 看完 <code>kubectl -n scale-ns delete deployment web-x</code>。</div>
+
+  <h3>变体(同一套闭环的四种出题姿势)</h3>
+  <pre><code># 变体 A:标签/节点名换了(hdd、worker2 之类)—— 照抄题面词;先 label 后 selector,顺序别反
+#   (反了 = Pod 先 Pending、标签贴上后才自愈 —— 评分只看最终态,白等几十秒而已)
+#   ★标签名完全自定义:disk=ssd 只是约定俗成的 key=value,k8s 只做字符串比对、不查真实磁盘 —— 写 foo=bar 同理合法生效
+#   (系统保留 kubernetes.io/*、node-role.kubernetes.io/* 等前缀别占用,ROLES 列就是后者的投影;生产惯例加域名前缀如 example.com/disk;考场照抄题面字面词即可)
+#   nodeSelector 写两个键 = AND(两个标签必须同时命中【同一节点】),不是 OR —— 缺任何一键:配置照样生效、滚动照常发生,但新 Pod 全 Pending;此时补上缺的那个标签,Pending 瞬间全部被调度(调度器一直盯着"条件满足的那一刻");摘标签不会驱逐已运行的 Pod(调度只发生在创建那一刻)。想要"任一命中"的 OR 语义 → nodeAffinity matchExpressions(见变体 C)
+# 变体 B:对象换 StatefulSet —— 同一条 kubectl scale sts …(statefulset 有序扩缩,其余不变)
+# 变体 C:不用 nodeSelector 用 nodeAffinity —— 同一官网页往下翻,硬/软亲和两组示例照抄
+# 变体 D:题面让先 cordon 某节点再调度 —— cordon 是"停调度"开关,与 nodeSelector 正交(drain 见第 7 题)</code></pre>
+
+  <h3>恢复现场 = 出题(重置 = 删 deploy + 摘标签,再照"模拟环境准备"造一遍)</h3>
+  <pre><code># ── 一键重置(不删 ns,删 deploy 秒级)──
+kubectl -n scale-ns delete deployment api-gw 2>$null
+kubectl label node cka-worker disk- 2>$null                  # 顺手摘标签,白纸重做
+# ── 白纸自查 ──
+kubectl -n scale-ns get deploy,pods                          # No resources found = 干净
+kubectl get nodes -l disk=ssd                                # No resources found = 标签也清了
+# ── 出题 / 重刷出题(首次也跑这段)──
+kubectl create ns scale-ns 2>$null
+kubectl label node cka-worker disk=ssd                       # 给节点贴标签(题面里的 disk=ssd 就是它)
+kubectl -n scale-ns create deployment api-gw --image=nginx:1.25 --replicas=2
+Start-Sleep 25
+kubectl -n scale-ns get deploy,pods -o wide                  # 2/2 Running = 出题完成</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>scale 只是改 <code>spec.replicas</code> 一个数字,RS 负责"差额补齐";nodeSelector 是调度器的<b>硬过滤</b>(节点标签全命中才放行)。nodeSelector 写在 <code>spec.template</code> 里 = 改的是"模具":不用谁去重启 —— 模板一变 RS 自动"换血"(旧 Pod 逐个删、新 Pod 逐个铸,现役和未来所有副本天生带这约束);假如同 ns 里真有 Service(selector: app=api-gw),它靠标签认亲,Pod 换了名字/IP 照样自动跟上,不断服、不用改 svc —— 所以本题没有 svc 丝毫不影响练习:ns 管隔离、标签管身份、nodeSelector 管落点,三个维度各干各的。一键审计已录进模拟考场第 13 题(6 项:deploy 存在 / replicas=6 / 6 就绪 / nodeSelector 生效 / 全 Pod 落指定节点 / 节点带标签)。</div>
+</section>
+
+<section id="q14b">
+  <h2><span class="no">第 14 题</span>SecurityContext —— Pod 以非 root 身份运行</h2>
+  <p>工作负载与集群安全高频送分题:给 Pod 声明"以什么身份跑"(runAsUser)+ 给卷声明"属组是谁"(fsGroup),再加一段"启动即写文件"的常驻命令。全题 = 一个 20 行的 YAML,全部照官网 Security Context 页模板改数字。丢分点:<b>securityContext 写进 container 里</b>(题面要 Pod 级)/ <b>fsGroup 漏写</b>(uid 1000 没权限写卷,文件写不出或 Pod 反复重启)。本站 <a href="k8s-cka-exam.html">模拟考场第 14 题</a>同源题(自带 6 项一键审计,专抓"写成容器级 / 漏 fsGroup / 文件没落盘")。</p>
+  <pre><code>身份三层   Pod 级 securityContext(本题)   ─▶ 全 Pod 所有容器默认继承
+           容器级 containers[].securityContext ─▶ 单容器私有,可覆盖 Pod 级
+           fsGroup                       ─▶ 不是"身份"是"卷权限":卷属组改成指定 gid + setgid 位
+铁律       题面写"Pod 级"就放 spec 下、与 containers: 平级;写容器里 = 容器级,审计当场红
+闭环       runAsUser: 1000(以谁跑) + fsGroup: 2000(卷属组谁) → uid 1000 才写得进 /data</code></pre>
+
+  <h3>考题(与考场页第 14 题同源)</h3>
+  <p>在命名空间 <code>sec-ctx</code> 中创建 Pod <code>sec-pod</code>(busybox:1.36,保持运行),要求:① <b>Pod 级</b> securityContext:<code>runAsUser: 1000</code>、<code>fsGroup: 2000</code>;② 挂载 emptyDir 卷(名字自定)到 <code>/data</code>;③ 容器启动时把 <code>date</code> 命令输出写入 <code>/data/date.txt</code>,然后保持运行。</p>
+  <div class="tip"><b>💡 中文卷注意:</b><code>sec-ctx</code>、<code>sec-pod</code>、<code>runAsUser</code>、<code>fsGroup</code>、<code>/data</code> 都是字面词照抄;"Pod 级"三个字是审题关键(审计②③专查这个);<code>date &gt; /data/date.txt</code> 里的 <code>&gt;</code> 是 shell 重定向,必须包在 command 的 sh -c 里(见翻车点④)。</div>
+
+  <h3>模拟环境准备(★零造题 —— ns 存在即可;Pod 本身就是题目要你建的)</h3>
+  <pre><code>kubectl create ns sec-ctx 2>$null                 # 已存在会报 AlreadyExists,忽略
+kubectl get ns sec-ctx                            # Active = 环境就绪(就这一步)</code></pre>
+
+  <h3>解法(答案):dry-run 生成骨架 → notepad 补 4 块 → apply,三步闭环(本地实测通过)</h3>
+  <pre><code># ① 骨架:免手敲头部(kubectl 生成合法 YAML,再加内容)
+kubectl -n sec-ctx run sec-pod --image=busybox:1.36 --restart=Never --dry-run=client -o yaml > sec-pod.yaml
+# ② notepad sec-pod.yaml —— 整个 YAML 长这样(考场 vi 粘同款):
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sec-pod
+  namespace: sec-ctx
+spec:
+  securityContext:               # ★Pod 级:与 containers: 平级!写进 container 里 = 容器级,不给分
+    runAsUser: 1000              # 以 uid 1000 跑(非 root)
+    fsGroup: 2000                # 卷属组改成 2000 + setgid 位 → uid 1000 才有写权限
+  containers:
+  - name: sec-pod
+    image: busybox:1.36
+    command: ["sh", "-c", "date &gt; /data/date.txt &amp;&amp; sleep 1d"]   # 启动写文件 + 常驻(不 sleep = 容器秒退;tail -f /dev/null 同理可保活)
+    volumeMounts:
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: data
+    emptyDir: {}                 # 空卷:Pod 删了就没,本题只求"挂上能写"
+# ③ 应用后跑验证三连(下方)
+kubectl apply -f sec-pod.yaml</code></pre>
+
+  <h3>★ 真实考场版(考场没有 notepad:vi 打开 20 行 YAML,照抄改数字)</h3>
+  <pre><code>kubectl config use-context &lt;题面context&gt;      # 第一动作,切错集群 = 白做
+vi sec-pod.yaml                               # i → 粘上面的完整 YAML → Esc → :wq
+kubectl apply -f sec-pod.yaml
+kubectl -n sec-ctx get pod sec-pod            # Running 再交卷(附带 exec id 自查 uid)</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(全题只抄一页):</b>搜索框输 <b>Security Context</b>(<code>kubernetes.io/docs/concepts/security/security-context/</code>,中文站同页):「Set the security context for a Pod」整段 YAML 就是 Pod 级模板 —— runAsUser/fsGroup 换成题面给的数字;同页 fsGroup 小节原话讲"卷属组 + setgid"机制(uid=1000 能写 /data 靠的就是它);常驻命令与挂载骨架抄 Concepts → Pods 页(第 2 题⑤-A 同款);考场白名单页面,长 YAML 一律照抄改参、不手敲。★官方示例与本题几乎同款(busybox + emptyDir + runAsUser: 1000 + fsGroup: 2000 全部对上):改 3 处(名字/命名空间、mountPath 改 <code>/data</code>、command 换 date 重定向 + sleep 常驻)+ 删 3 个题面没要的字段(<code>runAsGroup: 3000</code>、<code>supplementalGroups: [4000]</code>、容器级 <code>allowPrivilegeEscalation</code> 那块)—— 考场按题面最小化,给什么写什么;示例里 Pod 级与 containers[0] 里的 securityContext 同框,正好看清两级层级。</div>
+
+  <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>securityContext 写错层级</b> —— 写进 <code>containers[0]</code> 里 = 容器级,Pod 级字段还是空,审计②③当场红;判别:<code>kubectl -n sec-ctx get pod sec-pod -o jsonpath='{.spec.securityContext}'</code> 非空才是 Pod 级。② <b>fsGroup 漏写</b> —— 只写 runAsUser 时 /data 属 root,uid 1000 没写权限,<code>date &gt;</code> 直接 Permission denied,容器反复重启;fsGroup 是"非 root 能写卷"的钥匙。③ <b>忘了常驻命令</b> —— busybox 无常驻进程,启动即退 → Completed/CrashLoopBackOff;结尾必须 <code>sleep 1d</code>(写 3600 只活 1 小时,考场别用)。④ <b>重定向写漏 sh -c</b> —— command 写成 <code>["date", "&gt;", "/data/date.txt"]</code> 不经 shell,<code>&gt;</code> 被当普通参数,文件写不出;必须 <code>["sh", "-c", "…整串…"]</code> 交给容器里的 shell。⑤ <b>路径手滑</b> —— 写成 <code>/date.txt</code>(少了 /data):命令照样成功,审计⑤⑥红(文件根本没在卷里)。⑥ <b><code>echo $date</code> 写出的是空文件</b> —— <code>$date</code> 是 shell <b>变量</b>(没定义 → 展开成空串,文件里只有一个空行),不是 date 命令;题面要"date 命令输出"就直接 <code>date &gt; /data/date.txt</code>,或者用命令替换 <code>echo $(date) &gt;</code>($(...) 才是"先执行再嵌入",差一个 $ 语义完全不同)。YAML 里单/双引号只是"装字符串的盒子",两种完全等价 —— sh 拿到的串一模一样,变量展开发生在<b>容器内</b>的 sh,与外层用什么引号无关。</div>
+
+  <h3>验证三连(考场页第 14 题已录 6 项一键审计)</h3>
+  <pre><code>kubectl -n sec-ctx exec sec-pod -- id                    # 期望:uid=1000 … groups 里含 2000 ← fsGroup 生效
+kubectl -n sec-ctx exec sec-pod -- ls -l /data/date.txt  # 期望:属组那列是 2000
+kubectl -n sec-ctx exec sec-pod -- cat /data/date.txt    # 期望:一行日期时间(非空)</code></pre>
+
+  <h3>变体(同一页文档的四种出题姿势)</h3>
+  <pre><code># 变体 A:容器级 securityContext —— 题面写"容器级/该容器"就放进 containers[0];Pod 级+容器级同写时,容器级覆盖 Pod 级
+# 变体 B:runAsNonRoot: true / readOnlyRootFilesystem: true —— 同页往下两个字段,常与 runAsUser 组合出题
+# 变体 C:capabilities —— drop/add(如 NET_ADMIN、SYS_TIME),字段名长,照抄模板改名字
+# 变体 D:数字换了(1500/3000)—— 纯改数字其余不动;考场题面给什么抄什么,别顺手"优化"</code></pre>
+
+  <h3>恢复现场 = 就地重置(Pod 由答案创建,重置 = 删 Pod 删草稿)</h3>
+  <pre><code># ── 一键重置 ──
+kubectl -n sec-ctx delete pod sec-pod --force --grace-period=0 2>$null
+Remove-Item sec-pod.yaml -ErrorAction SilentlyContinue        # 删答案文件(考场 bash:rm -f sec-pod.yaml)
+# ── 白纸自查 ──
+kubectl -n sec-ctx get pods                                   # No resources found = 干净
+# ── 出题 / 重刷出题(首次也跑这段)──
+kubectl create ns sec-ctx 2>$null                             # 就这一步:Pod 是题目要你建的</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>securityContext 是"以什么身份跑"的声明,由 kubelet 建容器时落实 —— 容器进程的 uid 就被设成 1000;fsGroup 管的是<b>卷权限</b>:把挂载卷的属组改成 2000 并加 setgid 位,uid 1000 的进程才有写权限 —— 这就是本题"非 root 也能写 /data"的全部机关。一键审计已录进模拟考场第 14 题(6 项:Running / Pod 级 runAsUser=1000 / Pod 级 fsGroup=2000 / 容器内 uid=1000 / 文件属组 2000 / 文件有内容)。</div>
 </section>
 
 <section id="c2">
@@ -944,19 +1503,19 @@ kubectl get nodes
     <tr><td>1</td><td><b>集群升级</b>:master 1.31.0 → 1.31.1(drain → kubeadm upgrade → uncordon)</td><td>集群架构 25%</td><td>✅ <a href="#c2">已精讲(见 C2)</a> · 考场页未录(kind 练不了,虚机题)</td></tr>
     <tr><td>2</td><td><b>RBAC</b>:为指定用户/SA 创建限定权限的 Role + RoleBinding</td><td>集群架构</td><td>✅ <a href="#q2">已精讲(见 题目 2)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 1 题)</a></td></tr>
     <tr><td>3</td><td>NetworkPolicy:按命名空间/标签选择性放行入站流量</td><td>服务与网络</td><td>✅ <a href="#q3">已精讲(见 题目 3)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 4 题)</a></td></tr>
-    <tr><td>4</td><td>etcd 快照备份与还原(etcdctl snapshot save/restore)</td><td>集群架构</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 10 题)</a> · 学习页精讲待补</td></tr>
+    <tr><td>4</td><td>etcd 快照备份与还原(etcdctl snapshot save/restore)</td><td>集群架构</td><td>✅ <a href="k8s-cka-exam.html">考场页已录入(第 10 题)</a> · <a href="#q10">学习页已精讲(题目 10)</a></td></tr>
     <tr><td>5</td><td>Pod 日志排障 / 将容器日志输出到指定文件</td><td>故障排查</td><td>✅ <a href="#q5">已精讲(见 题目 5)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 6 题)</a></td></tr>
     <tr><td>6</td><td>Deployment 滚动更新(指定镜像)与回滚 revision</td><td>工作负载</td><td>✅ <a href="#q6">已精讲(见 题目 6)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 5 题)</a></td></tr>
     <tr><td>7</td><td>Sidecar 容器注入(busybox 持续写日志)</td><td>工作负载</td><td>○ 待更新</td></tr>
     <tr><td>8</td><td><b>节点维护</b>:cordon 禁调度 + drain 驱逐(三个 flag)+ uncordon 恢复</td><td>集群架构</td><td>✅ <a href="#q8">已精讲(见 题目 8)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 7 题)</a></td></tr>
-    <tr><td>9</td><td>PV / PVC 创建与挂载(hostPath / 动态供给)</td><td>存储</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 9 题)</a> · 学习页精讲待补</td></tr>
+    <tr><td>9</td><td>PV / PVC 创建与挂载(hostPath / 动态供给)</td><td>存储</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 9 题)</a> · ✅ <a href="#q9pv">学习页已精讲(题目 9)</a></td></tr>
     <tr><td>10</td><td>Ingress 部署(域名 + path 路由到指定 Service)</td><td>服务与网络</td><td>○ 待更新</td></tr>
     <tr><td>11</td><td>Service 调整(类型/端口/扩缩副本)</td><td>服务与网络</td><td>✅ <a href="#q8svc">已精讲(见 第 8 题)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 8 题)</a></td></tr>
-    <tr><td>12</td><td>静态 Pod:在指定节点跑 /etc/kubernetes/manifests 下的 Pod</td><td>集群架构</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 11 题)</a> · 学习页精讲待补</td></tr>
+    <tr><td>12</td><td>静态 Pod:在指定节点跑 /etc/kubernetes/manifests 下的 Pod</td><td>集群架构</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 11 题)</a> · ✅ <a href="#q11">学习页已精讲(题目 11)</a></td></tr>
     <tr><td>13</td><td>kubelet 配置修复(节点 NotReady 排查)</td><td>故障排查</td><td>○ 待更新</td></tr>
     <tr><td>14</td><td>Secret 创建与挂载(环境变量 / 卷两种姿势)</td><td>存储</td><td>✅ <a href="#q14">已精讲(见 题目 14)</a> · 🎯 <a href="k8s-cka-exam.html">考场页(第 3 题)</a></td></tr>
     <tr><td>15</td><td>消耗资源最高 Pod 排名(kubectl top --sort-by)</td><td>故障排查</td><td>○ 待更新</td></tr>
-    <tr><td>16</td><td>修复损坏的控制面组件(如 kube-scheduler 不跑)</td><td>故障排查</td><td>🎯 <a href="k8s-cka-exam.html">考场页已录入(第 12 题)</a> · 学习页精讲待补</td></tr>
+    <tr><td>16</td><td>修复损坏的控制面组件(如 kube-scheduler 不跑)</td><td>故障排查</td><td>✅ <a href="#q12">已精讲(见 第 12 题)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 12 题)</a></td></tr>
     <tr><td>17</td><td>ServiceAccount 权限 / Pod 指定 SA 在指定 ns 运行</td><td>集群架构</td><td>✅ <a href="#q17">已精讲(见 题目 17)</a> · 🎯 <a href="k8s-cka-exam.html">考场页已录入(第 2 题)</a></td></tr>
   </table>
 
@@ -1087,5 +1646,32 @@ vagrant destroy -f    # 用完销毁,开发机毫发无损</code></pre>
 </main>
 </div>
 <footer>K8S Web · CKA 备考学习 · 配套:<a href="k8s-cmd.html">kubectl 速查</a> · <a href="k8s-issues.html">问题总汇</a> · <a href="ingress.html">Ingress</a></footer>
+<script>
+/* ── 命令块一键复制(与考场页同款交互;innerText 保留换行,多行整块复制)── */
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyTxt(btn){
+  var clone=btn.parentNode.cloneNode(true);
+  var b=clone.querySelector('.copybtn');if(b){b.parentNode.removeChild(b)}
+  var txt=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ').replace(/\s+$/,'');
+  var done=function(){btn.textContent='✓ 已复制';btn.classList.add('ok');setTimeout(function(){btn.textContent='⧉';btn.classList.remove('ok')},1400)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done()})
+  }else{fallbackCopy(txt);done()}
+}
+(function(){
+  var pres=document.querySelectorAll('pre');
+  for(var i=0;i<pres.length;i++){
+    var cb=document.createElement('button');
+    cb.className='copybtn';cb.textContent='⧉';cb.title='一键复制(整块多行)';
+    cb.onclick=function(){copyTxt(this)};
+    pres[i].appendChild(cb);
+  }
+})();
+</script>
 </body>
 </html>
