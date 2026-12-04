@@ -79,7 +79,7 @@
 <body>
 <div class="topbar"><div class="wrap"><a class="home" href="index.html">← 返回首页</a><span class="crumb">K8S Web / 文档 / CKA 备考学习</span></div></div>
 <header class="doc wrap">
-  <h1>CKA 备考学习(Certified Kubernetes Administrator)<small>基于实操的认证 · 17 道题 / 限时 2 小时 · 真实集群环境解决实际问题 · 已精讲:第 1~14 题全部(每题含考题/出题/解法/验证三连/恢复现场)· 第 15~17 题精讲陆续补 · 模拟考场已录入全 17 题</small></h1>
+  <h1>CKA 备考学习(Certified Kubernetes Administrator)<small>基于实操的认证 · 17 道题 / 限时 2 小时 · 真实集群环境解决实际问题 · 已精讲:全 17 题(每题含考题/出题/解法/验证三连/恢复现场)· 模拟考场已录入全 17 题</small></h1>
 </header>
 <div class="wrap learn-layout">
 <nav class="toc"><b>目录</b>
@@ -98,9 +98,9 @@
   <li class="done"><a href="#q12"><em class="tn">第 12 题</em>控制面修复</a></li>
   <li class="done"><a href="#q13"><em class="tn">第 13 题</em>Deployment 扩缩容 + 指定节点调度</a></li>
   <li class="done"><a href="#q14b"><em class="tn">第 14 题</em>SecurityContext 非 root 运行</a></li>
-  <li class="todo-item"><em class="tn">第 15 题</em>待录入</li>
-  <li class="todo-item"><em class="tn">第 16 题</em>待录入</li>
-  <li class="todo-item"><em class="tn">第 17 题</em>待录入</li>
+  <li class="done"><a href="#q15"><em class="tn">第 15 题</em>边车 Pod(共享卷)</a></li>
+  <li class="done"><a href="#q16ing"><em class="tn">第 16 题</em>Ingress 创建</a></li>
+  <li class="done"><a href="#q17node"><em class="tn">第 17 题</em>节点故障排查(kubelet 挂了)</a></li>
   </ol>
   <div class="dist">
     <b>五大领域分布(满分 100 · 及格 66)</b>
@@ -325,6 +325,8 @@ spec:
 kubectl apply -f sa-pod.yaml
 kubectl -n sa-test describe pod sa-pod | Select-String Service   # Service Account: app-sa = 对(本机 PS;考场 bash 换 | grep Service)
 kubectl -n sa-test get pod sa-pod -o yaml | Select-String serviceAccountName   # docs 原版查法(SA 页原话:get pod -o yaml 看 spec.serviceAccountName)</code></pre>
+
+  <div class="warn"><b>⚠️ 实测翻车补充(2026-12-03 重刷实录,三连坑一次踩齐):</b>① <b>delete 不吃 create 的 flag</b> —— <code>kubectl delete role pod-reader --verb=get --resource=pods …</code> 报 <code>unknown flag: --verb</code>:delete 只按名字删,<code>--verb/--resource/--role</code> 全是创建侧参数,照抄 create 的尾巴只会连吃 error(这次连敲 4 次);删对象就 <code>kubectl delete role 名字 -n ns</code>,顶多加 <code>--force --grace-period=0</code>。② <b>--role 只认本 ns 的 Role,不认 ClusterRole</b> —— <code>create rolebinding app-sa-pod-reader --role=view …</code> 照样输出 created(view 其实是 ClusterRole,ns 里根本没有叫 view 的 Role),can-i 一锤定音:<code>no - RBAC: role.rbac.authorization.k8s.io "view" not found</code> —— 与上面 ns 手滑同款<b>静默失败</b>:绑定在、授权空;标准角色 view/edit/admin 是 ClusterRole,引用必须 <code>--clusterrole=view</code>。③ <b>role/rolebinding 是 ns 级对象</b> —— 这次 pod-reader 先建进了 app-team1(错 ns),delete 又忘 <code>-n</code> 去 default 找报 NotFound,一来一回两分钟;开敲前先念一遍题面的 ns,<b>每条命令都显式带 <code>-n</code></b>,delete 也带。</div>
 
   <h3>验证三连(评分系统干的事,提前人肉做)</h3>
   <pre><code>kubectl -n sa-test get sa,role,rolebinding        # 期望:三个对象都在
@@ -959,6 +961,8 @@ kubectl exec log-writer -- cat /output/log.txt   # pv-ok(题面验证;考场只�
 
   <div class="warn"><b>⚠️ 实测翻车点:</b>① <b>PVC 的 storageClassName "留空"≠删行 —— 删了 / 只写冒号 = 被默认 StorageClass 顶包</b> —— 绑定第一关是 class 一致,题面要求两边"留空",正确写法:PV 删行或 <code>""</code>(普通 string 字段,三种写法等价)+ PVC <code>""</code>(指针字段,必须是引号空串 = 明说"我要无类的 PV",同时关掉动态供给;官方概念页「动态制备」原文)。❌ PVC 把这行删掉、或只写 <code>storageClassName:</code> 一个冒号(null)—— 都等于"没写",集群有默认 SC(kind 是 standard/local-path)时会被自动补成 standard,根本不绑你手建的无类 PV,而是动态供给绑到新建的 <code>pvc-xxxx</code> 卷,<code>get pvc</code> 的 STORAGECLASS 列显示 standard、VOLUME 列不是 pv-log 就是铁证。反过来 PV <code>manual</code> + PVC <code>""</code>(或两边名字不一致)→ Pending,<code>describe pvc</code> 的 Events 写 <code>no persistent volumes available for this claim</code>;两边都留官方的 manual 其实也能绑,只是偏离题面"留空"。② <b>访问模式 / 容量不匹配</b> —— PVC 要 6Gi 而 PV 只有 5Gi、PVC 要 ReadWriteMany 而 PV 是 ReadWriteOnce,都 Pending(同一句 Events);PVC 容量 ≤ PV 即可绑定。③ <b>ns 写错</b> —— PV 是集群级没有 ns,但 PVC/Pod 必须在题面给的 ns(本题 default);PVC 建到别的 ns,Pod 就 <code>claim not found</code>。④ <b>Pod 先于绑定</b> —— Pod 卡 ContainerCreating,describe 的 Events 是 <code>pod has unbound immediate PersistentVolumeClaims</code>:这是在等 PVC,PVC 一 Bound 它自动起来,<b>不用删 Pod</b>;Events 是 <code>claim not found</code> 才是 claimName 写错。⑤ <b>忘了 command / 漏了 sleep</b> —— busybox 默认 CMD 是 sh,没有输入立刻退出 → CrashLoopBackOff,文件根本没写;写法上 <code>command</code> 与 <code>args</code> 会拼接成一条命令,一行 <code>["sh", "-c", "…"]</code> 或拆成两行等价,常驻写 <code>sleep 1d</code>(或 <code>sleep 86400</code> / <code>tail -f /dev/null</code>)—— <b>考试 120 分钟,sleep 3600 只活 1 小时</b>:早做的题到交卷时 Pod 已 Completed,评分脚本按交卷那一刻的状态算,这项就是 0 分;题面明确写了 <code>sleep 3600</code> 的照抄(题目是评分依据,别自作主张改 36000),交卷前 <code>get pods</code> 巡检一遍,Completed 了重新 apply 一次;写了文件但没常驻,容器写完就退出 → Pod Completed,<code>exec</code> 报 <code>cannot exec into a container in a completed pod</code>(和第 4 题 client Pod 过期同一个报错)。⑥ <b>Retain 回收策略</b> —— PVC 删掉后 PV 变 <code>Released</code>(不是 Available),带着旧 claimRef 不会再绑新 PVC;重做要 <code>kubectl delete pv pv-log</code> 重建。反过来 PV 先删而 PVC 还绑着 → PV 卡 <code>Terminating</code>(<code>kubernetes.io/pv-protection</code> finalizer 在等 PVC),<code>delete pvc</code> 一删它就自己消失;一键全清改成 <code>delete pvc --all</code> → <code>delete pv --all</code>(顺序别反),PVC 叫啥都通杀;考场别用 --all,按名字删。⑦ <b>hostPath 是节点本地盘</b> —— DirectoryOrCreate 只在 Pod 所在节点建目录,Pod 漂到别的节点数据“没了”(其实还在原节点);kind 里 /data/log 在 Pod 所在的节点容器里,不在宿主机。⑧ 考场镜像只能用 Important Instructions 清单里的(busybox 系列一般有),写精确 tag。⑨ <b>YAML 缩进错一格</b> —— <code>command:</code> 比 <code>volumeMounts:</code> 多缩进一格,报 <code>yaml: line N: did not find expected key</code>(N 是出错行的上一行,看它下面那行);冒号后少空格 <code>type:DirectoryOrCreate</code> → <code>could not find expected ':'</code>,行号就是它本身(YAML 的 <code>key: value</code> 冒号后必须有空格);kubectl 逐段解析,前面的 PV/PVC 已经建了。<code>command</code> 放 <code>volumeMounts</code> 上面还是下面都行 —— YAML 的键无序,只看缩进是否和 <code>image</code> / <code>ports</code> 同级。⑩ <b>echo 的重定向被引号包住</b> —— <code>'echo "pv-ok > /output/log.txt" &amp;&amp; sleep 3600'</code> 只把那串字打印到 stdout,文件根本没写,exec <code>cat</code> 报 <code>No such file or directory</code>;引号去掉。重定向用 <code>&gt;</code> 不用 <code>&gt;&gt;</code>:hostPath 文件留在节点上,Pod 删了重建 / 容器重启都会再追加一行,精确比对的评分脚本就挂(本页审计是 -match 包含即过,所以练时看不出来);题面明说"追加"才用 <code>&gt;&gt;</code>。★PVC 名写错要删 PVC 重来时,PV 会变 Released(翻车点⑥),得 <code>kubectl delete pvc</code> + <code>kubectl delete pv</code> 一起删再 apply。⑪ <b>名字三连环没对齐</b> —— Pod 里 <code>volumeMounts[].name</code> 必须等于 <code>volumes[].name</code>(不等 API 直接拒收:<code>spec.containers[0].volumeMounts[0].name: Not found: "task-pv-storage"</code>);<code>claimName</code> 必须是真实存在的 PVC(否则 ContainerCreating + <code>claim not found</code>);PVC 自己的 <code>metadata.name</code> 按题面叫 <code>pvc-log</code>(审计 ⑤ 查它)。抄官方模板时 <code>task-pv-storage</code> / <code>task-pv-claim</code> / <code>task-pv-container</code> 这几个名字最容易漏改。</div>
 
+  <div class="warn"><b>⚠️ 实测翻车(2026-12-03 重刷实录,Pod 一直 Pending 没救回来 —— 本次唯一真失分):</b><b>claimName 填的是 PVC 名,不是 PV 名!</b>本题 PV 叫 pv-log、PVC 叫 pvc-log,名字太像,Pod 的 volumes 里手滑写成 <code>claimName: pv-log</code> → 指向一个不存在的 PVC → <code>get pod log-writer</code> 永远 Pending(IP 列 none),而 PV/PVC 两边都是 Bound,极易误判"绑定没问题、再等等"。秒判:<code>kubectl describe pod log-writer</code> 看 Events,一行写死 <code>persistentvolumeclaim "pv-log" not found</code>(对照翻车点④:<code>unbound immediate PersistentVolumeClaims</code> 才是"在等绑定,不用动");修法:claimName 改回 <code>pvc-log</code> 重新 apply。★流程教训:这次卡住后只反复 <code>get pod</code> 干等、没跑一次 describe 就翻篇 —— <b>Pod 卡住的第一反应永远是 describe 看 Events</b>:get 只告诉你"卡了",describe 才告诉你"为什么卡";考场上可以先标记跳题,但交卷前必须回捞,这种题留着就是纯丢分。</div>
+
   <h3>验证三连(评分系统干的事,提前人肉做;考场页第 9 题已录 8 项一键审计,逐项对应)</h3>
   <pre><code>kubectl get pv pv-log                                             # 期望:STATUS=Bound  CLAIM=default/pvc-log  CAPACITY=5Gi  ACCESS MODES RWO  RECLAIM Retain
 kubectl get pvc pvc-log                                            # 期望:STATUS=Bound  VOLUME=pv-log  CAPACITY=5Gi  STORAGECLASS 列空(不是 standard;manual = 两边留了 manual,能绑但偏离题面)
@@ -1076,7 +1080,7 @@ kubectl -n kube-system exec etcd-cka-control-plane -- sh -c "ETCDCTL_API=3 etcdc
 
   <h3>恢复现场 = 就地重置(反复刷题用;只删快照文件,etcd 本尊毫发不动)</h3>
   <pre><code>docker exec cka-control-plane rm -f /var/lib/etcd/etcd-snapshot.db       # 删快照(etcd 的 /var/lib/etcd/member 数据目录本身别动!)
-Remove-Item C:\cka\etcd.sh -ErrorAction SilentlyContinue                # 顺手删命令草稿(考场 bash:rm -f etcd.sh)
+Remove-Item C:\cka\etcd*.sh -ErrorAction SilentlyContinue               # 顺手删命令草稿(★etcd*.sh 通配防手滑:2026-12-03 实录文件名存成 etch.sh(多个 c),老命令只删 etcd.sh 且 SilentlyContinue 把"找不到文件"的报错吞掉 → 看似删了实则还在;通配把两个名字一起清;考场 bash:rm -f etcd*.sh)
 docker exec cka-control-plane ls /var/lib/etcd/etcd-snapshot.db 2>$null  # 无输出 = 干净
 kubectl -n kube-system get pod etcd-cka-control-plane                   # 1/1 Running(etcd 无恙)</code></pre>
 
@@ -1411,6 +1415,239 @@ kubectl -n sec-ctx get pods                                   # No resources fou
 kubectl create ns sec-ctx 2>$null                             # 就这一步:Pod 是题目要你建的</code></pre>
 
   <div class="tip"><b>💡 原理一句话:</b>securityContext 是"以什么身份跑"的声明,由 kubelet 建容器时落实 —— 容器进程的 uid 就被设成 1000;fsGroup 管的是<b>卷权限</b>:把挂载卷的属组改成 2000 并加 setgid 位,uid 1000 的进程才有写权限 —— 这就是本题"非 root 也能写 /data"的全部机关。一键审计已录进模拟考场第 14 题(6 项:Running / Pod 级 runAsUser=1000 / Pod 级 fsGroup=2000 / 容器内 uid=1000 / 文件属组 2000 / 文件有内容)。</div>
+</section>
+
+<section id="q15">
+  <h2><span class="no">第 15 题</span>边车 Pod —— 双容器共享卷(sidecar)</h2>
+  <p>工作负载领域的定型题:v1.29 起 sidecar 进了考纲,题型只有一种骨架 —— <b>同一个 Pod 里两个容器,共享一个 emptyDir 卷</b>:业务容器往卷里写文件,边车容器读同一份文件、输出到自己的 stdout。所谓 sidecar 没有魔法:<b>同一 Pod = 可共享存储</b>,共享卷就是两个容器之间的信箱。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 15 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
+  <pre><code>sidecar 三句话
+  同一 Pod   = 容器间共享网络(127.0.0.1 互访)+ 可共享存储(同一个卷挂两处)
+  共享卷     = emptyDir 随 Pod 生死 —— 一个写、一个读,经典「日志穿透」形态
+  取流       = kubectl logs &lt;pod&gt; -c &lt;容器名&gt; —— 每个容器各有自己的 stdout 流</code></pre>
+
+  <h3>考题(与考场页第 15 题同源)</h3>
+  <p>在命名空间 <code>mc-pod</code> 中创建 Pod <code>log-app</code>,要求含<b>两个容器</b>,共享同一个 emptyDir 卷:① 容器 <code>app</code>(busybox:1.36):启动后<b>每 2 秒追加一行</b> <code>log-line-&lt;序号&gt;</code> 到 <code>/var/log/app.log</code>;② 容器 <code>sidecar-log</code>(busybox:1.36):<code>tail -f</code> 同一个 <code>/var/log/app.log</code>,把内容输出到自己 stdout;③ 两容器都要挂载该共享卷到 <code>/var/log</code>(卷名自定,emptyDir)。</p>
+  <p><b>💡 思路:</b>一个 YAML 写两段 container,挂同一个卷;sidecar 就是「读同一份文件的 tail -f」—— 没有魔法。</p>
+
+  <h3>模拟环境准备(★零造题 —— ns 存在即可,Pod 是答案要建的)</h3>
+  <pre><code>kubectl create ns mc-pod 2>$null     # 已存在会报 AlreadyExists,忽略
+kubectl get ns mc-pod                # Active = 环境就绪
+kubectl -n mc-pod get pods           # No resources found = 题目现场(真实考场就是空 ns,Pod 等你来建)</code></pre>
+
+  <h3>解法(答案):一个 YAML 写两段 container,挂同一个卷</h3>
+  <pre><code># 本机:notepad log-app.yaml 粘贴保存;考场:vi log-app.yaml → i → 右键粘贴 → Esc → :wq
+apiVersion: v1
+kind: Pod
+metadata:
+  name: log-app
+  namespace: mc-pod
+spec:
+  volumes:
+  - name: log-vol                    # 卷名自定,但两个 volumeMounts[].name 必须都指它
+    emptyDir: {}
+  containers:
+  - name: app                        # ① 业务容器:每 2 秒追加一行 log-line-&lt;序号&gt;
+    image: busybox:1.36
+    command: ["sh", "-c", "i=1; while true; do echo log-line-$i &gt;&gt; /var/log/app.log; i=$((i+1)); sleep 2; done"]
+#   ↑ 纯 &gt;&gt; 追加进文件 = 题面忠实写法(2026-12-03 实测通过)。注意 kubectl logs -c app 是空的 = 正常
+#     现象(logs 只认 stdout、看不见文件)—— 审计⑥已按题面改成查"3 秒内文件尾前进",别画蛇添足加 tee
+    volumeMounts:
+    - name: log-vol
+      mountPath: /var/log
+  - name: sidecar-log                # ② 边车容器:持续读同一个文件、吐到自己 stdout
+    image: busybox:1.36
+    command: ["sh", "-c", "touch /var/log/app.log &amp;&amp; tail -f /var/log/app.log"]
+    volumeMounts:
+    - name: log-vol
+      mountPath: /var/log
+#   ↑ touch 先建空文件再 tail:两容器同时启动,sidecar 先跑时文件还不存在,tail -f 报 can't open 直接退出;
+#     等价写法 tail -F(busybox 1.36 支持,文件出现后自动续上)
+kubectl apply -f log-app.yaml
+kubectl -n mc-pod get pod log-app -w   # READY 从 0/2 → 2/2 即成</code></pre>
+  <h3>验证三连(考场页第 15 题已录 6 项一键审计)</h3>
+  <pre><code>kubectl -n mc-pod get pod log-app                        # 期望:READY 2/2,Running
+kubectl -n mc-pod logs log-app -c sidecar-log --tail=3   # 期望:log-line-x 三行(边车真读到了)
+kubectl -n mc-pod exec log-app -c app -- tail -n2 /var/log/app.log   # 期望:log-line-x 两行(app 真在写文件;logs -c app 是空 = 正常)</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法(关键字就三个):</b>① 搜索框输 <b>log</b>(或 logging/「日志」)→ 概念页「日志架构」(<code>kubernetes.io/zh-cn/docs/concepts/cluster-administration/logging/</code>):<b>⚠️ 页面第一个 YAML(counter-err)不能用</b> —— 它是单容器演示 stdout/stderr 流,没边车、没共享卷,拿它还得自己搭另一半;要抄的是<b>"两容器 counter"那个 YAML = 本题官方骨架原题,识别特征:containers 恰好两段、echo 只写 1.log 一行、volumes 里有 emptyDir</b> —— count 容器往 <code>/var/log/1.log</code> 追加行、count-log-1 容器 <code>tail -n+1 -F</code> 同一份文件,emptyDir 卷(varlog)两个容器都挂 <code>/var/log</code>。<b>⚠️ 它下面还有个"三容器版"(count 同时写 1.log+2.log,count-log-1 / count-log-2 各跟一份文件)—— 那是"边车跑日志代理"扩展演示:Pod 里每个容器都要有自己唯一的 name 和 image(镜像可以三个都同名 busybox,name 必须不同,logs -c 靠名字取流);本题只要两容器,抄它反而要删 count-log-2 和 2.log 那行 echo,多干活</b>。照抄改名:Pod 名/两个容器名/镜像(1.28→题面的 1.36)/文件名(1.log→app.log)/追加内容(→log-line-$i)/间隔(sleep 1→2);唯一要动脑的一处:内容/文件名/间隔换成本题的(log-line-$i / app.log / sleep 2),模板的 <code>&gt;&gt;</code> 追加写法原样保留 —— 题面忠实写法就是纯 <code>&gt;&gt;</code>;<code>logs -c app</code> 会是空的,那不是错(logs 只认 stdout、看不见文件),审计⑥查的是"3 秒内文件尾在前进"。照抄 <code>-F</code> 还白送一个好处:文件没出现它自己会等,连 touch 都不用(<code>-n+1</code> = 从第 1 行读起,防止 tail 默认只读最后 10 行);② 搜 <b>emptyDir</b> → 「Volumes / 卷」页:emptyDir 是 Pod 级临时卷(随 Pod 生死、Pod 内容器都可见),字段就一行 <code>emptyDir: {}</code>;③ 搜 <b>sidecar</b> → 「Sidecar Containers」概念页:v1.29+ 原生边车(initContainers + restartPolicy: Always)是变体题的答案,经典双容器形态用不上但要知道存在。</div>
+
+  <div class="warn"><b>⚠️ 翻车点(⑦为 2026-12-03 首刷实录,余为预案):</b>① <b>只写一个容器 / sidecar 忘挂卷</b> —— READY 永远 1/2 或审计③红:两个容器<b>各自</b>都要 volumeMounts,漏一边 = 那一方读不到。② <b>卷名对不上</b> —— volumes[].name 与 volumeMounts[].name 不一致,创建直接报错;两边抄同一个名字就安全。③ <b>sidecar 写成 cat</b> —— cat 读一次就退出,容器 Completed、READY 1/2;持续跟随只能 <code>tail -f</code>(或 <code>-F</code>)。④ <b>tail 抢跑</b> —— sidecar 先启动时 app.log 还不存在,<code>tail -f</code> 报 can't open 直接退出;先 <code>touch</code> 或用 <code>tail -F</code>。⑤ <b>序号忘了自增</b> —— 漏 <code>i=$((i+1))</code> 则每行都是 log-line-1,审计⑤仍绿但题面"序号"没做到,照抄模板别精简。⑥ <b>mountPath 手滑</b> —— 写成 /var/logs(多个 s):Pod 照样 Running,但两容器挂的根本不是同一处,审计⑤⑥当场红;路径以题面为准逐字符抄。⑦ <b>模板照抄忘换命令内容(实录:2026-12-03 首刷)</b> —— 容器名/镜像/Pod 名都改了,args 里却还是 <code>echo "$i: $(date)" &gt;&gt; /var/log/1.log</code> 原样:Pod 照样 2/2 Running,sidecar 还穿透读出了 "1: Thu …"(app 写 1.log、sidecar 读 1.log,自洽到能骗过人!),但内容不是 log-line、文件不是 app.log、间隔 1s≠2s,审计⑤⑥当场红(⑥现已按题面改为查文件尾前进);另实测确认:纯 <code>&gt;&gt;</code> 写文件的 app,<code>logs -c app</code> 永远空 —— 那是正常现象不是错(logs 只认 stdout、看不见文件),别为了凑 stdout 画蛇添足加 tee;apply 前对题面三要素:<b>写什么(log-line-序号)/ 写哪(app.log)/ 多久一次(2 秒)</b>。</div>
+
+  <h3>变体(同一骨架的三种考法)</h3>
+  <pre><code># 变体 A(高频):原生 sidecar —— initContainers + restartPolicy: Always(k8s v1.29 GA;题面强调
+#   "sidecar container"且要求它常驻时用):边车挪进 initContainers 列表,其余字段原样
+#   initContainers:
+#   - name: sidecar-log
+#     image: busybox:1.36
+#     restartPolicy: Always            # ← 就这一行,把 init 容器变成"全程运行的边车"
+#     command: ["sh", "-c", "tail -F /var/log/app.log"]
+#     volumeMounts:
+#     - name: log-vol
+#       mountPath: /var/log
+# 变体 B:边车干别的活 —— 转发/压缩/轮转(如 while true; do gzip …; sleep 30; done),骨架一字不变
+# 变体 C:参数替换 —— 路径(/tmp/log)、间隔(every 5 seconds)、镜像(busybox:1.28),题面给什么抄什么</code></pre>
+
+  <h3>恢复现场 = 就地重置(Pod 由答案创建,重置 = 删 Pod 删草稿)</h3>
+  <pre><code># ── 一键重置 ──
+kubectl -n mc-pod delete pod log-app --force --grace-period=0 2>$null
+Remove-Item log-app.yaml -ErrorAction SilentlyContinue        # 删答案文件(考场 bash:rm -f log-app.yaml)
+# ── 白纸自查 ──
+kubectl -n mc-pod get pods                                    # No resources found = 干净
+# ── 出题 / 重刷出题(首次也跑这段)──
+kubectl create ns mc-pod 2>$null                              # 就这一步:Pod 是题目要你建的</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>同一 Pod 内的容器共享存储命名空间 —— emptyDir 是"Pod 级信箱",app 往里追加、sidecar tail -f 读出来吐到自己的 stdout;<code>logs -c</code> 按容器名分别取流,app 写的行能在 sidecar 的 logs 里看到 = 穿透成功。原生 sidecar(v1.29+)只是把边车挪进 initContainers 并标 restartPolicy: Always,共享卷机制一模一样。一键审计已录进模拟考场第 15 题(6 项:Running 2/2 / 两容器名齐 / 两容器都挂 /var/log / emptyDir 卷 / sidecar stdout 有 log-line / app 持续写入)。</div>
+</section>
+
+<section id="q16ing">
+  <h2><span class="no">第 16 题</span>Ingress 创建 —— 集群流量路牌(服务与网络)</h2>
+  <p>服务与网络领域的定型题:Ingress 是<b>七层(HTTP)分流规则对象</b> —— host + path 指到哪个 Service,由 ingressClassName 点名的控制器落地执行。所谓"路牌"没有魔法:规则对象写对,流量才有的放矢。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 16 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
+  <pre><code>Ingress 三句话
+  是什么   = 七层分流规则:host(+path)→ Service;对象本身不干活,控制器才是干活的
+  类名     = ingressClassName: nginx —— 指定哪个控制器执行本规则,漏写 = 规则永远躺平
+  五要素   = 名字/命名空间 / ingressClassName / host / path+pathType / backend(service.name+port.number)</code></pre>
+
+  <h3>考题(与考场页第 16 题同源)</h3>
+  <p>命名空间 <code>ing-app</code> 中已有 Deployment <code>web-a</code>(nginx:1.25)和 Service <code>web-a-svc</code>(80 端口)。要求创建 Ingress <code>web-ing</code>:① <code>ingressClassName: nginx</code>;② host:<code>web.cka.local</code>,路径 <code>/</code>(pathType: Prefix)转发到 <code>web-a-svc</code> 的 <code>80</code> 端口。</p>
+  <p><b>💡 思路:</b>五要素一把填齐;backend 用<b>新版层级</b> <code>service.name</code> + <code>service.port.number</code>(老写法 serviceName/servicePort 已废弃)。</p>
+
+  <h3>模拟环境准备(出题命令:Deployment/Service 是题面"已有"的基础设施)</h3>
+  <pre><code># ── 出题 / 重刷出题(全部幂等,已有则跳过)──
+kubectl create ns ing-app 2>$null
+kubectl -n ing-app create deployment web-a --image=nginx:1.25 2>$null
+kubectl -n ing-app expose deployment web-a --name=web-a-svc --port=80 2>$null
+Start-Sleep 25
+kubectl -n ing-app get deploy,svc,endpoints          # web-a-svc 的 ENDPOINTS 有 IP = 出题完成</code></pre>
+
+  <h3>解法(答案):五要素一把填齐</h3>
+  <pre><code># 本机:notepad ing.yaml 粘贴保存;考场:vi ing.yaml → i → 右键粘贴 → Esc → :wq
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-ing
+  namespace: ing-app
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: web.cka.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web-a-svc
+            port:
+              number: 80
+kubectl apply -f ing.yaml
+# ⚠️ backend 层级:service.name + service.port.number(老写法 serviceName/servicePort 在 v1.22+ 直接报错)
+# 快手势:kubectl create ingress web-ing --class=nginx --rule="web.cka.local/*=web-a-svc:80"(pathType 默认 Prefix;考场稳妥还是写 YAML,五要素一目了然)</code></pre>
+  <h3>验证三连(考场页第 16 题已录 6 项一键审计)</h3>
+  <pre><code>kubectl -n ing-app get ingress                       # 期望:web-ing,HOSTS 列 web.cka.local
+kubectl -n ing-app get ingress web-ing -o jsonpath='{.spec.rules[0].host} {.spec.rules[0].http.paths[0].backend.service.name}'   # 期望:web.cka.local web-a-svc
+kubectl -n ing-app get endpoints web-a-svc           # 期望:有 Pod IP(Endpoints 空 = 后面通了也不行)</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法:</b>搜索框输 <b>ingress</b> → 概念页「Ingress」:页面顶部的 <b>minimal-ingress YAML 就是骨架原题</b> —— 但它有两处天生没有、必须自己补:<b>host 字段和 namespace</b>(题面两样都要:补 <code>host: web.cka.local</code> 与 <code>namespace: ing-app</code>,漏 namespace = 对象建到 default 去了);其余三处照改:<code>ingressClassName</code>(示例的 nginx-example → 题面的 nginx)、<code>path</code>(/testpath → /)、<code>backend.service.name</code>(test → 题面的服务名);<code>pathType</code> 必填(最常用 Prefix);<code>port.number: 80</code> 题面同值不用动;老字段 <code>serviceName/servicePort</code> 只在旧版示例里出现,抄了必报错。再搜「Ingress Controllers」知道 nginx 控制器是什么即可(本题不装,不需要 curl 通)。</div>
+
+  <div class="warn"><b>⚠️ 翻车点(预案):</b>① <b>漏 ingressClassName</b> —— 审计②当场红:规则没点名控制器,永远不生效。② <b>老写法 serviceName/servicePort</b> —— v1.22+ 直接报错;backend 要 <code>service.name</code> + <code>service.port.number</code>。③ <b>host 手滑</b> —— .local 写成 .locale:审计③红,域名逐字符抄。④ <b>pathType 漏写</b> —— 必填字段,apply 报错。⑤ <b>端口写错位置</b> —— backend 里是 <code>service.port.number</code>(Service 的 80,不是容器 targetPort)。⑥ <b>以为要 curl 通才算对</b> —— 本机 kind 没装 ingress controller,评分(审计)查的就是 Ingress 对象本身;真考场同样只查对象。⑦ <b>rules 缩进拆条(实录:2026-12-03 首刷)</b> —— <code>http:</code> 写成 <code>- http:</code>(和 <code>- host:</code> 平级):一条 rule 被拆成两条 —— rule[0] 只有 host、rule[1] 只有 http,<code>get ingress</code> 的 HOSTS 列看着还正常,jsonpath 三连只剩 "web.cka.local"(后半截空 = rules[0] 里根本没有 http),审计④⑤当场红;改法:<code>http:</code> 去掉 <code>- </code>,缩进到 <code>host:</code> 之下与它对齐 —— <b>host 和 http 必须在同一条 rule 里</b>;rules 可变,改完直接重新 apply 即更新。</div>
+
+  <h3>变体(同一骨架的五种考法)</h3>
+  <pre><code># 变体 A:多路径 —— 同一 host 下 paths 数组写两段(/api → svc-a,/ → svc-b)
+# 变体 B:多 host —— rules 数组写两段,每段一个 host 各配各的 paths
+# 变体 C:默认 backend —— spec.defaultBackend(无 host 兜底),题面说"其它所有流量"时用
+# 变体 D:TLS —— tls: hosts + secretName(证书 Secret 题面会给),rules 照旧
+# 变体 E:参数替换 —— 域名/服务名/端口每次变,五要素逐字符抄题面,别复制上一题的</code></pre>
+
+  <h3>恢复现场 = 就地重置(Deployment/Service 保留,只清 Ingress —— 重刷 = 重建路牌)</h3>
+  <pre><code># ── 一键重置 ──
+kubectl -n ing-app delete ingress web-ing 2>$null
+Remove-Item ing.yaml -ErrorAction SilentlyContinue        # 删答案文件(考场 bash:rm -f ing.yaml)
+# ── 白纸自查 ──
+kubectl -n ing-app get ingress                            # No resources found = 干净
+# ── 出题 / 重刷出题(首次也跑这段;全部幂等,已有则跳过)──
+kubectl create ns ing-app 2>$null
+kubectl -n ing-app create deployment web-a --image=nginx:1.25 2>$null
+kubectl -n ing-app expose deployment web-a --name=web-a-svc --port=80 2>$null
+Start-Sleep 25
+kubectl -n ing-app get deploy,svc,endpoints               # web-a-svc 的 ENDPOINTS 有 IP = 出题完成</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>Ingress 是七层路由表,控制器(如 nginx-ingress)把它翻译成真实代理规则;Service 是四层(集群内 IP+端口),Ingress 给集群外流量立门牌。backend 里的 <code>port.number</code> 是 <b>Service 的端口</b>;Endpoints 非空 = Service 真选中了 Pod,链路"最后一米"才通。一键审计已录进模拟考场第 16 题(6 项:对象存在 / class=nginx / host / path+pathType / backend web-a-svc:80 / Endpoints 非空)。</div>
+</section>
+
+<section id="q17node">
+  <h2><span class="no">第 17 题</span>节点 NotReady 排查(kubelet 挂了)—— 压轴(故障排查)</h2>
+  <p>故障排查领域压轴题:节点 <b>NotReady = kubelet 心跳断了</b>,第一嫌疑永远是 kubelet 进程本身。所谓"修节点"没有魔法:定位病根 → 拉起服务 → 等心跳回来,节点不许重启、更不许 cordon 蒙混。本站 <a href="k8s-cka-exam.html">模拟考场</a>第 17 题即此题(题面 / 验证三连 / 一键审计 / 恢复现场全套),做题去考场,做完回这对照原理。</p>
+  <pre><code>NotReady 三句话
+  本质     = kubelet 心跳断 —— 默认 ~40 秒收不到上报,控制面就把节点标成 NotReady/Unknown
+  头号嫌疑 = kubelet 进程没起来(systemctl status 一眼定位);次嫌疑:配置坏 / 磁盘满 / 证书过期
+  修复姿势 = start + enable(开机自启)→ 等心跳约 1 分钟回 Ready;绝不用 cordon 蒙混(审计抓)</code></pre>
+
+  <h3>考题(与考场页第 17 题同源)</h3>
+  <p>集群共三个节点。节点 <code>cka-worker2</code> 处于 <b>NotReady</b> 状态(先跑下方出题脚本制造故障)。要求:① 排查 NotReady 的原因并<b>修复</b>,使 cka-worker2 恢复 <code>Ready</code>;② 不得重启/重建节点本身,修复后节点必须<b>保持可调度</b>。</p>
+  <p><b>💡 思路:</b>describe 看心跳(KubeletReady=False)→ 上节点看 kubelet(inactive/failed = 病根)→ start + enable → 等心跳。</p>
+
+  <h3>模拟环境准备(出题命令:制造故障,完全可逆)</h3>
+  <pre><code># ── 🚑 急救回滚(任何时刻跑这条 = 恢复正常)──
+docker exec cka-worker2 systemctl start kubelet      # ★拉起 kubelet,节点 1 分钟内回 Ready
+# ── 出题 / 重刷出题(制造故障)──
+docker exec cka-worker2 systemctl stop kubelet
+Start-Sleep 50
+kubectl get nodes                                    # cka-worker2 = NotReady = 出题完成(~40s 才判失联)</code></pre>
+
+  <h3>解法(答案):病根在 kubelet,拉起并设自启</h3>
+  <pre><code># ① 排查:节点为什么 NotReady —— 十有八九就是 kubelet 没起来
+kubectl get nodes                                  # cka-worker2 = NotReady
+kubectl describe node cka-worker2                  # Conditions 里 KubeletReady=False / 心跳断
+docker exec cka-worker2 systemctl status kubelet   # 本机模拟登节点:inactive/failed = 病根
+# ② 修复:拉起 kubelet,并确保开机自启(审计③查 enabled)
+docker exec cka-worker2 systemctl start kubelet
+docker exec cka-worker2 systemctl enable kubelet
+# ③ 等心跳:约 1 分钟回 Ready;没 cordon、没动节点本身,天然保持可调度
+kubectl get nodes
+# 💡 真考场没有 docker exec:题面会给 ssh 命令(如 ssh cka-worker2),登上去 sudo systemctl status/start/enable kubelet 一回事</code></pre>
+  <div class="tip"><b>⏱️ 心跳有延迟:</b>kubelet 修好后,节点状态回 Ready 约需 1 分钟(k8s 默认 ~40s 判失联,恢复同样要等心跳),别干瞪眼前几秒的 NotReady 就慌。</div>
+
+  <h3>验证三连(考场页第 17 题已录 6 项一键审计)</h3>
+  <pre><code>kubectl get nodes                                    # 期望:cka-worker2 = Ready(不是 NotReady/Unknown)
+docker exec cka-worker2 systemctl is-active kubelet  # 期望:active
+kubectl get pods -A --field-selector spec.nodeName=cka-worker2   # 期望:无异常 Pod(或陆续回 Running)</code></pre>
+
+  <div class="tip"><b>📖 考场文档抄法:</b>搜索框输 <b>debug node</b>(或 node not ready)→ 任务页「Debugging Nodes」/ 概念页「Nodes」:重点看 <code>kubectl describe node</code> 输出的 <b>Conditions</b> 段(Ready=False = 心跳断;DiskPressure/MemoryPressure = 资源病)。真考场登节点用题面给的 <code>ssh</code> 命令,systemctl 需要 <b>sudo</b>;本机 kind 用 <code>docker exec</code> 等价模拟。</div>
+
+  <div class="warn"><b>⚠️ 翻车点(预案):</b>① <b>只会重启节点上的 Pod</b> —— Pod 重启一百遍,kubelet 不起来节点照样 NotReady;病根在节点不在 Pod。② <b>cordon 蒙混</b> —— 节点变 SchedulingDisabled 看着"不添乱",审计④当场红,真考试直接 0 分(题面明说"保持可调度")。③ <b>只 start 忘 enable</b> —— 节点一重启旧病复发,审计③(开机自启 = enabled)红。④ <b>没等心跳就反复折腾</b> —— 修好后 ~1 分钟才回 Ready,先等再判断。⑤ <b>动到别的节点</b> —— 排查归排查,只准修 cka-worker2,审计⑤盯着另外两个节点。⑥ <b>登节点方式</b> —— 本机 kind 用 docker exec 模拟,真考场是 ssh + sudo,别把模拟习惯带进考场。</div>
+
+  <h3>变体(同一思路的四种考法 —— 骨架不变,只换病根;判型靠 describe)</h3>
+  <pre><code># ── 变体 A:容器运行时挂(containerd 停)—— 特征:kubelet active 但节点仍 NotReady ──
+kubectl describe node cka-worker2                       # kubelet 活着还 NotReady → 查运行时
+docker exec cka-worker2 systemctl status containerd     # inactive = 病根(真考场 ssh + sudo)
+docker exec cka-worker2 systemctl start containerd      # 同款 start + enable,一个不多一个不少
+docker exec cka-worker2 systemctl enable containerd
+kubectl get nodes                                       # 等心跳 ~1min 回 Ready
+
+# ── 变体 B:磁盘满(DiskPressure)—— 特征:describe 的 Conditions 里 DiskPressure=True ──
+kubectl describe node cka-worker2                       # DiskPressure=True = 磁盘病,别去瞎拉 kubelet
+docker exec cka-worker2 df -h                           # 找 100% 的盘,八成在 /var
+docker exec cka-worker2 journalctl --vacuum-size=100M   # 清理①:压缩系统日志
+docker exec cka-worker2 crictl rmi --prune              # 清理②:删没在用的镜像
+kubectl get nodes                                       # 清干净后心跳恢复,pressure taint 自动摘
+
+# ── 变体 C:kubelet 配置被改坏 —— status 显示反复重启 = 配置病 ──
+docker exec cka-worker2 systemctl status kubelet        # activating (auto-restart) 反复崩 = 配置病
+vi /var/lib/kubelet/config.yaml                         # 对照报错行修回(题面会提示改了什么)
+docker exec cka-worker2 systemctl restart kubelet
+
+# ── 变体 D:反向题 —— 节点被 cordon,要求恢复可调度 ──
+kubectl uncordon cka-worker2                            # 一行收工(SchedulingDisabled → Ready)</code></pre>
+
+  <h3>恢复现场 = 就地重置(本题「重置」= 把故障重新制造;急救回滚永远救命)</h3>
+  <pre><code># ── 🚑 急救回滚(任何时刻跑这条 = 恢复正常)──
+docker exec cka-worker2 systemctl start kubelet      # ★拉起 kubelet,节点 1 分钟内回 Ready
+# ── 出题 / 重刷出题(制造故障,完全可逆)──
+docker exec cka-worker2 systemctl stop kubelet
+Start-Sleep 50
+kubectl get nodes                                    # cka-worker2 = NotReady = 出题完成(~40s 才判失联)</code></pre>
+
+  <div class="tip"><b>💡 原理一句话:</b>kubelet 是节点上的"大总管":每 ~10 秒向控制面上报节点状态与心跳,控制面默认 <b>40 秒</b>(node-monitor-grace-period)收不到就把节点标 NotReady 并准备驱逐其上的 Pod;修好 kubelet = 心跳恢复 = 约 1 分钟内自动回 Ready,<b>不需要重启节点</b>。一键审计已录进模拟考场第 17 题(6 项:Ready / kubelet active / 开机自启 enabled / 无 SchedulingDisabled / 另两节点未误动 / 节点上无异常 Pod)。</div>
 </section>
 
 <section id="c2">

@@ -97,6 +97,10 @@
   #fdoc code{background:#f1f3f4;padding:1px 6px;border-radius:4px;font:12.5px Consolas,"Courier New",monospace;color:#174ea6}
   #fdoc .open{display:inline-block;margin-top:10px;padding:7px 16px;background:var(--accent);color:#fff;border-radius:5px;text-decoration:none;font-size:13px}
   #fdoc .open:hover{background:#1558c0}
+  /* ── 折叠答案 ── */
+  details.ans{margin:10px 0 4px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff}
+  details.ans summary{cursor:pointer;font-weight:700;color:#1a73e8;user-select:none}
+  details.ans[open] summary{margin-bottom:6px}
   /* ── 覆盖层:考前说明 / 结束页 ── */
   #overlay{position:fixed;inset:0;background:#fff;z-index:99;overflow-y:auto}
   #ovbox{max-width:780px;margin:0 auto;padding:56px 32px}
@@ -959,12 +963,11 @@ function qhtml(n){
       +'<p>• 容器 <code>app</code>(busybox:1.36):启动后<b>每 2 秒追加一行</b> <code>log-line-&lt;序号&gt;</code> 到 <code>/var/log/app.log</code>;</p>'
       +'<p>• 容器 <code>sidecar-log</code>(busybox:1.36):<code>tail -f</code> 同一个 <code>/var/log/app.log</code>,把内容输出到自己 stdout;</p>'
       +'<p>• 两容器都要挂载该共享卷到 <code>/var/log</code>(卷名自定,emptyDir)。</p>'
-      +'<p class="self">💡 思路:一个 YAML 写两段 container,挂同一个卷;sidecar 就是「读同一份文件的 tail -f」—— 没有魔法。</p>'
       +'<div class="divider"></div>'
       +'<p class="self">验证三连 —— 核心:2/2 Running,且 sidecar 的 stdout 里真能看到 app 写的行</p>'
       +'<pre>kubectl -n mc-pod get pod log-app                    # 期望:READY 2/2,Running\n'
       +'kubectl -n mc-pod logs log-app -c sidecar-log --tail=3   # 期望:log-line-x 三行\n'
-      +'kubectl -n mc-pod logs log-app -c app --tail=3           # 期望:app 自己也在写同一批行</pre>'
+      +'kubectl -n mc-pod exec log-app -c app -- tail -n2 /var/log/app.log   # 期望:log-line-x 两行(app 真在写文件;logs -c app 是空 = 正常)</pre>'
       +'<div class="divider"></div>'
       +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 只写了一个容器 / 没共享卷 / sidecar 没读到,当场抓出来</p>'
       +'<pre class="audit"># ═══ 第 15 题 · 一键审计:双容器 + 共享卷 + 日志穿透(共 6 项)═══\n'
@@ -981,9 +984,12 @@ function qhtml(n){
       +"$vol=@($pj.spec.volumes | Where-Object { $_.emptyDir })\n"
       +"Chk '④ 共享卷为 emptyDir' ($vol.Count -ge 1) \"emptyDir 卷数: $($vol.Count)\"\n"
       +'$sc=kubectl -n $ns logs log-app -c sidecar-log --tail=20 2>$null\n'
-      +"Chk '⑤ sidecar stdout 能看到 log-line' ($sc -match 'log-line') \"实际尾部: [$($sc | Select-Object -Last 1)]\" # OLD-REMNANT: [\\\"`n\\\" | Select-Object -Last 1)](空 = 没共享卷或 tail 路径错)\"\n"
-      +'$ap=kubectl -n $ns logs log-app -c app --tail=20 2>$null\n'
-      +"Chk '⑥ app 在持续写入(还能追加)' ($ap -match 'log-line') \"实际尾部: [$($ap | Select-Object -Last 1)]\" # OLD-REMNANT: [\\\"`n\\\" | Select-Object -Last 1)]\"\n"
+      +"Chk '⑤ sidecar stdout 能看到 log-line' ($sc -match 'log-line') \"实际尾部: [$($sc | Select-Object -Last 1)](空 = 没共享卷或 tail 路径错)\"\n"
+      +'# ⑥ 按题面查"文件在涨" —— app 只写文件不写 stdout,logs -c app 是空 = 正常现象\n'
+      +'$f1=kubectl -n $ns exec log-app -c app -- tail -n1 /var/log/app.log 2>$null\n'
+      +'Start-Sleep -Seconds 3\n'
+      +"$f2=kubectl -n $ns exec log-app -c app -- tail -n1 /var/log/app.log 2>$null\n"
+      +"Chk '⑥ app 持续写入(3 秒内文件尾前进)' (($f2 -match 'log-line') -and ($f2 -ne $f1)) \"[$f1] → [$f2](不动 = while 死了 / i 没自增)\"\n"
       +'\n'
       +"if($global:f -eq 0){Write-Host '★ 全绿:边车穿透成功 —— app 写的行 sidecar 真读到了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:两容器各挂了各的卷(没共享)/ sidecar 写成了 cat(tail -f 才持续)\" -f Red}</pre>"
       +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q15.ps1(免粘贴,一条命令跑)</button>'
@@ -1003,8 +1009,6 @@ function qhtml(n){
       +'<p>命名空间 <code>ing-app</code> 中已有 Deployment <code>web-a</code>(nginx:1.25)和 Service <code>web-a-svc</code>(80 端口)。要求创建 Ingress <code>web-ing</code>:</p>'
       +'<p>• <code>ingressClassName: nginx</code></p>'
       +'<p>• host:<code>web.cka.local</code>,路径 <code>/</code>(pathType: Prefix)转发到 <code>web-a-svc</code> 的 <code>80</code> 端口</p>'
-      +'<p class="self">💡 模板照抄:kubernetes.io 文档搜 <b>Ingress</b>,第一段示例就是本题 —— 改 host、service 名、端口三处即可。</p>'
-      +'<p class="self">ℹ️ 本机 kind 集群没装 ingress controller:评分(审计)查的就是 Ingress 对象本身,不需要 curl 通;真流量属可选加分,考场同样只查对象。</p>'
       +'<div class="divider"></div>'
       +'<p class="self">验证三连 —— 核心:host/路径/后端三样都对,Service 的 Endpoints 非空</p>'
       +'<pre>kubectl -n ing-app get ingress                       # 期望:web-ing,HOSTS 列 web.cka.local\n'
@@ -1049,7 +1053,6 @@ function qhtml(n){
       +'<p>① 排查 NotReady 的原因并<b>修复</b>,使 cka-worker2 恢复 <code>Ready</code>;</p>'
       +'<p>② 不得重启/重建节点本身,修复后节点必须<b>保持可调度</b>。</p>'
       +'<p class="self">⏱️ 心跳有延迟:kubelet 修好后,节点状态回 Ready 约需 1 分钟(k8s 默认 ~40s 判失联,恢复同样要等心跳),别干瞪眼前几秒的 NotReady 就慌。</p>'
-      +'<p class="self">🧭 思路(考场通用):节点 NotReady 九成是 kubelet 没跑。真题姿势 = <code>ssh node01</code> + <code>sudo -i</code> 后查 kubelet 服务;本机模拟直接 <code>docker exec cka-worker2 systemctl status kubelet</code> 等价。</p>'
       +'<div class="divider"></div>'
       +'<p class="self">验证三连 —— 核心:节点 Ready + kubelet 服务活着 + 还可调度</p>'
       +'<pre>kubectl get nodes                                    # 期望:cka-worker2 = Ready(不是 NotReady/Unknown)\n'
@@ -1091,7 +1094,7 @@ function qhtml(n){
 }
 
 // ── 学习进度三色:done=已掌握(审计满分) learn=正在学 —— 改这两个数组即可更新题号颜色 ──
-var DONE=[1,2,3,4,5,6,7,8,9,10,11,12,13,14],LEARNING=[];
+var DONE=[1,2,3,5,6,8,9,10,11,13,14,15,16],LEARNING=[4,7,12,17];
 function render(){
   var nav=document.getElementById('qnav');nav.innerHTML='';
   for(var i=1;i<=N;i++){
