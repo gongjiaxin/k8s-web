@@ -1094,7 +1094,7 @@ function qhtml(n){
 }
 
 // ── 学习进度三色:done=已掌握(审计满分) learn=正在学 —— 改这两个数组即可更新题号颜色 ──
-var DONE=[1,2,3,5,6,8,9,10,11,13,14,15,16],LEARNING=[4,7,12,17];
+var DONE=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],LEARNING=[];   // 2026-12-04:17/17 全绿(Q9 双 bug 修复 + Q13 uncordon 后一次过;4/14/15/16 行为验证仍是风险区)
 function render(){
   var nav=document.getElementById('qnav');nav.innerHTML='';
   for(var i=1;i<=N;i++){

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清风 · CKA 考试英文单词对照表(题面黑话速查)· K8S Web</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--muted:#8b949e;--blue:#326ce5;--cyan:#4fd1c5;--green:#48bb78;--orange:#f6ad55;--purple:#b794f4;--code:#161b22;--red:#fc8181}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.75;font-size:15px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  section{scroll-margin-top:72px}
+  .topbar{position:sticky;top:0;z-index:9;background:rgba(13,17,23,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 0}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .topbar a.home{color:var(--cyan);text-decoration:none;font-weight:600}
+  .topbar a.home:hover{text-decoration:underline}
+  .topbar .crumb{color:var(--muted);font-size:13px}
+  header.doc{padding:44px 0 8px}
+  h1{font-size:30px}
+  h1 small{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:8px}
+  section{padding:34px 0 6px;border-top:1px dashed var(--line);margin-top:30px}
+  section:first-of-type{border-top:none}
+  h2{font-size:22px;margin-bottom:14px}
+  h2 .no{color:var(--blue);margin-right:8px;font-family:Consolas,monospace}
+  p{margin:8px 0}
+  li{margin:4px 0}
+  code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-family:Consolas,monospace;font-size:13.5px;color:var(--orange);word-break:break-all}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:rgba(50,108,229,.14);color:var(--cyan);white-space:nowrap}
+  td code{white-space:normal;color:#c8d6f0}
+  td b{color:var(--orange)}
+  .tip,.warn{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:14px}
+  .tip{background:rgba(72,187,120,.08);border:1px solid rgba(72,187,120,.35)}
+  .warn{background:rgba(252,129,129,.07);border:1px solid rgba(252,129,129,.35)}
+  .tip b{color:var(--green)} .warn b{color:var(--red)}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+  .steps div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px}
+  .steps div b{color:var(--cyan);display:block;margin-bottom:4px}
+  .search{margin:4px 0 18px}
+  .search input{width:100%;padding:13px 20px;font-size:15px;font-weight:600;background:var(--code);border:2px solid var(--blue);border-radius:12px;color:var(--txt);outline:none;box-shadow:0 0 0 4px rgba(50,108,229,.16);transition:.15s}
+  .search input:focus{border-color:var(--cyan);box-shadow:0 0 0 5px rgba(79,209,197,.25)}
+  .search input::placeholder{color:var(--muted);font-weight:400}
+  footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;text-align:center;color:var(--muted);font-size:13px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="home" href="index.html">← 返回首页</a><span class="crumb">K8S Web / CKA 备考 / 考试英文单词对照表</span></div></div>
+<header class="doc wrap">
+  <h1>CKA 考试英文单词对照表(题面黑话速查)<small>45 句 = 95% 题面 · 按"动词 + 什么"分五类 · 只抓骨架不逐词翻译 · 生词跳过,卡住再回来查</small></h1>
+</header>
+<main class="wrap">
+
+<div class="search"><input id="q" type="text" placeholder="🔍 过滤:输入英文/中文关键词,如 create / 缩容 / storageClassName / 写入 ..."></div>
+
+<section id="how">
+  <h2><span class="no">R0</span>读题三步法(每题动手前 30 秒)</h2>
+  <div class="steps">
+    <div><b>① 第一句抓动词</b>Create / Scale / Update / Check → 知道要干嘛(表一)</div>
+    <div><b>② 圈对象名和数字</b>Pod 名、ns 名、镜像、副本数 → <b>不翻译,照抄</b></div>
+    <div><b>③ 最后一句看交付物</b>写入哪个文件、哪台机器 → 评分就看它(表五)</div>
+  </div>
+  <div class="tip"><b>CKA 题面 80% 是专有名词和路径</b>(cka7968 / project-tiger / /course/4/…)——这些不用懂,照抄就行;真正要读懂的只有:动词 + 数字 + 位置。逐词翻译是最大的坑。</div>
+</section>
+
+<section id="verbs">
+  <h2><span class="no">R1</span>动作动词(第一句就是它,决定你做什么)</h2>
+  <table>
+    <tr><th style="width:38%">英文</th><th style="width:26%">中文</th><th>你要做的事</th></tr>
+    <tr><td><code>Solve this question on: ssh ckaXXXX</code></td><td>本题在这台机器上做</td><td><b>先 ssh 过去</b>,再动 kubectl</td></tr>
+    <tr><td><code>Create a new X</code></td><td>创建一个 X</td><td>新资源,name 照抄题面</td></tr>
+    <tr><td><code>Install X using Helm</code></td><td>用 Helm 装 X</td><td>chart 名 + ns + Release 名</td></tr>
+    <tr><td><code>Scale X down/up to N replicas</code></td><td>把 X 缩/扩到 N 副本</td><td>sts/deploy 名 + <code>--replicas=N</code></td></tr>
+    <tr><td><code>Update X</code></td><td>修改 X</td><td>现有 yaml 加/改字段</td></tr>
+    <tr><td><code>Remove / Delete X completely</code></td><td>彻底删除 X</td><td><b>kustomize 删文件 ≠ 删集群资源</b>,要手动 delete</td></tr>
+    <tr><td><code>Add X</code></td><td>加 X</td><td>某字段 / toleration / 规则</td></tr>
+    <tr><td><code>Check / Find out X</code></td><td>查 / 找出 X</td><td>结果通常要写文件</td></tr>
+    <tr><td><code>Exec into the Pod</code></td><td>进 Pod</td><td><code>kubectl exec</code></td></tr>
+    <tr><td><code>Make a backup of X and store it at …</code></td><td>备份 X 存到…</td><td>要能<b>快速恢复</b></td></tr>
+    <tr><td><code>Implement / Perform the following</code></td><td>实现以下要求</td><td>后面是编号列表,逐条做</td></tr>
+    <tr><td><code>Test your configuration</code></td><td>测试你的配置</td><td>用它给的命令验证</td></tr>
+  </table>
+</section>
+
+<section id="state">
+  <h2><span class="no">R2</span>状态要求句(说明资源"要长什么样")</h2>
+  <table>
+    <tr><th style="width:38%">英文</th><th style="width:26%">中文</th><th>对应配置</th></tr>
+    <tr><td><code>named X / called X</code></td><td>名字必须叫 X</td><td><code>metadata.name</code></td></tr>
+    <tr><td><code>of image nginx:1-alpine</code></td><td>镜像是…</td><td><code>image:</code></td></tr>
+    <tr><td><code>in Namespace X</code></td><td>在 X 命名空间</td><td><code>-n X</code></td></tr>
+    <tr><td><code>with labels id=ds-important</code></td><td>带标签</td><td>labels(外层 + 模板<b>两处</b>都要写)</td></tr>
+    <tr><td><code>It should have a capacity of 2Gi</code></td><td>容量 2Gi</td><td>PV/PVC <code>storage: 2Gi</code></td></tr>
+    <tr><td><code>accessMode ReadWriteOnce</code></td><td>访问模式 RWO</td><td><code>accessModes:</code></td></tr>
+    <tr><td><code>hostPath /Volumes/Data</code></td><td>hostPath 路径</td><td><code>hostPath.path</code>(可加 <code>type: DirectoryOrCreate</code>)</td></tr>
+    <tr><td><code>no storageClassName defined / should not define a storageClassName</code></td><td>不定义存储类</td><td>PVC 写 <code>storageClassName: ""</code> <b>★引号空串,防默认 SC 顶包</b></td></tr>
+    <tr><td><code>The PVC should be bound to the PV</code></td><td>PVC 要绑到 PV</td><td><code>get pvc</code> 看 Bound</td></tr>
+    <tr><td><code>mounts that volume at /tmp/x</code></td><td>挂载到该路径</td><td><code>volumeMounts.mountPath</code></td></tr>
+    <tr><td><code>The Pods should request 10m cpu / 10Mi memory</code></td><td>资源 requests</td><td><code>resources.requests</code></td></tr>
+    <tr><td><code>should run on all nodes, also controlplanes</code></td><td>全节点运行,含控制面</td><td>DaemonSet + tolerations <b>★没 toleration 少一台=少分</b></td></tr>
+    <tr><td><code>There should only ever be one Pod on one node</code></td><td>每节点最多一个 Pod</td><td>podAntiAffinity + <code>topologyKey: kubernetes.io/hostname</code> <b>★</b></td></tr>
+    <tr><td><code>should allow … only to …</code></td><td>只允许(白名单)</td><td>NetworkPolicy egress</td></tr>
+    <tr><td><code>… should no longer work</code></td><td>必须不通</td><td>验证被拒(curl 超时)</td></tr>
+    <tr><td><code>for the already existing Gateway</code></td><td>对着已有的 Gateway</td><td>别新建,<code>get gateway</code> 看名字</td></tr>
+    <tr><td><code>the exact version of the controlplane</code></td><td>和控制面精确同版本</td><td>kubeadm/kubelet/kubectl 三件套同版本号</td></tr>
+  </table>
+</section>
+
+<section id="cond">
+  <h2><span class="no">R3</span>条件/逻辑句(一个词定方向,读题重点)</h2>
+  <table>
+    <tr><th style="width:38%">英文</th><th style="width:26%">中文</th><th>关键点</th></tr>
+    <tr><td><code>if the User-Agent is exactly mobile</code></td><td>UA <b>精确等于</b> mobile</td><td>header 匹配 <code>type: Exact</code></td></tr>
+    <tr><td><code>otherwise</code></td><td>否则</td><td>兜底规则放<b>后面</b>(rules 顺序 = 优先级)</td></tr>
+    <tr><td><code>would probably be terminated first</code></td><td>最先被杀(驱逐)</td><td>BestEffort 优先(QoS 题信号词)</td></tr>
+    <tr><td><code>if nodes run out of resources (cpu or memory)</code></td><td>节点资源耗尽时</td><td>节点压力驱逐场景</td></tr>
+    <tr><td><code>in addition to it</code></td><td>除此之外(原样保留)</td><td><b>别破坏原域名/原配置</b>,是"加"不是"换"</td></tr>
+    <tr><td><code>which replicates the routes from …</code></td><td>复刻…的路由</td><td>先 <code>cat</code> 老 yaml 抄参数</td></tr>
+    <tr><td><code>so they're reflected in the cluster</code></td><td>让改动在集群生效</td><td>别只改文件,要 <code>apply</code></td></tr>
+    <tr><td><code>These commands should result in an IP address</code></td><td>这些命令要能出 IP</td><td>这是它的验收标准,做完自己跑一遍</td></tr>
+    <tr><td><code>base64-decoded</code></td><td>解 base64 后</td><td>管道 <code>base64 -d</code></td></tr>
+  </table>
+</section>
+
+<section id="bg">
+  <h2><span class="no">R4</span>背景句(废话,扫一眼就跳,别翻译)</h2>
+  <table>
+    <tr><th style="width:44%">英文</th><th>一句话意思</th></tr>
+    <tr><td><code>Your coworker notified you that …</code></td><td>同事告诉你(引入故障背景)</td></tr>
+    <tr><td><code>There was a security incident where an intruder …</code></td><td>曾被入侵(引出 NetworkPolicy 题)</td></tr>
+    <tr><td><code>Previously the application … used some external autoscaler</code></td><td>以前用外部扩缩器(现在要换 HPA)</td></tr>
+    <tr><td><code>The Project X management asked you to …</code></td><td>项目组要求(只是理由)</td></tr>
+    <tr><td><code>To prevent this, …</code></td><td>为防再犯(引出策略题)</td></tr>
+    <tr><td><code>It is not required for … to …</code></td><td><b>★不要求真生效</b>,装上/建好资源即可</td></tr>
+    <tr><td><code>You can connect to the worker node using ssh …</code></td><td>提示:可以这样连 worker(照它给的路径走)</td></tr>
+    <tr><td><code>Because there are two worker nodes … the third Pod won't be scheduled</code></td><td><b>★题面解释预期结果:Pending 是对的</b>,别去"修"</td></tr>
+  </table>
+</section>
+
+<section id="deliver">
+  <h2><span class="no">R5</span>交付句(最后一句 = 评分点,决定你交什么)</h2>
+  <table>
+    <tr><th style="width:44%">英文</th><th>动作</th></tr>
+    <tr><td><code>Write … into /course/N/x, one per line</code></td><td><code>&gt; file</code>(jsonpath + <code>{"\n"}</code> 一行一个)</td></tr>
+    <tr><td><code>Write … into FILE (base64-decoded)</code></td><td><code>… | base64 -d &gt; file</code></td></tr>
+    <tr><td><code>Write the result into result.json</code></td><td>curl 加 <code>-s</code> 再重定向(不带 -s 进度条会写进文件)</td></tr>
+    <tr><td><code>Write the logs of the container into .log</code></td><td>crictl/kubectl logs <code>&gt;</code>(注意在<b>哪台机器</b>落盘)</td></tr>
+    <tr><td><code>Write the kubeadm command that would renew … into .sh</code></td><td><b>★只把命令写进脚本文件,不要执行!</b></td></tr>
+    <tr><td><code>Run the … command to list … and confirm both show the same</code></td><td>真跑 + 两种方法结果核对一致</td></tr>
+    <tr><td><code>Find out on which node … Ssh into that node</code></td><td>先 <code>get pods -o wide</code> 查落点,再 ssh 那台节点</td></tr>
+  </table>
+  <div class="warn"><b>读题收尾口诀:</b>最后一句永远在告诉你"交什么"——文件路径、落盘机器、要不要执行。做完题回头再读一遍最后一句,再点下一题。</div>
+</section>
+
+<section id="hooks">
+  <h2><span class="no">R6</span>考前 1 分钟记忆钩子(7 条)</h2>
+  <div class="tip">
+    <b>① 先 ssh 再动手</b>——每题第一行 <code>Solve this question on: ssh ckaXXXX</code><br>
+    <b>② 名字照抄不翻译</b>——cka7968 / project-tiger / ds-important,抄错=0 分<br>
+    <b>③ exact = 精确匹配</b>——别用前缀/包含<br>
+    <b>④ not required = 不用真跑通</b>——装上就行,别死磕<br>
+    <b>⑤ "Write the command into .sh" ≠ 执行它</b>——Q14 经典坑<br>
+    <b>⑥ completely = 集群里也要删干净</b>——不止删文件<br>
+    <b>⑦ in addition to = 保留原样再加新</b>——别把老的改没了
+  </div>
+  <p>配合使用:<a href="k8s-cka.html" style="color:var(--cyan)">CKA 备考学习(17 题精讲)</a> · <a href="k8s-cka-exam.html" style="color:var(--cyan)">模拟考场(计时自测)</a></p>
+</section>
+
+</main>
+<footer class="wrap"><p>K8S Web · CKA 备考系列 · <a href="k8s-cka.html">CKA 备考学习</a> · <a href="k8s-cka-exam.html">CKA 模拟考场</a></p></footer>
+<script>
+(function(){
+  var q=document.getElementById('q');
+  if(!q)return;
+  var rows=document.querySelectorAll('main table tr');
+  q.addEventListener('input',function(){
+    var kw=q.value.trim().toLowerCase();
+    rows.forEach(function(r){
+      if(!r.cells||r.cells.length<2)return;
+      r.style.display=(!kw||r.textContent.toLowerCase().indexOf(kw)>-1)?'':'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>
