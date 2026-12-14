@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清风 · CKA 模拟题 · 英文原题(17 题)· K8S Web</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--muted:#8b949e;--blue:#326ce5;--cyan:#4fd1c5;--green:#48bb78;--orange:#f6ad55;--purple:#b794f4;--code:#161b22;--red:#fc8181}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.75;font-size:15px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  section,h2[id]{scroll-margin-top:72px}
+  .topbar{position:sticky;top:0;z-index:9;background:rgba(13,17,23,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 0}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .topbar a.home{color:var(--cyan);text-decoration:none;font-weight:600}
+  .topbar a.home:hover{text-decoration:underline}
+  .topbar .crumb{color:var(--muted);font-size:13px}
+  header.doc{padding:44px 0 8px}
+  h1{font-size:30px}
+  h1 small{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:8px}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:24px 0 8px}
+  .toc b{color:var(--cyan)}
+  section{padding:34px 0 6px;border-top:1px dashed var(--line);margin-top:30px}
+  h2{font-size:20px;margin-bottom:14px;line-height:1.5}
+  h2 .no{color:var(--blue);margin-right:8px;font-family:Consolas,monospace;white-space:nowrap}
+  p{margin:8px 0}
+  ul{margin:8px 0 8px 22px}
+  li{margin:4px 0}
+  code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-family:Consolas,"Courier New",monospace;font-size:13.5px;color:var(--orange);word-break:break-all}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0;overflow-x:auto;font-size:13.5px;line-height:1.6;position:relative}
+  pre code{background:none;border:none;padding:0;color:#c8d6f0;white-space:pre}
+  .ssh{margin:10px 0;font-size:14px;color:var(--cyan)}
+  .note{margin:10px 0;font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding:2px 12px}
+  footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;text-align:center;color:var(--muted);font-size:13px}
+  footer a{color:var(--blue);text-decoration:none}
+  .learn-layout{display:flex;gap:28px;align-items:flex-start;max-width:1280px}
+  .learn-main{flex:1;min-width:0}
+  .learn-layout .toc{position:sticky;top:72px;order:2;flex:0 0 250px;width:250px;max-height:calc(100vh - 88px);overflow-y:auto;margin:24px 0 0;padding:16px 18px;font-size:14px}
+  .learn-layout .toc ol{columns:1;margin:10px 0 0;padding:0;list-style:none}
+  .learn-layout .toc ol li{margin:5px 0;padding:6px 10px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:rgba(255,255,255,.035);font-size:13.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .15s,background .15s}
+  .learn-layout .toc ol li:hover{border-color:var(--blue);background:rgba(50,108,229,.14)}
+  .learn-layout .toc ol li a{display:block;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .learn-layout .toc ol li a:hover{color:var(--cyan)}
+  .learn-layout .toc ol li.done{border-left-color:var(--green)}
+  .learn-layout .toc ol li.flag{border-left-color:var(--orange)}
+  .learn-layout .toc ol li.mark{border-left-color:#e3b341;background:rgba(227,179,65,.14)}
+  .learn-layout .toc ol li.mark .tn{background:rgba(227,179,65,.25);color:#e3b341}
+  .learn-layout .toc .tn{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:4px;margin-right:7px;vertical-align:1px;background:rgba(50,108,229,.2);color:var(--cyan);white-space:nowrap}
+  .learn-layout .toc li.done .tn{background:rgba(72,187,120,.2);color:var(--green)}
+  .learn-layout .toc li.flag .tn{background:rgba(246,173,85,.2);color:var(--orange)}
+  @media(max-width:960px){.learn-layout{flex-direction:column}.learn-layout .toc{position:static;order:0;width:auto;flex:auto;max-height:none;overflow:visible;margin:24px 0 8px}}
+  .copybtn{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:2px 9px;font-size:11.5px;color:var(--muted);cursor:pointer;font-family:inherit;z-index:2}
+  .copybtn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .copybtn.ok{background:rgba(72,187,120,.15);color:var(--green);border-color:var(--green)}
+  details.ans{margin:16px 0 6px;border:1px solid var(--line);border-radius:10px;background:rgba(50,108,229,.06)}
+  details.ans summary{cursor:pointer;padding:10px 16px;font-weight:600;color:var(--cyan);user-select:none;list-style:none}
+  details.ans summary::before{content:"▸ ";color:var(--muted)}
+  details.ans[open] summary::before{content:"▾ "}
+  details.ans[open] summary{border-bottom:1px dashed var(--line)}
+  details.ans .body{padding:4px 16px 12px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="home" href="cka.html">← 返回 CKA 备考中心</a><span class="crumb">K8S Web / 文档 / CKA 模拟题(英文原题)</span></div></div>
+<header class="doc wrap">
+  <h1>CKA Simulator A · 17 Questions<small>英文原题(题源,逐字未改动)· 113 minutes(原卷 Q11 起显示 112 minutes)· Question 1 的 ⚑ 为原卷标记 · 中文翻译与陷阱分析见「模拟器 17 题中文对照作战卡」</small></h1>
+</header>
+<div class="wrap learn-layout">
+<nav class="toc"><b>目录 · 17 题</b>
+  <ol>
+  <li class="flag mark"><a href="#q1"><em class="tn">Q1 ⚑</em>Configure Access to Multiple Clusters</a></li>
+  <li class="done mark"><a href="#q2"><em class="tn">Q2</em>Helm Docs Custom Resources</a></li>
+  <li class="done mark"><a href="#q3"><em class="tn">Q3</em>StatefulSets Scale a StatefulSet</a></li>
+  <li class="done mark"><a href="#q4"><em class="tn">Q4</em>QoS Classes Node-pressure Eviction</a></li>
+  <li class="done mark"><a href="#q5"><em class="tn">Q5</em>Horizontal Pod Autoscaling Kustomize</a></li>
+  <li class="done mark"><a href="#q6"><em class="tn">Q6</em>Persistent Volumes Configure a Pod</a></li>
+  <li class="done"><a href="#q7"><em class="tn">Q7</em>Tools for Monitoring Resources</a></li>
+  <li class="done"><a href="#q8"><em class="tn">Q8</em>Upgrading kubeadm clusters join</a></li>
+  <li class="done"><a href="#q9"><em class="tn">Q9</em>Accessing the K8s API from a Pod</a></li>
+  <li class="done"><a href="#q10"><em class="tn">Q10</em>Using RBAC Authorization</a></li>
+  <li class="done"><a href="#q11"><em class="tn">Q11</em>DaemonSet Taints and Tolerations</a></li>
+  <li class="done"><a href="#q12"><em class="tn">Q12</em>Deployments Assigning Pods to Nodes</a></li>
+  <li class="done"><a href="#q13"><em class="tn">Q13</em>Gateway API Gateway API Documentation</a></li>
+  <li class="done"><a href="#q14"><em class="tn">Q14</em>Certificate Management with kubeadm</a></li>
+  <li class="done"><a href="#q15"><em class="tn">Q15</em>Network Policies Declare Network Policy</a></li>
+  <li class="done"><a href="#q16"><em class="tn">Q16</em>Customizing DNS Service DNS</a></li>
+  <li class="done"><a href="#q17"><em class="tn">Q17</em>Debug with crictl</a></li>
+  </ol>
+</nav>
+<main class="learn-main">
+<section id="q1">
+  <h2><span class="no">Question 1 ⚑</span>Configure Access to Multiple Clusters Cluster Access with kubeconfig</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka9412</code></p>
+  <p>You're asked to extract the following information from kubeconfig file <code>/course/1/kubeconfig</code> on cka9412:</p>
+  <ul>
+    <li>Write all kubeconfig context names into /course/1/contexts, one per line</li>
+    <li>Write the name of the current context into /course/1/current-context</li>
+    <li>Write the client-certificate of user account-0027 base64-decoded into /course/1/cert</li>
+  </ul>
+  <details class="ans">
+    <summary>💡 Answer · 3 条命令(点开 / 收起)</summary>
+    <div class="body">
+      <pre><code># ① 全部 context 名,一行一个 → /course/1/contexts
+kubectl config get-contexts --kubeconfig /course/1/kubeconfig -o name &gt; /course/1/contexts
+
+# ② 当前 context 名 → /course/1/current-context
+kubectl config current-context --kubeconfig /course/1/kubeconfig &gt; /course/1/current-context
+
+# ③ account-0027 的证书,解 base64 → /course/1/cert
+kubectl config view --kubeconfig /course/1/kubeconfig --raw \
+  -o jsonpath='{.users[?(@.name=="account-0027")].user.client-certificate-data}' | base64 -d &gt; /course/1/cert</code></pre>
+      <p class="note">✅ 交卷验证:head -1 /course/1/cert 应显示 -----BEGIN CERTIFICATE-----;cat /course/1/contexts 一行一个 context 名</p>
+      <p class="note">⚠️ 坑1:每条命令都要带 --kubeconfig /course/1/kubeconfig,不带操作的就是默认配置,答案全错;⚠️ 坑2:第③条必须加 --raw,不加证书数据显示 DATA+OMITTED 截断;base64 -d 是 Linux 命令,官方文档没有,记死。官方文档检索:"Configure Access to Multiple Clusters" / "kubectl config" / "jsonpath"(例句 {.users[?(@.name=="e2e")].user.password})</p>
+      <p class="note">🔄 反复练:删三个产物再重做一轮(产物点名删,千万别 rm 整个 /course/1 —— 里面 kubeconfig、admin.key、ca.crt 是真凭证,删了还得重建)</p>
+      <pre><code># 删除三个产物文件
+rm -f /course/1/contexts /course/1/current-context /course/1/cert
+# 然后原样重跑上面 ①②③ 三条 = 恢复</code></pre>
+      <p class="note">🏋️ 一键练习脚本:删 → 做 → 验收全自动,建一次以后每轮只跑一条命令</p>
+      <pre><code>cat &gt; /course/1/practice.sh &lt;&lt;'EOF'
+#!/bin/bash
+rm -f /course/1/contexts /course/1/current-context /course/1/cert
+kubectl config get-contexts --kubeconfig /course/1/kubeconfig -o name &gt; /course/1/contexts
+kubectl config current-context --kubeconfig /course/1/kubeconfig &gt; /course/1/current-context
+kubectl config view --kubeconfig /course/1/kubeconfig --raw \
+  -o jsonpath='{.users[?(@.name=="account-0027")].user.client-certificate-data}' | base64 -d &gt; /course/1/cert
+echo '--- contexts ---'; cat /course/1/contexts
+echo '--- current ---'; cat /course/1/current-context
+echo '--- cert ---'; head -1 /course/1/cert; openssl x509 -in /course/1/cert -noout -subject
+EOF
+chmod +x /course/1/practice.sh
+# 以后每轮练习只需:
+/course/1/practice.sh</code></pre>
+    </div>
+  </details>
+</section>
+<section id="q2">
+  <h2><span class="no">Question 2</span>Helm Docs Custom Resources</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka7968</code></p>
+  <p>Install cert-manager using Helm in Namespace cert-manager. Then configure and create a ClusterIssuer resource:</p>
+  <ul>
+    <li>Create Namespace cert-manager</li>
+    <li>Install Helm chart jetstack/cert-manager (with crds.enabled=true) into the new Namespace. The Helm Release should be called cert-manager</li>
+    <li>Update the ClusterIssuer resource in /course/2/cluster-issuer.yaml to include crlDistributionPoints: ["http://example.com/crl"] under spec.selfSigned</li>
+    <li>Create the ClusterIssuer resource from /course/2/cluster-issuer.yaml</li>
+  </ul>
+  <p class="note">ℹ️ It is not required for cert-manager to issue real certificates. Installing the Helm Chart and the ClusterIssuer resource as requested is enough</p>
+  <details class="ans">
+    <summary>💡 Answer · 4 步命令(点开 / 收起)</summary>
+    <div class="body">
+      <pre><code># ① 创建 Namespace
+kubectl create namespace cert-manager
+
+# ② 加 repo 并安装(release 名必须叫 cert-manager;新版 chart 用 crds.enabled=true 装 CRD)
+helm repo add jetstack https://charts.jetstack.io
+helm repo update
+helm install cert-manager jetstack/cert-manager -n cert-manager --set crds.enabled=true
+
+# ③ 编辑 /course/2/cluster-issuer.yaml:在 spec.selfSigned 下加 crlDistributionPoints
+vim /course/2/cluster-issuer.yaml
+
+# ④ 创建 ClusterIssuer
+kubectl apply -f /course/2/cluster-issuer.yaml</code></pre>
+      <p>③ 改完后 /course/2/cluster-issuer.yaml 应长这样(name 沿用文件里原有的,不要改):</p>
+      <pre><code>apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: my-selfsigned-issuer   # 以文件里原有的 name 为准
+spec:
+  selfSigned:
+    crlDistributionPoints:
+      - http://example.com/crl</code></pre>
+      <p class="note">✅ 交卷验证:helm list -n cert-manager 状态为 deployed;kubectl get clusterissuer 能看到资源;kubectl get pods -n cert-manager 三个 pod(cert-manager / cainjector / webhook)Running;kubectl get crd | grep cert-manager</p>
+      <p class="note">⚠️ 坑1:crlDistributionPoints 是列表,必须写成两行 "- http://example.com/crl",写成一行字符串 apply 时会被 CRD schema 拒绝;⚠️ 坑2:缩进 —— crlDistributionPoints 比 selfSigned 深一级;⚠️ 坑3:旧版 chart 参数是 installCRDs=true,本题明确要求 crds.enabled=true(cert-manager v1.15+);⚠️ 坑4:release 名必须叫 cert-manager,装错了就 helm uninstall cert-manager -n cert-manager 重来</p>
+      <p class="note">🔄 反复练:helm uninstall + 删 issuer + 删 ns,再按 ①~④ 重做一轮(repo add 二轮起可跳过)</p>
+      <pre><code># 重置练习环境
+helm uninstall cert-manager -n cert-manager
+kubectl delete clusterissuer --all
+kubectl delete ns cert-manager</code></pre>
+      <p class="note">🏋️ 一键练习脚本:删 → 装 → 自动补 yaml → apply → 验收全自动,建一次以后每轮只跑一条命令</p>
+      <pre><code>cat &gt; /course/2/practice.sh &lt;&lt;'EOF'
+#!/bin/bash
+helm uninstall cert-manager -n cert-manager &gt;/dev/null 2&gt;&amp;1
+kubectl delete clusterissuer --all &gt;/dev/null 2&gt;&amp;1
+kubectl delete ns cert-manager --ignore-not-found --timeout=90s &gt;/dev/null 2&gt;&amp;1
+kubectl create namespace cert-manager
+helm repo add jetstack https://charts.jetstack.io &gt;/dev/null 2&gt;&amp;1
+helm repo update &gt;/dev/null
+# 本地镜像拉不动 quay 时用下面加速版(考场答题请用原题命令:helm install cert-manager jetstack/cert-manager -n cert-manager --set crds.enabled=true)
+helm install cert-manager jetstack/cert-manager -n cert-manager --set crds.enabled=true \
+  --set image.repository=docker.m.daocloud.io/quay.io/jetstack/cert-manager-controller \
+  --set cainjector.image.repository=docker.m.daocloud.io/quay.io/jetstack/cert-manager-cainjector \
+  --set webhook.image.repository=docker.m.daocloud.io/quay.io/jetstack/cert-manager-webhook \
+  --set startupapicheck.image.repository=docker.m.daocloud.io/quay.io/jetstack/cert-manager-startupapicheck
+# cluster-issuer.yaml 还没加 crlDistributionPoints 就自动补上(已加则不动)
+grep -q crlDistributionPoints /course/2/cluster-issuer.yaml || \
+  sed -i '0,/selfSigned:.*/s//selfSigned:\n    crlDistributionPoints:\n      - http:\/\/example.com\/crl/' /course/2/cluster-issuer.yaml
+kubectl apply -f /course/2/cluster-issuer.yaml
+echo '--- helm ---'; helm list -n cert-manager
+echo '--- issuer ---'; kubectl get clusterissuer
+echo '--- pods ---'; kubectl get pods -n cert-manager
+EOF
+chmod +x /course/2/practice.sh
+# 以后每轮练习只需:
+/course/2/practice.sh</code></pre>
+      <p class="note">📖 考试提示:CKA 考纲明确含 Helm("Use Helm to deploy an existing application"),这套「建 ns → repo add → install --set → vim 改题给的 YAML → apply」流程必考;ClusterIssuer 是 cert-manager 的 CRD(偏 CKS 考纲),但真题会像本题一样把字段和值写死,照抄即可,不需要背 cert-manager 细节</p>
+      <p class="note">🔍 ②的官方出处:cert-manager.io/docs/installation/helm/ → "Installing from the Legacy Helm Repository" 一节原文:<code>helm repo add jetstack https://charts.jetstack.io --force-update</code> + <code>helm install cert-manager jetstack/cert-manager --namespace cert-manager --create-namespace --set crds.enabled=true</code>;官方新版还推荐 OCI 写法 oci://quay.io/jetstack/charts/cert-manager,但题目给的 chart 名是 jetstack/cert-manager(repo/chart 格式),必须走 repo add 方式;crds.enabled=true 是 v1.15+ 新参数取代旧参数 installCRDs=true;⚠️ 考场只允许查 kubernetes.io / helm.sh 官方文档,cert-manager.io 不在白名单,这三条要背</p>
+      <p class="note">🧰 考场兜底:kubernetes.io/docs 里搜 helm / cert-manager 都查不到安装命令(官方文档不覆盖第三方工具),但 chart 自带文档可用:<code>helm show readme jetstack/cert-manager</code> 看 chart 自带安装说明;<code>helm show values jetstack/cert-manager</code> 列出全部参数(crds.enabled 就在里面);<code>helm install --help</code> 查语法;且真题题干一般会写明 repo 地址、chart 名和参数值,照抄即可</p>
+      <p class="note">🖥 本地镜像加速(国内环境 quay.io 拉不动时用;考场 killer.sh 镜像齐全,答题写 ② 的原题命令,不带任何仓库覆盖):把 4 个组件镜像换成 DaoCloud 代理仓库,其余步骤 ①③④ 不变</p>
+      <pre><code>helm install cert-manager jetstack/cert-manager -n cert-manager --set crds.enabled=true \
+  --set image.repository=docker.m.daocloud.io/quay.io/jetstack/cert-manager-controller \
+  --set cainjector.image.repository=docker.m.daocloud.io/quay.io/jetstack/cert-manager-cainjector \
+  --set webhook.image.repository=docker.m.daocloud.io/quay.io/jetstack/cert-manager-webhook \
+  --set startupapicheck.image.repository=docker.m.daocloud.io/quay.io/jetstack/cert-manager-startupapicheck
+# 装完 kubectl get pods -n cert-manager 等 3 个 Running;若还剩个别 Pod 卡 ImagePullBackOff
+# (如 certgen job),kubectl get pod 看它的镜像全名,在节点上用代理仓库拉同名镜像再改回原名:
+#   有 docker:docker pull docker.m.daocloud.io/&lt;原镜像全名&gt; &amp;&amp; docker tag ... &lt;原镜像全名&gt;
+#   containerd:ctr -n k8s.io images pull docker.m.daocloud.io/&lt;原镜像&gt; &amp;&amp; ctr -n k8s.io images tag ... &lt;原镜像&gt;
+# chart 仓库 charts.jetstack.io 只含模板(几十 KB),一般能正常拉,不用换</code></pre>
+      <p class="note">🅱️ 保底版:网络实在拉不动 quay 系镜像、又只想练「repo add → install --set → 验证」这套 Helm 三板斧,可用任意能拉到镜像的 chart 顶替(如 bitnami/nginx)—— 但本题主考点是 ClusterIssuer(cert-manager 的 CRD),换 chart 后第③④步没法练,只当 Helm 手感练习,考前务必在能联网的环境把 cert-manager 原题完整跑通一遍</p>
+      <pre><code># Helm 手感保底练习(与 cert-manager 无关,仅练流程)
+helm repo add bitnami https://charts.bitnami.com/bitnami
+kubectl create ns helm-nginx
+helm install my-nginx bitnami/nginx -n helm-nginx --set image.repository=docker.m.daocloud.io/bitnami/nginx
+helm list -n helm-nginx          # 期望:my-nginx deployed
+helm uninstall my-nginx -n helm-nginx   # 重置</code></pre>
+    </div>
+  </details>
+</section>
+<section id="q3">
+  <h2><span class="no">Question 3</span>StatefulSets Scale a StatefulSet</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka3962</code></p>
+  <p>There are two Pods named o3db-* in Namespace project-h800. The Project H800 management asked you to scale these down to one replica to save resources.</p>
+  <details class="ans">
+    <summary>💡 Answer · 2 条命令(点开 / 收起)</summary>
+    <div class="body">
+      <pre><code># ① 确认 StatefulSet 名(Pod 名去掉序号后缀:o3db-0 / o3db-1 → sts 叫 o3db)
+kubectl get pods,sts -n project-h800
+
+# ② 缩容到 1 副本
+kubectl scale sts o3db -n project-h800 --replicas=1
+
+# 验证
+kubectl get pods -n project-h800   # 只剩 o3db-0,不再有 o3db-1
+kubectl get sts -n project-h800    # READY 1/1</code></pre>
+      <p class="note">✅ 交卷验证:kubectl get pods -n project-h800 只剩 o3db-0 一个 pod</p>
+      <p class="note">⚠️ 坑1:千万别 kubectl delete pod o3db-1 —— StatefulSet 控制器会立刻拉回一个新 o3db-1,白做,判 0 分;必须 scale sts 改副本数;⚠️ 坑2:sts 名 = pod 名去掉序号后缀,拿不准就 kubectl get sts -n project-h800 确认;⚠️ 坑3:题目只给了 pod 名,要自己推断是 StatefulSet(题目标题也提示了);⚠️ 坑4:--replicas=1 的等号别漏,--replicas1 会报 unknown flag</p>
+      <p class="note">🔍 拿不准 pod 是 sts 还是 deploy?三条路任选:① kubectl -n project-h800 get sts,deploy 一眼看出谁存在;② 看 pod 名尾巴 —— 纯序号(-0/-1)= StatefulSet,随机串(如 -5d9f7-x8k2p)= Deployment;③ 问亲爹(最权威):kubectl -n project-h800 get pod o3db-0 -o jsonpath='{.metadata.ownerReferences[0].kind}/{.metadata.ownerReferences[0].name}' 输出 StatefulSet/o3db —— 注意 Deployment 的 pod 亲爹是 ReplicaSet,还要对 rs 再查一次 ownerReferences 才得到 deploy 名</p>
+      <p class="note">📌 Pod 名速查(判断底层工作负载):纯数字序号(-0/-1/-2)= StatefulSet 独有命名,看到就敢断定;随机串(-5d9f7-x8k2p)可能是 Deployment / DaemonSet / Job,光看名字分不出来 —— 必须问亲爹 ownerReferences[0].kind(只会输出 ReplicaSet / StatefulSet / DaemonSet / Job / Pod 五种,输出 ReplicaSet 就是 Deployment 再查 rs 一层);和 scale 的关系:deploy / sts 可 scale,daemonset 不可 scale(副本数=节点数,Q11 考),job 没有 replicas;速查兜底:kubectl get all -n xxx 把所有工作负载连同类型全名一次列出来;资源类型字典:kubectl api-resources(NAME=全名 / SHORTNAMES=可写缩写 sts·deploy·ds·rs·cj / KIND=亲爹 kind 名,可 grep 过滤,考场只读命令随便跑)</p>
+      <p class="note">📖 api-resources 输出精读 —— 三列对应三层信息:NAME 是资源全名、SHORTNAMES 是官方缩写(get sts / deploy / ds / rs / cj / po 的缩写全从这列来)、KIND 是资源类名(ownerReferences 问亲爹输出的就是它),完整注释见下</p>
+      <pre><code>$ kubectl api-resources | grep -iE 'deploy|stateful|daemon|job|replica'
+NAME                     SHORTNAMES   APIVERSION   NAMESPACED   KIND
+deployments              deploy       apps/v1      true         Deployment
+statefulsets             sts          apps/v1      true         StatefulSet
+daemonsets               ds           apps/v1      true         DaemonSet
+replicasets              rs           apps/v1      true         ReplicaSet
+jobs                                  batch/v1     true         Job
+cronjobs                 cj           batch/v1     true         CronJob
+
+# NAME        → 资源全名:kubectl get statefulsets、kubectl explain statefulset.spec 都能写
+# SHORTNAMES  → 官方缩写:kubectl get sts / deploy / ds / rs / cj / po 的缩写都从这列来
+#               注意:jobs 没有缩写只能写 jobs;缩写必须原样照抄,不能自己发明
+# APIVERSION  → API 组/版本:YAML 里 apiVersion: apps/v1 写的就是它(batch 组的写 batch/v1)
+# NAMESPACED  → true = 属于 namespace,操作要带 -n;false = 集群级(ClusterIssuer/NS/PV),不带 -n
+# KIND        → 资源类名:① ownerReferences[0].kind 问亲爹输出的就是这列;② YAML 里 kind: 字段写的也是它</code></pre>
+      <p class="note">🔄 反复练:kubectl scale sts o3db -n project-h800 --replicas=2 扩回 2,再缩回 1,一条命令来回</p>
+      <p class="note">📖 文档:kubernetes.io 搜 "scale statefulset"(白名单内可查);送分题,目标 30 秒做完,和 Q2 不同 —— 这题知识点考纲内且文档可查,必拿</p>
+      <p class="note">🏗 开发机造题(本地一键搭出本题场景):建 ns project-h800 + headless svc + StatefulSet o3db(2 副本),幂等可重复跑;镜像 nginx:1-alpine(Docker Hub 慢就换成 docker.m.daocloud.io/library/nginx:1-alpine)</p>
+      <pre><code>kubectl create ns project-h800 --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n project-h800 apply -f - &lt;&lt;'EOF'
+apiVersion: v1
+kind: Service
+metadata:
+  name: o3db
+spec:
+  clusterIP: None
+  selector:
+    app: o3db
+  ports:
+  - name: http
+    port: 80
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: o3db
+spec:
+  serviceName: o3db
+  replicas: 2
+  selector:
+    matchLabels:
+      app: o3db
+  template:
+    metadata:
+      labels:
+        app: o3db
+    spec:
+      containers:
+      - name: o3db
+        image: nginx:1-alpine
+        ports:
+        - containerPort: 80
+EOF
+kubectl -n project-h800 get sts,pods   # 造题完成:o3db READY 2/2,o3db-0 / o3db-1 都 Running
+# 练完(scale 到 1)想再来一轮,一条命令恢复 2 副本 = 重新出题
+kubectl -n project-h800 scale sts o3db --replicas=2</code></pre>
+    </div>
+  </details>
+</section>
+<section id="q4">
+  <h2><span class="no">Question 4</span>Pod Quality of Service Classes Node-pressure Eviction</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka2556</code></p>
+  <p>Check all available Pods in the Namespace project-c13 and find the names of those that would probably be terminated first if the nodes run out of resources (cpu or memory).</p>
+  <p>Write the Pod names into <code>/course/4/pods-terminated-first.txt</code>.</p>
+  <details class="ans">
+    <summary>💡 Answer · 3 条命令(点开 / 收起)</summary>
+    <div class="body">
+      <pre><code># ① 一条命令列出所有 pod 的 QoS 等级(本题核心命令)
+kubectl -n project-c13 get pod -o custom-columns='NAME:.metadata.name,QOS:.status.qosClass'
+
+# ② 把 BestEffort 的 pod 名写进答案文件(资源紧张时最先被驱逐的就是 BestEffort)
+kubectl -n project-c13 get pod -o custom-columns='NAME:.metadata.name,QOS:.status.qosClass' \
+  | awk '$2=="BestEffort"{print $1}' &gt; /course/4/pods-terminated-first.txt
+
+# ③ 验证
+cat /course/4/pods-terminated-first.txt</code></pre>
+      <p class="note">✅ 交卷验证:文件里是全部 BestEffort pod 名,一行一个;数量和 ① 输出里 QOS 列为 BestEffort 的行数一致</p>
+      <p class="note">⚠️ QoS 三档判定:BestEffort = 所有容器都不设 resources;Burstable = 设了但不满足 Guaranteed(缺项或 requests≠limits);Guaranteed = 每个容器 cpu+memory 都设且 requests==limits。驱逐顺序:BestEffort → Burstable(按超出 request 程度排序)→ Guaranteed 最后;⚠️ 坑1:答案文件就是 BestEffort 的 pod,别把 Burstable / Guaranteed 混进去;⚠️ 坑2:custom-columns 的 .status.qosClass 大小写别写错;⚠️ 坑3:一行一个 pod 名,别把 QOS 列一起写进去</p>
+      <p class="note">📖 考场检索:kubernetes.io 搜 "Configure Quality of Service Classes" → 任务页里就有官方验证命令 <code>kubectl describe pod &lt;名&gt; | grep -i QoS</code>(直接抄,输出 QoS Class: BestEffort/Burstable/Guaranteed),三档判定规则和 yaml 例句也在这一页;要一次列出全部 pod 的等级 → kubectl Cheat Sheet 页搜 "custom-columns" 抄语法(-o custom-columns=NAME:.metadata.name,QOS:.status.qosClass),字段路径用 kubectl explain pod.status.qosClass 本地确认;驱逐顺序原理搜 "Node-pressure Eviction"</p>
+      <p class="note">🏗 开发机造题(一键搭出本题场景):6 个 pod 覆盖三档 QoS,pod 名不带等级提示、逼自己查 —— 幂等可重复跑;开发机没有 /course/4 就先 mkdir -p /course/4,或把答案重定向到任意文件</p>
+      <pre><code>kubectl create ns project-c13 --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n project-c13 apply -f - &lt;&lt;'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: c13-3d-21
+spec:
+  containers:
+  - name: app
+    image: nginx:1-alpine
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: 100m, memory: 128Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: c13-3d-22
+spec:
+  containers:
+  - name: app
+    image: nginx:1-alpine
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: 200m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: c13-3d-23
+spec:
+  containers:
+  - name: app
+    image: nginx:1-alpine
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: c13-3d-24
+spec:
+  containers:
+  - name: app
+    image: busybox:1.36
+    command: ["sh","-c","sleep 3600"]
+    resources:
+      requests: {cpu: 100m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: c13-3d-25
+spec:
+  containers:
+  - name: app
+    image: nginx:1-alpine
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: c13-3d-26
+spec:
+  containers:
+  - name: app
+    image: busybox:1.36
+    command: ["sh","-c","sleep 3600"]
+EOF
+kubectl -n project-c13 get pod -o custom-columns='NAME:.metadata.name,QOS:.status.qosClass'
+# 期望分布:3d-21 Guaranteed / 3d-22 3d-23 3d-24 Burstable / 3d-25 3d-26 BestEffort
+# 对答案(自动生成,和 ② 的手写结果比对):
+mkdir -p /course/4
+kubectl -n project-c13 get pod -o custom-columns='NAME:.metadata.name,QOS:.status.qosClass' \
+  | awk '$2=="BestEffort"{print $1}' &gt; /course/4/pods-terminated-first.txt
+cat /course/4/pods-terminated-first.txt   # 应为 c13-3d-25 和 c13-3d-26</code></pre>
+      <p class="note">🔄 反复练:kubectl -n project-c13 delete pod --all 后重跑造题脚本;或自己改 YAML 里某个 pod 的 resources 档位再猜它的 qosClass,跑一遍验证</p>
+    </div>
+  </details>
+</section>
+<section id="q5">
+  <h2><span class="no">Question 5</span>Horizontal Pod Autoscaling Kustomize</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka5774</code></p>
+  <p>Previously the application api-gateway used some external autoscaler which should now be replaced with a HorizontalPodAutoscaler (HPA). The application has been deployed to Namespaces api-gateway-staging and api-gateway-prod like this:</p>
+  <pre><code>kubectl kustomize /course/5/api-gateway/staging | kubectl apply -f -
+kubectl kustomize /course/5/api-gateway/prod | kubectl apply -f -</code></pre>
+  <p>Using the Kustomize config at /course/5/api-gateway do the following:</p>
+  <ul>
+    <li>Remove the ConfigMap horizontal-scaling-config completely</li>
+    <li>Add HPA named api-gateway for the Deployment api-gateway with min 2 and max 4 replicas. It should scale at 50% average CPU utilisation</li>
+    <li>In prod the HPA should have max 6 replicas</li>
+    <li>Apply your changes for staging and prod so they're reflected in the cluster</li>
+  </ul>
+  <details class="ans">
+    <summary>🔄 恢复出题状态 · 练完想再来一轮(点开 / 收起)</summary>
+    <div class="body">
+      <pre><code># 恢复 = 删掉你做的改动,把环境还原到「刚出题」状态
+# ① 删两个 ns 里的 HPA(--ignore-not-found 防首次未建报错)
+kubectl -n api-gateway-staging delete hpa api-gateway --ignore-not-found
+kubectl -n api-gateway-prod delete hpa api-gateway --ignore-not-found
+
+# ② 把旧 ConfigMap horizontal-scaling-config 加回(出题时它必须存在)
+for ns in api-gateway-staging api-gateway-prod; do
+  kubectl -n $ns create configmap horizontal-scaling-config \
+    --from-literal=autoscaler=external --dry-run=client -o yaml | kubectl apply -f -
+done
+
+# ③ kustomize 目录在 /course/5 的话,原样重跑部署(本地练习可自行替换路径)
+kubectl kustomize /course/5/api-gateway/staging | kubectl apply -f -
+kubectl kustomize /course/5/api-gateway/prod | kubectl apply -f -
+
+# ④ 验收已回到出题状态:两个 ns 里 HPA 无、ConfigMap 有、Deployment api-gateway 在
+kubectl -n api-gateway-staging get hpa,cm,deploy
+kubectl -n api-gateway-prod get hpa,cm,deploy</code></pre>
+      <p class="note">ℹ️ ②的内容随意(题目只要求这个 ConfigMap「存在,然后被你彻底删除」);恢复完按题面重做一轮即可,①②④是每轮固定动作</p>
+    </div>
+  </details>
+</section>
+<section id="q6">
+  <h2><span class="no">Question 6</span>Persistent Volumes Configure a Pod to use storage</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka7968</code></p>
+  <p>Create a new PersistentVolume named safari-pv. It should have a capacity of 2Gi, accessMode ReadWriteOnce, hostPath /Volumes/Data and no storageClassName defined.</p>
+  <p>Next create a new PersistentVolumeClaim in Namespace project-t230 named safari-pvc. It should request 2Gi storage, accessMode ReadWriteOnce and should not define a storageClassName. The PVC should be bound to the PV correctly.</p>
+  <p>Finally create a new Deployment safari in Namespace project-t230 which mounts that volume at /tmp/safari-data. The Pods of that Deployment should be of image httpd:2-alpine.</p>
+  <details class="ans">
+    <summary>🔄 恢复出题状态 · 练完想再来一轮(点开 / 收起)</summary>
+    <div class="body">
+      <pre><code># 恢复 = 按「Deployment → PVC → PV」依赖顺序反向拆除
+# ① 删 Deployment(先释放对 PVC 的引用)
+kubectl -n project-t230 delete deploy safari --ignore-not-found
+
+# ② 删 PVC
+kubectl -n project-t230 delete pvc safari-pvc --ignore-not-found
+
+# ③ 删 PV(PVC 删掉后 PV 从 Bound 变 Released,此时才允许删除)
+kubectl delete pv safari-pv --ignore-not-found
+
+# ④ 验收已回到出题状态:三个对象全部 NotFound
+kubectl get pv safari-pv
+kubectl -n project-t230 get pvc,deploy
+
+# 恢复完毕,按题面重建 safari-pv / safari-pvc / deployment safari 即可再来一轮</code></pre>
+      <p class="note">ℹ️ 顺序不能反:不删 Deployment 直接删 PVC 会卡 Terminating(卷还被 Pod 挂着);PVC 没删时 PV 处于 Bound 受保护也删不掉;static PV 无 storageClassName,删除后不会自动重建,每轮都要按题面手工重建 —— 这正是本题练习点</p>
+    </div>
+  </details>
+</section>
+<section id="q7">
+  <h2><span class="no">Question 7</span>Tools for Monitoring Resources kubectl Quick Reference</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka5774</code></p>
+  <p>The metrics-server has been installed in the cluster. Write two bash scripts which use kubectl:</p>
+  <ul>
+    <li>Script /course/7/node.sh should show resource usage of nodes</li>
+    <li>Script /course/7/pod.sh should show resource usage of Pods and their containers</li>
+  </ul>
+</section>
+<section id="q8">
+  <h2><span class="no">Question 8</span>Upgrading kubeadm clusters kubeadm join</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka3962</code></p>
+  <p>Your coworker notified you that node cka3962-node1 is running an older Kubernetes version and is not even part of the cluster yet.</p>
+  <ul>
+    <li>Update the node's Kubernetes to the exact version of the controlplane</li>
+    <li>Add the node to the cluster using kubeadm</li>
+  </ul>
+  <p class="note">ℹ️ You can connect to the worker node using ssh cka3962-node1 from cka3962</p>
+</section>
+<section id="q9">
+  <h2><span class="no">Question 9</span>Accessing the Kubernetes API from a Pod Configure Service Accounts for Pods</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka9412</code></p>
+  <p>There is ServiceAccount secret-reader in Namespace project-swan. Create a Pod of image nginx:1-alpine named api-contact which uses this ServiceAccount.</p>
+  <p>Exec into the Pod and use curl to manually query all Secrets from the Kubernetes API.</p>
+  <p>Write the result into file <code>/course/9/result.json</code>.</p>
+</section>
+<section id="q10">
+  <h2><span class="no">Question 10</span>Using RBAC Authorization Configure Service Accounts for Pods</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka3962</code></p>
+  <p>Create a new ServiceAccount processor in Namespace project-hamster. Create a Role and RoleBinding, both named processor as well. These should allow the new SA to only create Secrets and ConfigMaps in that Namespace.</p>
+</section>
+<section id="q11">
+  <h2><span class="no">Question 11</span>DaemonSet Taints and Tolerations</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka2556</code></p>
+  <p>Use Namespace project-tiger for the following. Create a DaemonSet named ds-important with image httpd:2-alpine and labels id=ds-important and uuid=18426a0b-5f59-4e10-923f-c0e078e82462. The Pods it creates should request 10 millicore cpu and 10 mebibyte memory. The Pods of that DaemonSet should run on all nodes, also controlplanes.</p>
+</section>
+<section id="q12">
+  <h2><span class="no">Question 12</span>Deployments Assigning Pods to Nodes</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka2556</code></p>
+  <p>Implement the following in Namespace project-tiger:</p>
+  <ul>
+    <li>Create a Deployment named deploy-important with 3 replicas</li>
+    <li>The Deployment and its Pods should have label id=very-important</li>
+    <li>First container named container1 with image nginx:1-alpine</li>
+    <li>Second container named container2 with image registry.k8s.io/pause:3.10</li>
+    <li>There should only ever be one Pod of that Deployment running on one worker node, use topologyKey: kubernetes.io/hostname for this</li>
+  </ul>
+  <p class="note">ℹ️ Because there are two worker nodes and the Deployment has three replicas the result should be that the third Pod won't be scheduled. In a way this scenario simulates the behaviour of a DaemonSet, but using a Deployment with a fixed number of replicas</p>
+</section>
+<section id="q13">
+  <h2><span class="no">Question 13</span>Gateway API Gateway API Documentation</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka7968</code></p>
+  <p>The team from Project r500 wants to replace their Ingress (networking.k8s.io) with a Gateway API (gateway.networking.k8s.io) solution. The old Ingress is available at <code>/course/13/ingress.yaml</code>.</p>
+  <p>Perform the following in Namespace project-r500 and for the already existing Gateway:</p>
+  <ul>
+    <li>Create a new HTTPRoute named traffic-director which replicates the routes from the old Ingress</li>
+    <li>Extend the new HTTPRoute with path /auto which forwards to mobile backend if the User-Agent is exactly mobile and to desktop backend otherwise</li>
+    <li>The existing Gateway is reachable at http://r500.gateway:30080 which means your implementation should work for these commands:</li>
+  </ul>
+  <pre><code>curl r500.gateway:30080/desktop
+curl r500.gateway:30080/mobile
+curl r500.gateway:30080/auto -H "User-Agent: mobile"
+curl r500.gateway:30080/auto</code></pre>
+</section>
+<section id="q14">
+  <h2><span class="no">Question 14</span>Certificate Management with kubeadm</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka9412</code></p>
+  <p>Perform some tasks on cluster certificates:</p>
+  <ul>
+    <li>Check how long the kube-apiserver server certificate is valid using openssl or cfssl. Write the expiration date into /course/14/expiration. Run the kubeadm command to list the expiration dates and confirm both methods show the same one</li>
+    <li>Write the kubeadm command that would renew the kube-apiserver certificate into /course/14/kubeadm-renew-certs.sh</li>
+  </ul>
+</section>
+<section id="q15">
+  <h2><span class="no">Question 15</span>Network Policies Declare Network Policy</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka7968</code></p>
+  <p>There was a security incident where an intruder was able to access the whole cluster from a single hacked backend Pod.</p>
+  <p>To prevent this create a NetworkPolicy called np-backend in Namespace project-snake. It should allow the backend-* Pods only to:</p>
+  <ul>
+    <li>Connect to db1-* Pods on port 1111</li>
+    <li>Connect to db2-* Pods on port 2222</li>
+    <li>Use the app Pod labels in your policy.</li>
+  </ul>
+  <p class="note">ℹ️ All Pods in the Namespace run plain Nginx images. This allows simple connectivity tests like: k -n project-snake exec POD_NAME -- curl POD_IP:PORT</p>
+  <p class="note">ℹ️ For example, connections from backend-* Pods to vault-* Pods on port 3333 should no longer work</p>
+</section>
+<section id="q16">
+  <h2><span class="no">Question 16</span>Customizing DNS Service DNS for Services and Pods</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka5774</code></p>
+  <p>The CoreDNS configuration in the cluster needs to be updated:</p>
+  <ul>
+    <li>Make a backup of the existing configuration YAML and store it at /course/16/coredns_backup.yaml. You should be able to fast recover from the backup</li>
+    <li>Update the CoreDNS configuration in the cluster so that SERVICE.NAMESPACE.custom-domain resolves the same as SERVICE.NAMESPACE.cluster.local (in addition to it)</li>
+    <li>Test your configuration for example from a Pod with busybox:1 image. These commands should result in an IP address:</li>
+  </ul>
+  <pre><code>nslookup kubernetes.default.svc.cluster.local
+nslookup kubernetes.default.svc.custom-domain</code></pre>
+</section>
+<section id="q17">
+  <h2><span class="no">Question 17</span>Debug with crictl</h2>
+  <p class="ssh">Solve this question on: <code>ssh cka2556</code></p>
+  <p>In Namespace project-tiger create a Pod named tigers-reunite of image httpd:2-alpine with labels pod=container and container=pod. Find out on which node the Pod is scheduled. Ssh into that node and find the containerd container belonging to that Pod.</p>
+  <p>Using command crictl:</p>
+  <ul>
+    <li>Write the ID of the container and the info.runtimeType into /course/17/pod-container.txt on cka2556</li>
+    <li>Write the logs of the container into /course/17/pod-container.log on cka2556</li>
+  </ul>
+  <p class="note">ℹ️ You can connect to a worker node using ssh cka2556-node1 or ssh cka2556-node2 from cka2556</p>
+</section>
+
+</main>
+</div>
+<footer>K8S Web · CKA 模拟题(英文原题,题源逐字未改动) · 配套:<a href="k8s-cka-killer17.html">模拟器 17 题中文对照作战卡</a> · <a href="k8s-cka-exam-en.html">考场英文卷</a> · <a href="k8s-cka.html">CKA 备考学习</a> · <a href="cka.html">返回 CKA 备考中心</a></footer>
+<script>
+/* ── 命令块一键复制(与学习页同款交互;innerText 保留换行,多行整块复制)── */
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyTxt(btn){
+  var clone=btn.parentNode.cloneNode(true);
+  var b=clone.querySelector('.copybtn');if(b){b.parentNode.removeChild(b)}
+  var txt=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ').replace(/\s+$/,'');
+  var done=function(){btn.textContent='✓ Copied';btn.classList.add('ok');setTimeout(function(){btn.textContent='⧉';btn.classList.remove('ok')},1400)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done()})
+  }else{fallbackCopy(txt);done()}
+}
+(function(){
+  var pres=document.querySelectorAll('pre');
+  for(var i=0;i<pres.length;i++){
+    var cb=document.createElement('button');
+    cb.className='copybtn';cb.textContent='⧉';cb.title='Copy block';
+    cb.onclick=function(){copyTxt(this)};
+    pres[i].appendChild(cb);
+  }
+})();
+</script>
+</body>
+</html>

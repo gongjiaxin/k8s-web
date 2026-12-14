@@ -1,0 +1,1230 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清风 · CKA 模拟考场 · 英文卷 · K8S Web</title>
+<style>
+  :root{--top:#1f2733;--desk1:#414549;--desk2:#2b2d31;--panel:#fff;--line:#dadce0;--muted:#5f6368;--accent:#1a73e8;--flagbg:#fef7e0;--flag:#f9ab00;--red:#c5221f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:"Segoe UI","Microsoft YaHei",-apple-system,Arial,sans-serif;background:var(--desk2);color:#202124;overflow:hidden;display:flex;flex-direction:column;font-size:15px}
+  button{font-family:inherit}
+  /* ── 顶部栏(仿考试顶栏:考试名+计时+进度)── */
+  #topbar{height:52px;flex-shrink:0;background:var(--top);color:#e8eaed;display:flex;align-items:center;gap:12px;padding:0 16px}
+  #topbar .brand{font-weight:600;font-size:14px;letter-spacing:.4px;white-space:nowrap}
+  #topbar .brand small{color:#9aa0a6;font-weight:400;margin-left:8px;font-size:12px}
+  #timer{font:bold 17px Consolas,"Courier New",monospace;color:#8ab4f8;white-space:nowrap;padding:4px 10px;background:#141a24;border-radius:6px}
+  #timer.warn{color:#f28b82;animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:.4}}
+  .tbtn{background:#2b3442;color:#c9ccd1;border:1px solid #3d4757;border-radius:6px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+  .tbtn:hover{background:#38455a}
+  #progress{margin-left:auto;color:#9aa0a6;font-size:13px;white-space:nowrap}
+  #endbtn{background:transparent;color:#f28b82;border:1px solid #7a3b36;border-radius:6px;padding:5px 14px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  #endbtn:hover{background:#3a2422}
+  /* ── 主体:左题目面板 + 右仿桌面 ── */
+  #main{flex:1;display:flex;min-height:0}
+  #qpanel{width:44%;min-width:430px;background:var(--panel);display:flex;flex-direction:column;border-right:1px solid #9aa0a6}
+  #qnav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;background:#f8f9fa;border-bottom:1px solid var(--line)}
+  #qlegend{display:flex;gap:18px;padding:4px 14px 8px;background:#f8f9fa;font-size:12px;color:var(--muted)}
+  #qlegend .lg-done{color:#137333;font-weight:600}#qlegend .lg-learn{color:#b06000;font-weight:600}#qlegend .lg-todo{color:#9aa0a6}
+  .qn{min-width:34px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:13px;color:#3c4043;cursor:pointer}
+  .qn:hover{border-color:var(--accent)}
+  /* 学习进度三色:done=已掌握(绿) learn=正在学(橙) 默认=未学;cur 当前题优先覆盖 */
+  .qn.done{background:#e6f4ea;border-color:#34a853;color:#137333;font-weight:600}
+  .qn.learn{background:#fef7e0;border-color:#f9ab00;color:#b06000;font-weight:600}
+  .qn.cur{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .qn.flag{background:var(--flagbg);border-color:var(--flag)}
+  .qn.flag.cur{background:var(--flag);border-color:var(--flag);color:#3c2f00}
+  #qbody{flex:1;overflow-y:auto;padding:22px 24px;line-height:2;font-size:15.5px}
+  #qbody .qmeta{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.6px;margin-bottom:14px}
+  #qbody .qmeta .zh{color:var(--accent)}
+  #qbody p{margin:6px 0}
+  #qbody code{background:#f1f3f4;padding:1px 6px;border-radius:4px;font:13.5px Consolas,"Courier New",monospace;color:#174ea6;word-break:break-all}
+  #qbody pre{background:#f8f9fa;border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:12px 0 6px;font:13px/1.8 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-all}
+  #qbody .divider{border-top:1px dashed var(--line);margin:18px 0 10px}
+  #qbody .self{color:var(--muted);font-size:13.5px}
+  #qbody .empty{color:#9aa0a6;text-align:center;padding:60px 20px;font-size:15px;line-height:2.2}
+  #qbody pre{position:relative}
+  .copybtn{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:5px;padding:2px 9px;font-size:11.5px;color:#3c4043;cursor:pointer;font-family:inherit;z-index:2}
+  .copybtn:hover{border-color:var(--accent);color:var(--accent)}
+  .copybtn.ok{background:#e6f4ea;color:#137333;border-color:#137333}
+  #qfoot{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#f8f9fa;border-top:1px solid var(--line);flex-wrap:wrap}
+  .btn{padding:8px 18px;border-radius:5px;border:1px solid var(--line);background:#fff;color:#3c4043;font-size:14px;cursor:pointer}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1558c0;color:#fff}
+  .btn.flag-on{background:var(--flagbg);border-color:var(--flag);color:#7a5b00}
+  #qfoot .hint{color:#9aa0a6;font-size:12px;margin-left:auto}
+  /* ── 右侧仿 Linux 桌面(终端+Firefox)── */
+  #desk{flex:1;min-width:0;background:linear-gradient(160deg,var(--desk1),var(--desk2));display:flex;flex-direction:column;gap:16px;padding:18px 20px}
+  .win{border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.5);display:flex;flex-direction:column;background:#1b1d21;min-height:0}
+  .wt{height:34px;background:#33363c;display:flex;align-items:center;padding:0 12px;gap:7px;color:#c9ccd1;font-size:12.5px;flex-shrink:0}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+  .wt .ttl{margin-left:8px}
+  #termwin{flex:1.15}
+  #term{flex:1;background:#17181c;color:#e6e6e6;font:13.5px/1.85 "Cascadia Mono",Consolas,"Courier New",monospace;padding:14px 18px;overflow-y:auto;white-space:pre-wrap}
+  #term .c{color:#9aa0a6}
+  #term .p{color:#8ab4f8}
+  #term .cursor{display:inline-block;width:8px;height:15px;background:#e6e6e6;vertical-align:-2px;animation:blink 1.1s step-end infinite}
+  #term{display:flex;flex-direction:column;gap:8px}
+  #cmdpad{flex:1;background:#141519;border:1px solid #2a2d33;border-radius:6px;padding:10px 12px;outline:none;white-space:pre-wrap;word-break:break-all;overflow-y:auto;min-height:120px}
+  #cmdpad:focus{border-color:#3d5a80}
+  #cmdpad,#cmdpad *{font:13.5px/1.8 "Cascadia Mono",Consolas,"Courier New",monospace !important;color:#e6e6e6 !important;background:none !important;font-weight:normal !important;font-style:normal !important;text-decoration:none !important;letter-spacing:normal !important}
+  .termfoot{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#1f2126;color:#9aa0a6;font-size:12px;flex-shrink:0}
+  .termfoot #savemsg{flex:1}
+  .fbtn{flex:none;color:#8ab4f8;text-decoration:none;font-size:12px;padding:2px 8px;border:1px solid #3d4757;border-radius:5px;background:#2b3442;white-space:nowrap}
+  .fbtn:hover{background:#38455a}
+  #fframe{flex:1;border:0;background:#fff;min-height:0}
+  #fnote{padding:5px 12px;background:#f1f3f4;color:#5f6368;font-size:12px;flex-shrink:0}
+  /* ── 窄屏/手机兜底:切上下布局并放开滚动(PC 宽屏不受影响)── */
+  @media (max-width:900px){
+    body{overflow:auto;height:auto;min-height:100%}
+    #topbar{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}
+    #main{flex-direction:column}
+    #qpanel{width:100%;min-width:0;min-height:65vh;border-right:none;border-bottom:1px solid #9aa0a6}
+    #desk{min-height:60vh}
+  }
+  #ffwin{flex:1}
+  #ff{flex:1;background:#fff;display:flex;flex-direction:column}
+  #faddr{height:40px;background:#f1f3f4;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px;flex-shrink:0}
+  #faddr .url{flex:1;height:27px;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;padding:0 14px;font:12.5px Consolas,"Courier New",monospace;color:#3c4043}
+  #fdoc{flex:1;overflow-y:auto;padding:16px 20px;font-size:13.5px;line-height:1.9;color:#3c4043}
+  #fdoc h3{font-size:15px;margin-bottom:8px}
+  #fdoc .tag{display:inline-block;background:#e8f0fe;color:#1967d2;border-radius:4px;padding:0 8px;font-size:12px;margin-right:6px}
+  #fdoc code{background:#f1f3f4;padding:1px 6px;border-radius:4px;font:12.5px Consolas,"Courier New",monospace;color:#174ea6}
+  #fdoc .open{display:inline-block;margin-top:10px;padding:7px 16px;background:var(--accent);color:#fff;border-radius:5px;text-decoration:none;font-size:13px}
+  #fdoc .open:hover{background:#1558c0}
+  /* ── 折叠答案 ── */
+  details.ans{margin:10px 0 4px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff}
+  details.ans summary{cursor:pointer;font-weight:700;color:#1a73e8;user-select:none}
+  details.ans[open] summary{margin-bottom:6px}
+  /* ── 覆盖层:考前说明 / 结束页 ── */
+  #overlay{position:fixed;inset:0;background:#fff;z-index:99;overflow-y:auto}
+  #ovbox{max-width:780px;margin:0 auto;padding:56px 32px}
+  #ovbox h1{font-size:26px;margin-bottom:6px}
+  #ovbox .sub{color:var(--muted);margin-bottom:28px;font-size:14px}
+  #ovbox h2{font-size:17px;margin:22px 0 10px}
+  #ovbox ol,#ovbox ul{margin:0 0 0 22px}
+  #ovbox li{margin:7px 0;line-height:1.9;font-size:14.5px}
+  #ovbox code{background:#f1f3f4;padding:1px 6px;border-radius:4px;font:13px Consolas,"Courier New",monospace;color:#174ea6}
+  #ovbox .big{display:block;margin:30px auto 0;padding:12px 40px;font-size:16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer}
+  #ovbox .big:hover{background:#1558c0}
+  #ovbox a{color:var(--accent)}
+  #ovbox .foot{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
+
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span class="brand">CKA 模拟考场<small>英文卷 EN · 仅题面无答案 · 题面=真实考场条件</small></span>
+  <span id="timer">02:00:00</span>
+  <button class="tbtn" id="pbtn" onclick="pauseT()">⏸ 暂停</button>
+  <button class="tbtn" onclick="resetT()">↺ 重置</button>
+  <span id="progress">未开始 · 第 1 / 17 题</span>
+  <button id="endbtn" onclick="endExam()">结束考试</button>
+</div>
+<div id="main">
+  <div id="qpanel">
+    <div id="qnav"></div>
+    <div id="qlegend"><span class="lg-done">■</span> 已掌握(审计满分)　<span class="lg-learn">■</span> 正在学　<span class="lg-todo">■</span> 未学 / 待录入</div>
+    <div id="qbody"></div>
+    <div id="qfoot">
+      <button class="btn" id="prevb" onclick="nav(-1)">← 上一题</button>
+      <button class="btn primary" id="nextb" onclick="nav(1)">下一题 →</button>
+      <button class="btn" id="flagb" onclick="toggleFlag()">⚑ 标记本题</button>
+      <span class="hint">卡壳先标记跳过 = 考场生存术(暂停/重置为练习专用,真实考试没有)</span>
+    </div>
+  </div>
+  <div id="desk">
+    <div class="win" id="termwin">
+      <div class="wt"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">student@cka: ~ (终端)</span></div>
+      <div id="term">
+<div class="c">(练习模式)真实考试里,这一侧是你操作的 Linux 桌面 —— 终端可开多个窗口,Firefox 只能访问 kubernetes.io。
+练习时在本机终端敲命令;把你的命令/输出<b>贴进下面这个终端存档</b>(自动保存,刷新不丢)。</div>
+<div id="cmdpad" contenteditable="true" spellcheck="false">student@cka:~$ <span class="cursor"></span></div>
+      </div>
+      <div class="termfoot"><span id="savemsg">💡 在上方终端里敲/贴你的命令,自动保存到本浏览器(localStorage)</span><button class="tbtn" onclick="clearPad()">清空终端</button></div>
+    </div>
+    <div class="win" id="ffwin">
+      <div class="wt"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">Firefox — Kubernetes 文档(考试白名单)</span></div>
+      <div id="ff">
+        <div id="faddr"><span>🛡</span><span class="url">https://kubernetes.io/zh-cn/docs/</span><a class="fbtn" href="https://kubernetes.io/zh-cn/docs/" target="_blank" rel="noopener">↗ 新标签打开</a></div>
+        <iframe id="fframe" src="https://kubernetes.io/zh-cn/docs/" title="kubernetes.io 官方文档(考试白名单)" referrerpolicy="no-referrer"></iframe>
+        <div id="fnote">⚠️ 若上方空白:kubernetes.io 拒绝被网页内嵌(浏览器安全策略,非故障)—— 点「↗ 新标签打开」用本机浏览器访问。<b>真实考场上是一个完整的 Firefox 窗口,可直接在里面浏览/搜索/复制。</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="overlay">
+  <div id="ovbox">
+    <h1>CKA 模拟考场(英文卷)</h1>
+    <p class="sub">仿真实考试界面 · <b>题面全英文 = 真实考场条件</b> · 只给题面不给答案 · 打开即坐进考场</p>
+    <h2>考前须知(仿真实考试 Instructions)</h2>
+    <ol>
+      <li>考试:<b>CKA</b>(Certified Kubernetes Administrator)—— 纯实操,无选择题。</li>
+      <li>时长 <b>2 小时</b>,题量 <b>17 题</b>,满分 100,<b>66 分及格</b>(约做对 11~12 题即可过线)。</li>
+      <li><b>任意顺序作答</b>;各题分值不同(约 4~8 分),题面不显示分值。</li>
+      <li>所有操作在<b>真实集群</b>上完成;若题目指定 context,先 <code>kubectl config use-context</code> 切换再动手。</li>
+      <li>允许查阅:终端内 <code>kubectl -h</code>,以及浏览器中的 <b>kubernetes.io 官方文档</b>(中英文均可);终端里可以复制粘贴(含从文档复制)。</li>
+      <li><b>不要修改题目未要求的内容</b>;已存在的对象(命名空间、密码、配置)没让你动就别动。</li>
+      <li>卡壳的题先<b>标记(Flag)</b>跳过去 —— 时间到未做的题同样 0 分,别在一道题上死磕。</li>
+    </ol>
+    <h2>本练习页说明</h2>
+    <ul>
+      <li>已录入 <b>第 1~17 题(英文卷)</b>,全 17 题齐活 —— <b>题面全英文,措辞仿真实考卷</b>(你的考试已实锤英文卷,本页 = 赛前全真演练);13~17 按难度递增:扩缩容调度 → SecurityContext → 边车 Pod → Ingress → 节点故障排查(压轴)。</li>
+      <li>做题请打开你<b>本机的终端</b>(集群 kind-cka 已就绪);右侧桌面窗口只是布局仿真。</li>
+      <li>题面下方的「验证三连 / 一键审计 / 恢复现场」<b>保留中文</b> —— 它们是练习脚手架,考场上不存在:<b>读题阶段不许看,做完才准用</b>。读题卡壳时先默写三步法(抓动词→圈对象→看交付物),还懵再切<a href="k8s-cka-exam.html">中文卷</a>对照。</li>
+      <li><b>请用 PC 浏览器打开本页并按 F11 全屏</b> —— 真实考试就是全屏锁定环境;窄窗口/手机会自动切为上下布局,与考场宽屏体验有差异。</li>
+      <li>做完自查:题面底部的「验证三连」= 扮演评分系统人肉验收。</li>
+      <li>交卷前习惯:每题做完 <code>kubectl get</code> 一次,确认对象真的建对(输出前缀=对象类型)。</li>
+      <li>考前热身 / 考后复盘:<a href="k8s-quiz.html">🎯 CKA 全考点 52 题小测验</a> —— 同款考场界面点题作答(选择 + 连线),交卷即判对错:通用 20 题(控制器 / YAML 四段 / helm / crictl / config…)+ <b>考场卷 17 题考点同步 14 题</b>(RBAC / serviceAccountName / logs --previous / drain / Service 三端口 / PV·PVC / etcd 快照 / 静态 Pod / 控制面修复 / nodeSelector / SecurityContext / 边车 / Ingress / kubelet 修复)+ <b>Killer 模拟器 16 题</b>(kubeconfig 三抽取 / helm cert-manager / QoS 驱逐 / HPA+Kustomize / PV·PVC 绑定 / top 脚本 / kubeadm join / SA curl API / RBAC 三件套 / DaemonSet 上控制面 / podAntiAffinity / Gateway API / 证书续期 / NP Egress / CoreDNS rewrite / crictl 取证)。</li>
+    </ul>
+    <button class="big" onclick="startExam()">我已阅读,开始考试(启动 2 小时倒计时)</button>
+    <p class="foot">配套:<a href="k8s-cka-exam.html">中文卷考场(读不懂时对照)</a> · <a href="k8s-cka.html">CKA 备考学习页(含答案,剧透慎入)</a> · <a href="k8s-quiz.html">🎯 全考点 52 题小测验</a> · <a href="cka.html">返回 CKA 备考中心</a></p>
+  </div>
+</div>
+<script>
+var N=17,cur=1,flags={},running=false,remain=7200,tid=null,warned15=false;
+
+function qhtml(n){
+  if(n===1){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 1 / 17 · RBAC (ClusterRole + ServiceAccount)</div>'
+      +'<p>Create a ClusterRole named <code>deployment-clusterrole</code> that only allows <code>create</code>, <code>update</code>, <code>delete</code> and <code>watch</code> on the resources <code>deployments</code>, <code>statefulsets</code> and <code>daemonsets</code>.</p>'
+      +'<p>Create a ServiceAccount named <code>cicd-token</code> in the existing namespace <code>app-team1</code>.</p>'
+      +'<p>Bind the new ClusterRole to the new ServiceAccount, limited to the namespace <code>app-team1</code>.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连(评分系统干的事,提前人肉做)—— 扮演这个 SA 自问三句:给过的?没给的?范围对不对?</p>'
+      +'<pre>kubectl auth can-i create deployments -n app-team1 --as=system:serviceaccount:app-team1:cicd-token   # 期望 yes\n'
+      +'kubectl auth can-i list pods         -n app-team1 --as=system:serviceaccount:app-team1:cicd-token   # 期望 no\n'
+      +'kubectl auth can-i create deployments -n default  --as=system:serviceaccount:app-team1:cicd-token   # 期望 no</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell 一次粘贴即可,控制台自动逐行执行;重复粘贴计数自动归零):不只看结果,还查你建的对象 —— "结果碰巧对、过程错"当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 1 题 · 一键审计:过程 + 结果一起查 ═══\n'
+      +'$ns="app-team1";$sa="cicd-token";$cr="deployment-clusterrole";$asa="system:serviceaccount:app-team1:cicd-token";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +'$crRaw=kubectl get clusterrole $cr -o json 2>$null;$crj=if($crRaw){$crRaw|ConvertFrom-Json}\n'
+      +"$verbs=if($crj){($crj.rules.verbs|Sort-Object)-join ','};$rsc=if($crj){($crj.rules.resources|Sort-Object)-join ','}\n"
+      +"Chk '① ClusterRole 存在' (!!$crj) ''\n"
+      +"Chk '① verbs=create,delete,update,watch' ($verbs -eq 'create,delete,update,watch') \"实际: $verbs\"\n"
+      +"Chk '① resources=daemonsets,deployments,statefulsets' ($rsc -eq 'daemonsets,deployments,statefulsets') \"实际: $rsc\"\n"
+      +'$saRaw=kubectl -n $ns get sa $sa -o json 2>$null\n'
+      +"Chk '② SA cicd-token 在 app-team1 里存在' (!!$saRaw) ''\n"
+      +'$rbRaw=kubectl -n $ns get rolebinding -o json 2>$null;$rbj=if($rbRaw){$rbRaw|ConvertFrom-Json}\n'
+      +"$goodRB=@($rbj.items|Where-Object{$_.roleRef.name -eq $cr -and @($_.subjects|Where-Object{$_.kind -eq 'ServiceAccount' -and $_.name -eq $sa}).Count -gt 0})\n"
+      +"Chk '③ 存在 RoleBinding(ns内)绑该SA ← 正确姿势' ($goodRB.Count -ge 1) $(if($goodRB.Count){\"绑定名: \"+($goodRB.metadata.name -join ',')}else{'没有!多半建成了 clusterrolebinding,或 subject 用了 --user='})\n"
+      +'$crbRaw=kubectl get clusterrolebinding -o json 2>$null;$crbj=if($crbRaw){$crbRaw|ConvertFrom-Json}\n'
+      +"$badCRB=@($crbj.items|Where-Object{@($_.subjects|Where-Object{($_.kind -eq 'ServiceAccount' -and $_.name -eq $sa -and $_.namespace -eq $ns) -or ($_.kind -eq 'User' -and $_.name -like '*cicd-token*')}).Count -gt 0})\n"
+      +"Chk '③ 不应存在指向该SA的 ClusterRoleBinding(越权)' ($badCRB.Count -eq 0) $(if($badCRB.Count){\"越权: \"+($badCRB.metadata.name -join ',')+\" ← 权限全集群生效!删掉,改用 kubectl -n app-team1 create rolebinding ... --serviceaccount=app-team1:cicd-token\"}else{'干净'})\n"
+      +"$rbBad=@($rbj.items|Where-Object{$_.roleRef.name -eq $cr -and @($_.subjects|Where-Object{$_.kind -eq 'User'}).Count -gt 0})\n"
+      +"Chk '③ 没把SA当User绑(--user=是给人用的)' ($rbBad.Count -eq 0) $(if($rbBad.Count){\"发现: \"+($rbBad.metadata.name -join ',')}else{'干净'})\n"
+      +'\n'
+      +'$r1=kubectl auth can-i create deployments -n $ns --as=$asa\n'
+      +'$r2=kubectl auth can-i list pods -n $ns --as=$asa\n'
+      +'$r3=kubectl auth can-i create deployments -n default --as=$asa\n'
+      +"Chk '④ can-i create deployments@app-team1 = yes' ($r1 -like 'yes*') $r1\n"
+      +"Chk '④ can-i list pods@app-team1 = no' ($r2 -like 'no*') $r2\n"
+      +"Chk '④ can-i create deployments@default = no' ($r3 -like 'no*') $r3\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:结果对,过程也对 —— 稳了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:结果可能是碰巧对(旧绑定顶包),但过程错了 —— 考场评分看对象,照样扣分!\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q1.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后:PS 里 cd 到下载目录(一般 <code>cd ~\\Downloads</code>),执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q1.ps1</code> —— 文件自带 UTF-8 BOM(中文不乱码);Bypass 只对这一次生效,不改系统任何设置。手写文件党:PS 的 heredoc 是 <code>@\'…\'@ | Out-File -Encoding utf8 文件名.ps1</code>(结束符 \'@ 必须顶行首)</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场 = 就地重置(★不删 ns —— 避开 Terminating 卡顿;ns 里 sa/rolebinding 点名删,cluster 级两条必删;照抄可跑):</p>'
+      +'<pre># ── 一键重置(2>$null = 该项本来就不在时不报错)──\n'
+      +'kubectl delete clusterrole deployment-clusterrole 2>$null   # 集群级,删 ns 也带不走它,必须单删\n'
+      +'kubectl delete clusterrolebinding cicd-token-rb 2>$null     # 同上,集群级(★若做题时错用了 CRB,它会让 SA 全集群生效)\n'
+      +'kubectl -n app-team1 delete rolebinding,sa --all 2>$null    # ns 内:绑定 + SA 全清(ns 保留不删)\n'
+      +'# ── 通杀兜底(★清掉所有绑到 cicd-token 的授权,不管绑定叫什么名字/藏在哪个 ns)──\n'
+      +"kubectl get clusterrolebinding -o json | ConvertFrom-Json | ForEach-Object { $_.items } | Where-Object { $_.subjects.name -contains 'cicd-token' } | ForEach-Object { kubectl delete clusterrolebinding $_.metadata.name 2>$null }\n"
+      +"kubectl get rolebinding -A -o json | ConvertFrom-Json | ForEach-Object { $_.items } | Where-Object { $_.subjects.name -contains 'cicd-token' } | ForEach-Object { kubectl -n $_.metadata.namespace delete rolebinding $_.metadata.name 2>$null }\n"
+      +'# ── 白纸自查(前三条 NotFound + 第四条无输出 = 干净;ns 保持 Active 是正常的)──\n'
+      +'kubectl get clusterrole deployment-clusterrole\n'
+      +'kubectl get clusterrolebinding cicd-token-rb\n'
+      +'kubectl -n app-team1 get sa,rolebinding            # No resources found = 干净\n'
+      +'kubectl get clusterrolebinding,rolebinding -A -o wide | findstr cicd-token   # 无输出 = 无幽灵绑定残留\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;本题零造题 —— ns 存在即可,其余资源由答案创建)──\n'
+      +'kubectl create ns app-team1 2>$null                 # 已存在会报 AlreadyExists,忽略\n'
+      +'# ── 绑定名不同时:ns 里 RB 可 --all;CRB 只能点名,★绝不 --all(删掉系统 cluster-admin = 集群报废!)──</pre>';
+  }
+  if(n===5){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 5 / 17 · Rollout Update &amp; Rollback</div>'
+      +'<p>In the existing namespace <code>gitops</code>, work on Deployment <code>frontend</code> (current image <code>nginx:1.25</code>, 3 revisions available):</p>'
+      +'<p>① Update the Deployment image to <code>nginx:1.26</code>;</p>'
+      +'<p>② Confirm the rollout completes successfully (wait for <code>successfully rolled out</code>);</p>'
+      +'<p>③ Roll the Deployment back to revision <code>2</code> (revision 2);</p>'
+      +'<p>④ The final running image should be <code>nginx:1.24</code>.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连(评分系统干的事,提前人肉做)—— 查镜像、查修订号、看历史</p>'
+      +"<pre>kubectl -n gitops get deploy frontend -o jsonpath='{.spec.template.spec.containers[0].image}'\n"
+      +"   # 期望 nginx:1.24\n"
+      +"kubectl -n gitops get deploy frontend -o jsonpath='{.metadata.annotations.deployment\\.kubernetes\\.io/revision}'\n"
+      +"   # 期望 5\n"
+      +"kubectl -n gitops rollout history deployment/frontend\n"
+      +"   # 期望 4 个修订:1/3/4/5(★rev2 被 undo 顶替为 5,消失是正常)\n"
+      +"kubectl -n gitops rollout history deployment/frontend --revision=5\n"
+      +"   # ↑ 看指定修订的镜像(Pod Template 里 Image: nginx:1.24)</pre>"
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell 一次粘贴即可,控制台自动逐行执行;重复粘贴计数自动归零):不只看结果,还查修订历史 —— "默认 undo 混过去"当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 5 题 · 一键审计:过程 + 结果一起查 ═══\n'
+      +'$ns="gitops";$dp="frontend";$finalImg="nginx:1.24";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +'$dpRaw=kubectl -n $ns get deploy $dp -o json 2>$null;$dpj=if($dpRaw){$dpRaw|ConvertFrom-Json}\n'
+      +"$img=if($dpj){$dpj.spec.template.spec.containers[0].image};$rev=if($dpj){$dpj.metadata.annotations.'deployment.kubernetes.io/revision'}\n"
+      +"$ready=if($dpj){[int]$dpj.status.readyReplicas};$want=if($dpj){[int]$dpj.spec.replicas}\n"
+      +"Chk '① Deployment gitops/frontend 存在' (!!$dpj) ''\n"
+      +"Chk '① 副本全部就绪(滚动已完成)' ($ready -eq $want -and $want -gt 0) \"ready: $ready / desired: $want\"\n"
+      +"Chk '② 最终镜像 = nginx:1.24' ($img -eq $finalImg) \"实际: $img\"\n"
+      +"Chk '③ 修订号 = 5(改镜像→4,回滚→5)' ($rev -eq '5') \"实际: $rev\"\n"
+      +"$hist=@(kubectl -n $ns rollout history deploy/$dp 2>$null)\n"
+      +"$revLines=@($hist | Where-Object {$_ -match '^\\s*\\d'})\n"
+      +"Chk '③ 历史完整(4 个 revision:1/3/4/5,rev2 已被顶替)' ($revLines.Count -ge 4) \"revision 行数: $($revLines.Count)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:结果对,过程也对 —— 稳了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方红字修正 —— 最常见:忘了 --to-revision=2,默认 undo 只回到 1.25\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q5.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后:PS 里 cd 到下载目录(一般 <code>cd ~\\Downloads</code>),执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q5.ps1</code> —— 文件自带 UTF-8 BOM(中文不乱码);Bypass 只对这一次生效,不改系统任何设置。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场 = 就地重置(★不删 ns —— 避开 Terminating 卡顿;先删 deploy 再强删残留 Pod,全部秒级):</p>'
+      +'<pre># ── 一键重置(2>$null = 没有也不报错)──\n'
+      +'kubectl -n gitops delete deployment frontend 2>$null\n'
+      +'kubectl -n gitops delete pods --all --force --grace-period=0 2>$null\n'
+      +'# ── 白纸自查(资源为空 = 干净;ns 保持 Active 是正常的)──\n'
+      +'kubectl -n gitops get deploy,pods        # No resources found = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段:造出 rev1=1.23、rev2=1.24、rev3=1.25 三个修订,当前停在 rev3)──\n'
+      +'kubectl create ns gitops 2>$null          # 已存在会报 AlreadyExists,忽略\n'
+      +'kubectl -n gitops create deployment frontend --image=nginx:1.23\n'
+      +'kubectl -n gitops set image deployment/frontend nginx=nginx:1.24\n'
+      +'kubectl -n gitops set image deployment/frontend nginx=nginx:1.25\n'
+      +'kubectl -n gitops rollout history deployment/frontend   # 应看到 3 个修订,题目从"改成 1.26"开始</pre>';
+  }
+  if(n===4){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 4 / 17 · NetworkPolicy</div>'
+      +'<p class="self">📋 Context / Cluster(真实考场每题开头都给这两行 —— 第一动作永远是切 context:切错集群做得全对也是 0 分)</p>'
+      +'<pre>Context:   kind-np            # 本机模拟:本题专用 Calico 独占集群(主集群 cka = kindnet+半吊子 Calico,NP 不生效 = 假绿)\n'
+      +'           考场:换成题面给的 Context 名,命令同款 kubectl config use-context &lt;题面context&gt;\n'
+      +'kubectl config use-context kind-np        # ★第一动作;★做完 kubectl config use-context kind-cka 切回,别在 np 上跑其他题\n'
+      +'kubectl config get-contexts               # CURRENT 列的 * 在 kind-np = 切对了,开始做题(首次没有 kind-np → 跑下方第 0 步)</pre>'
+      +'<p>In the existing namespace <code>secure</code>, a Deployment <code>backend</code> (label <code>app=backend</code>, container port 80) and a Service <code>backend</code> are running. Create a NetworkPolicy named <code>allow-frontend-only</code> that:</p>'
+      +'<p>① Only allows Pods with label <code>app=frontend</code> <b>in the same namespace</b> to reach <code>backend</code> on TCP port 80;</p>'
+      +'<p>② Denies all other inbound traffic to <code>backend</code> (including traffic coming from other namespaces);</p>'
+      +'<p>③ Does not restrict outbound (egress) traffic.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连(评分系统干的事,提前人肉做)—— 行为测试:该通的通、不该通的被拒;★本题在 np 集群(Calico 独占)做才是真的:在 cka 上 client-no 也通 = 环境假绿,审计 ⓪ 会当场抓出来</p>'
+      +'<pre>kubectl -n secure exec client-ok -- wget -qO- -T 2 http://backend        # 期望:nginx 欢迎页 HTML(通!)\n'
+      +'kubectl -n secure exec client-no -- wget -qO- -T 2 http://backend        # 期望:卡 2 秒后 download failed(被拒)\n'
+      +"kubectl -n default run tmpchk --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 2 http://backend.secure.svc.cluster.local\n"
+      +"   # 期望:超时被拒(跨 ns;一次性 Pod,跑完自动删)\n"
+      +'# ★exec 报 "cannot exec into a container in a completed pod" = client 过期了(sleep 1d 几乎不会到期,一般是 Docker Desktop 休眠后时钟跳了;以前写 3600 时出题超 1 小时也会)→ 重跑出题块最后两行 kubectl run,策略和 backend 不用动</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell 一次粘贴即可,控制台自动逐行执行;重复粘贴计数自动归零):查 YAML 结构 6 项 + 行为 3 项 —— "from 画蛇添足 / ports 漏写 / kindnet 假绿"当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 4 题 · 一键审计:YAML + 行为一起查(共 9 项)═══\n'
+      +'$ns="secure";$npn="allow-frontend-only";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +'$cal=kubectl -n kube-system get ds calico-node -o name 2>$null\n'
+      +'$crd=kubectl get crd ippools.crd.projectcalico.org -o name 2>$null\n'
+      +'Chk "⓪ CNI=Calico 就绪(DS 在 + CRD 装全;否则下面全是假绿!)" (!!$cal -and !!$crd) "DS: $cal / CRD: $crd ← 空 = kindnet 在管 / 半吊子 Calico(有 DS 没 CRD),NP 都不生效;→ 跑下方第 0 步,在 np 集群做"\n'
+      +'$npRaw=kubectl -n $ns get networkpolicy $npn -o json 2>$null;$npj=if($npRaw){$npRaw|ConvertFrom-Json}\n'
+      +"Chk '① NP secure/allow-frontend-only 存在' (!!$npj) ''\n"
+      +"$pts=if($npj){@($npj.spec.policyTypes)}\n"
+      +"Chk '② policyTypes 含 Ingress' ($pts -contains 'Ingress') \"实际: $($pts -join ',')\"\n"
+      +"Chk '② 未限制出流量(无 Egress)' ($pts -notcontains 'Egress') \"实际: $($pts -join ',')\"\n"
+      +"$tgt=if($npj){$npj.spec.podSelector.matchLabels.app}\n"
+      +"Chk '③ 管控目标 podSelector=app:backend' ($tgt -eq 'backend') \"实际: $tgt\"\n"
+      +"$from=if($npj){$npj.spec.ingress[0].from};$fp=if($from){$from[0].podSelector.matchLabels.app}\n"
+      +"Chk '④ 放行 from.podSelector=app:frontend' ($fp -eq 'frontend') \"实际: $fp\"\n"
+      +"Chk '④ 仅同 ns(from 未带 namespaceSelector)' ($from -and ($null -eq $from[0].namespaceSelector)) '带了=跨 ns 也放行,删掉重 apply'\n"
+      +"$pp=if($npj){$npj.spec.ingress[0].ports};$pt=if($pp){$pp[0].port};$pr=if($pp){$pp[0].protocol}\n"
+      +"Chk '⑤ 放行端口 = TCP/80' ((\"$pt\" -eq '80') -and (\"$pr\" -eq 'TCP')) \"实际: $pr/$pt\"\n"
+      +'\n'
+      +"$null=kubectl -n $ns exec client-ok -- wget -qO- -T 2 http://backend 2>&1\n"
+      +"Chk '⑥ 行为:app=frontend 能访问(吐 HTML)' ($LASTEXITCODE -eq 0) \"exit: $LASTEXITCODE\"\n"
+      +"$null=kubectl -n $ns exec client-no -- wget -qO- -T 2 http://backend 2>&1\n"
+      +"Chk '⑦ 行为:app=hacker 被拒' ($LASTEXITCODE -ne 0) \"exit: $LASTEXITCODE\"\n"
+      +"kubectl -n default delete pod tmpchk --ignore-not-found 2>$null | Out-Null\n"
+      +"$null=kubectl -n default run tmpchk --image=busybox:1.36 --restart=Never --rm -i -- wget -qO- -T 2 http://backend.secure.svc.cluster.local 2>&1\n"
+      +"Chk '⑧ 行为:跨 ns 访问被拒' ($LASTEXITCODE -ne 0) \"exit: $LASTEXITCODE\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:结果对,过程也对 —— 稳了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方红字修正 —— 最常见:from 画蛇添足写了 namespaceSelector / 环境假绿(cka 双 CNI —— 去 np 集群做,见下方第 0 步)\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q4.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后:PS 里 cd 到下载目录(一般 <code>cd ~\\Downloads</code>),执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q4.ps1</code> —— 文件自带 UTF-8 BOM(中文不乱码);Bypass 只对这一次生效,不改系统任何设置。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">第 0 步 · 环境恢复(★本题在专用的 <code>np</code> 集群做 —— <code>cka</code> 是 kindnet + 半吊子 Calico 叠加,NP 不生效;首次建约 3-5 分钟,之后秒切。做完本题用 <code>kubectl config use-context kind-cka</code> 切回,别在 kind-np 上跑其他题):</p>\n'
+      +'<pre># ── 看当前在哪个集群 ──\n'
+      +'kubectl config get-contexts                         # CURRENT 列的 * 在 kind-np = 已在题环境,直接跳下方"出题"\n'
+      +'# ── 列表里没有 kind-np → 一条龙建(1 节点 + Calico + 等 Ready;脚本不在时逐条命令见学习页第 4 题 💡)──\n'
+      +'powershell -ExecutionPolicy Bypass -File C:\\cka\\make-np.ps1\n'
+      +'# ── 有 kind-np 但 * 不在它上面 → 切过去(刚建完 kind 会自动切,这条是保险)──\n'
+      +'kubectl config use-context kind-np\n'
+      +'# ── 环境自查:四条都对 = 真绿;有一条不对,本题 ⑦⑧ 必红(环境的锅,不是 YAML 的锅)──\n'
+      +'kubectl -n kube-system get ds                      # ① 有 calico-node、没有 kindnet(kube-proxy 另算,正常;有 kindnet = 双 CNI 假绿)\n'
+      +'kubectl get crd ippools.crd.projectcalico.org      # ② 能列出来(有 DS 没这个 = 半吊子 Calico,同样假绿)\n'
+      +'kubectl get pods -A -o wide | findstr 192.168      # ③ coredns 是 192.168.x(Calico 在发 IP);10.244.x = kindnet 在管\n'
+      +"kubectl get workloadendpoints -A -o custom-columns='NS:.metadata.namespace,POD:.spec.pod,IP:.spec.ipNetworks'   # ④ 正在跑的 Pod 在 Calico 的 WEP 表里有记录 = 真在管\n"
+      +"# ④ 报 \"the server doesn't have a resource type\":先 kubectl get crd -o name | findstr calico —— 应列出一整排 CRD 且含 workloadendpoints;真少了 = calico.yaml 没落全 → 原样再 kubectl apply -f 一次(幂等,只补缺的;之后新建 Pod 若卡 ContainerCreating 也是这个原因);全都有 = kubectl 发现缓存过期 → Remove-Item $env:USERPROFILE\\.kube\\cache -Recurse -Force 后重跑 ④\n"
+      +'</pre>\n'
+      +'<div class="divider"></div>\n'
+      +'<p class="self">重刷出题(同一 np 集群反复练:先就地重置再出题,首次也跑这段 —— 删不存在的对象不报错;★不删 ns:先删策略/deploy 再强删 Pod,秒级,避开 Terminating 卡顿):</p>'
+      +'<pre># ── 一键重置(2>$null = 没有也不报错)──\n'
+      +'kubectl -n secure delete networkpolicy allow-frontend-only 2>$null\n'
+      +'kubectl -n secure delete deployment backend 2>$null\n'
+      +'kubectl -n secure delete pods --all --force --grace-period=0 2>$null\n'
+      +'Remove-Item C:\\cka\\np.yaml -ErrorAction SilentlyContinue     # 本地 np.yaml 一起清:下一轮照官方模板从零重写(考场上没有现成文件;文件在别处就改路径)\n'
+      +'# ── 白纸自查(资源为空 = 干净;ns 保持 Active 是正常的)──\n'
+      +'kubectl -n secure get networkpolicy,deploy,pods      # No resources found = 干净\n'
+      +'Test-Path C:\\cka\\np.yaml                                # False = 答案文件也清了\n'
+      +'# ── 出题(在 kind-np 上跑;首次也跑这段;新节点第一次拉 nginx/busybox,ContainerCreating 一会儿正常)──\n'
+      +'kubectl create ns secure 2>$null\n'
+      +'kubectl -n secure create deployment backend --image=nginx:1.25\n'
+      +'kubectl -n secure expose deployment backend --port=80\n'
+      +'kubectl -n secure run client-ok --image=busybox:1.36 --labels=app=frontend --restart=Never -- sleep 1d\n'
+      +"kubectl -n secure run client-no --image=busybox:1.36 --labels=app=hacker  --restart=Never -- sleep 1d   # backend / client-ok / client-no 全 Running = 出题完成\n"
+      +'</pre>';
+  }
+  if(n===6){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 6 / 17 · Pod Logs</div>'
+      +'<p>A Pod <code>logger</code> in namespace <code>pod-log</code> is running; its container <b>has restarted once</b> (CrashLoopBackOff, then recovered). Save <b>all logs</b> of this Pod (including those of the previous container) in chronological order, oldest first, to <code>C:\\cka\\logger-all.log</code> (in the real exam the target is <code>/opt/...</code> on a cluster node — exactly the same method, only the file location differs).</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连(评分系统干的事,提前人肉做)—— 核心就一条:两段日志都在、且旧在前新在后</p>'
+      +'<pre>'
+      +"kubectl -n pod-log get pod logger -o jsonpath='{.status.containerStatuses[0].restartCount}'   # 期望:1(重启过,--previous 才有料)\n"
+      +'kubectl -n pod-log logs logger --previous      # 期望:能看到 OLD-crash-line(上一世真凭实据)\n'
+      +'Get-Content C:\\cka\\logger-all.log | findstr "OLD-crash-line LIVE-1"   # 期望:两行都命中,且 OLD 在前</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell 一次粘贴即可;重复粘贴计数自动归零):7 项 —— "忘 --previous / 第二条写成 &gt; 冲掉 / 顺序颠倒"当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 6 题 · 一键审计:文件 + 内容 + 顺序(共 7 项)═══\n'
+      +'$ns="pod-log";$pod="logger";$file="C:\\cka\\logger-all.log";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$ph=kubectl -n $ns get pod $pod -o jsonpath='{.status.phase}' 2>$null\n"
+      +"Chk '① Pod pod-log/logger 存在且 Running' ($ph -eq 'Running') \"phase: $ph(空 = Pod 已不在:刚做过第 7 题 drain 会把它驱逐,重跑本题出题块即可)\"\n"
+      +"$rc=kubectl -n $ns get pod $pod -o jsonpath='{.status.containerStatuses[0].restartCount}' 2>$null\n"
+      +"$rcn=if($rc){[int]\"$rc\"}else{0}\n"
+      +"Chk '② 容器重启过(restartCount≥1)' ($rcn -ge 1) \"restartCount: $rc\"\n"
+      +"Chk '③ 目标文件 C:\\cka\\logger-all.log 存在' (Test-Path $file) '不存在:先 mkdir C:\\cka 再做'\n"
+      +"$old=if(Test-Path $file){Select-String -Path $file -Pattern 'OLD-crash-line'}\n"
+      +"Chk '④ 文件含上一世日志(OLD-crash-line)' (!!$old) '缺:漏了 --previous 那条'\n"
+      +"$l1=if(Test-Path $file){Select-String -Path $file -Pattern 'LIVE-1'}\n"
+      +"Chk '⑤ 文件含当前世日志(LIVE-1)' (!!$l1) '缺:漏了当前世那条'\n"
+      +"$l2=if(Test-Path $file){Select-String -Path $file -Pattern 'LIVE-2'}\n"
+      +"Chk '⑥ 当前世日志完整(含 LIVE-2)' (!!$l2) '只有 LIVE-1:收得太早或被截断'\n"
+      +"$oldL=if($old){($old|Select-Object -First 1).LineNumber};$l1L=if($l1){($l1|Select-Object -First 1).LineNumber}\n"
+      +"Chk '⑦ 顺序:旧在前(OLD 行号 &lt; LIVE-1 行号)' ($oldL -and $l1L -and ($oldL -lt $l1L)) \"OLD@$oldL LIVE-1@$l1L\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:结果对,过程也对 —— 稳了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方红字修正 —— 最常见:忘 --previous / 第二条写成 &gt; 把前一段冲掉\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q6.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后:PS 里 cd 到下载目录(一般 <code>cd ~\\Downloads</code>),执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q6.ps1</code> —— 文件自带 UTF-8 BOM(中文不乱码);Bypass 只对这一次生效,不改系统任何设置。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场 = 就地重置(★不删 ns,强删 Pod 秒级完成 —— 避开 Terminating 卡顿):</p>'
+      +'<pre># ── 一键重置(强删 Pod + 删成果文件;没有也不报错)──\n'
+      +'kubectl -n pod-log delete pod logger --force --grace-period=0 2>$null\n'
+      +'Remove-Item C:\\cka\\logger-all.log -ErrorAction SilentlyContinue\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl -n pod-log get pod logger             # NotFound = 干净\n'
+      +'Test-Path C:\\cka\\logger-all.log                # False = 文件已清\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;节点能自拉镜像则免灌;★标记必须 emptyDir —— /tmp 会随容器重启丢)──\n'
+      +'kubectl create ns pod-log 2>$null\n'
+      +'$y = @"\n'
+      +'apiVersion: v1\n'
+      +'kind: Pod\n'
+      +'metadata:\n'
+      +'  name: logger\n'
+      +'  namespace: pod-log\n'
+      +'  labels:\n'
+      +'    app: logger\n'
+      +'spec:\n'
+      +'  containers:\n'
+      +'  - name: logger\n'
+      +'    image: busybox:1.36\n'
+      +'    command: ["sh", "-c"]\n'
+      +'    args:\n'
+      +'      - "if [ -f /bootmark/booted ]; then echo LIVE-1; echo LIVE-2; while true; do sleep 5; echo LIVE-tick; done; else touch /bootmark/booted; echo OLD-crash-line; exit 3; fi"\n'
+      +'    volumeMounts:\n'
+      +'    - name: boot\n'
+      +'      mountPath: /bootmark\n'
+      +'  volumes:\n'
+      +'  - name: boot\n'
+      +'    emptyDir: {}\n'
+      +'"@\n'
+      +'$y | kubectl apply -f -\n'
+      +'Start-Sleep 30\n'
+      +'kubectl -n pod-log get pod logger -o wide      # STATUS=Running 且 RESTARTS=1 = 出题完成;★若卡 ContainerCreating 超 30s 且 IP=none → describe 看 Events(calico Unauthorized = 重启 calico-node,见学习页翻车点⑧)</pre>';
+  }
+  if(n===7){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 7 / 17 · Node Maintenance (drain / cordon)</div>'
+      +'<p>Node <code>cka-worker</code> is going down for maintenance: ① Make it <b>unschedulable</b>; ② Drain <b>all Pods</b> from it (allow deleting emptyDir data, ignore DaemonSets; use <code>--force</code> if needed); ③ Afterwards, <b>leave the node unschedulable</b>.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连(评分系统干的事,提前人肉做)—— 核心:节点 SchedulingDisabled + 上面只剩 DaemonSet</p>'
+      +'<pre>kubectl get nodes                                    # 期望:cka-worker 的 STATUS=Ready,SchedulingDisabled\n'
+      +'kubectl get pods -A --field-selector spec.nodeName=cka-worker   # 期望:只剩 DaemonSet 的 Pod(kube-proxy/kindnet 等)\n'
+      +'kubectl -n drain-test get pod web                    # 期望:NotFound(已被驱逐)</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):7 项 —— 漏 cordon / 漏 drain / 误删 DaemonSet / 误动其他节点,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 7 题 · 一键审计:节点维护状态(共 7 项)═══\n'
+      +'$node="cka-worker";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$st=(kubectl get node $node --no-headers 2>$null) -join ''\n"
+      +"Chk '① cka-worker 已不可调度(SchedulingDisabled)' ($st -match 'SchedulingDisabled') \"实际: $st\"\n"
+      +"$pods=kubectl get pods -A --field-selector spec.nodeName=$node -o json 2>$null | ConvertFrom-Json\n"
+      +"$nonDs=@($pods.items | Where-Object { $_.metadata.ownerReferences[0].kind -ne 'DaemonSet' })\n"
+      +"Chk '② 普通 Pod 已全部驱逐(只剩 DaemonSet)' ($nonDs.Count -eq 0) \"剩余普通 Pod: $($nonDs.Count)\"\n"
+      +"$ds=@($pods.items | Where-Object { $_.metadata.ownerReferences[0].kind -eq 'DaemonSet' })\n"
+      +"Chk '③ DaemonSet Pod 未被误删' ($ds.Count -ge 1) \"DaemonSet Pod: $($ds.Count)\"\n"
+      +"$w=kubectl -n drain-test get pod web 2>$null\n"
+      +"Chk '④ 出题 Pod drain-test/web 已被驱逐' (-not $w) '还在 = drain 没执行/没生效'\n"
+      +"$st2=(kubectl get node cka-worker2 --no-headers) -join ''\n"
+      +"Chk '⑤ cka-worker2 未被误动(仍 Ready 可调度)' ($st2 -match 'Ready' -and $st2 -notmatch 'SchedulingDisabled') \"实际: $st2\"\n"
+      +"$st3=(kubectl get node cka-control-plane --no-headers) -join ''\n"
+      +"Chk '⑥ control-plane 未被误动' ($st3 -match 'Ready' -and $st3 -notmatch 'SchedulingDisabled') \"实际: $st3\"\n"
+      +"Chk '⑦ 节点仍 Ready(只是禁调度,没下线)' ($st -match '^cka-worker\\s+Ready') \"实际: $st\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:维护动作标准 —— cordon+drain 一步没错!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:漏 --ignore-daemonsets 直接报错 / drain 完忘了这是维护态又 uncordon 了\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q7.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q7.ps1</code>(自带 UTF-8 BOM,中文不乱码;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场 = 就地重置(★第一条 uncordon 必跑,忘了它后面所有题的 Pod 都调不上去!不删 ns,强删 Pod 秒级):</p>'
+      +'<pre># ── 一键重置(2>$null = 没有也不报错)──\n'
+      +'kubectl uncordon cka-worker 2>$null                 # ★恢复可调度\n'
+      +'kubectl -n drain-test delete pod web --force --grace-period=0 2>$null\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl get nodes                                # 三个都 Ready、无 SchedulingDisabled = 干净\n'
+      +'kubectl -n drain-test get pod web                # NotFound = 干净(ns 保持 Active 是正常的)\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段:造一个在 cka-worker 上的裸 Pod)──\n'
+      +'kubectl create ns drain-test 2>$null\n'
+      +'$y = @"\n'
+      +'apiVersion: v1\n'
+      +'kind: Pod\n'
+      +'metadata:\n'
+      +'  name: web\n'
+      +'  namespace: drain-test\n'
+      +'spec:\n'
+      +'  nodeName: cka-worker\n'
+      +'  containers:\n'
+      +'  - name: web\n'
+      +'    image: nginx:1.25\n'
+      +'"@\n'
+      +'$y | kubectl apply -f -\n'
+      +'Start-Sleep 15\n'
+      +'kubectl -n drain-test get pod web -o wide       # Running 在 cka-worker 上 = 出题完成;★卡 ContainerCreating 超 30s/IP none → describe 看 Events(calico Unauthorized = 重启 calico-node,见学习页题目 5 翻车点⑧)</pre>';
+  }
+  if(n===2){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 2 / 17 · ServiceAccount + least-privilege RBAC</div>'
+      +'<p>In namespace <code>sa-test</code>: ① Create ServiceAccount <code>app-sa</code>; ② Create Role <code>pod-reader</code> allowing <code>get</code>, <code>list</code>, <code>watch</code> on <code>pods</code>; ③ Create RoleBinding <code>app-sa-pod-reader</code> binding the Role to that SA; ④ Verify least privilege: the SA <b>can list pods but cannot delete pods</b>; ⑤ Create Pod <code>sa-pod</code> (busybox:1.36, keep it running) <b>running as that SA</b> (<code>serviceAccountName: app-sa</code>).</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— ★一 yes 一 no 才算对(yes/yes = 权限给多了,CKA 一样算错)</p>'
+      +'<pre>kubectl -n sa-test get sa,role,rolebinding        # 期望:三个对象都在\n'
+      +'kubectl auth can-i list pods -n sa-test --as=system:serviceaccount:sa-test:app-sa     # 期望:yes\n'
+      +'kubectl auth can-i delete pods -n sa-test --as=system:serviceaccount:sa-test:app-sa    # 期望:no\n'
+      +'kubectl -n sa-test describe pod sa-pod | Select-String Service   # 期望:Service Account: app-sa(本机 PS;考场 bash 换 | grep Service;docs 原版 = get pod -o yaml 看 serviceAccountName)\n'
+      +"kubectl -n sa-test get pod sa-pod -o jsonpath='{.spec.serviceAccountName}'   # 等价 jsonpath 写法,不想记就跳过</pre>"
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):8 项 —— 漏绑定 / verbs 给多 / can-i 不符 / Pod 没用 SA,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 2 题 · 一键审计:SA + RBAC 三件套 + 最小权限(共 8 项)═══\n'
+      +'$ns="sa-test";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$sa=kubectl -n $ns get sa app-sa -o name 2>$null\n"
+      +"Chk '① SA sa-test/app-sa 存在' (!!$sa) 'kubectl -n sa-test create serviceaccount app-sa'\n"
+      +"$role=kubectl -n $ns get role pod-reader -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '② Role pod-reader 存在且含 pods 资源' ($role -and ($role.rules.resources -contains 'pods')) 'create role pod-reader --verb=get,list,watch --resource=pods'\n"
+      +"$verbs=@(); if($role){$verbs=@($role.rules.verbs)}\n"
+      +"$miss=@('get','list','watch') | Where-Object { $verbs -notcontains $_ }\n"
+      +"Chk '③ Role verbs 含 get/list/watch 三件套' ($miss.Count -eq 0) \"缺: $($miss -join ',')\"\n"
+      +"$rb=kubectl -n $ns get rolebinding app-sa-pod-reader -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '④ RoleBinding 存在且绑的是 SA app-sa' ($rb -and (@($rb.subjects | Where-Object { $_.kind -eq 'ServiceAccount' -and $_.name -eq 'app-sa' }).Count -ge 1)) \"实际绑的 SA: $(if($rb){((@($rb.subjects) | ForEach-Object { $_.name }) -join ',')}else{'(无 binding)'})  ← 期望 app-sa(create rolebinding ... --serviceaccount=sa-test:app-sa)\"\n"
+      +"Chk '⑤ RoleBinding 引用的 Role = pod-reader' ($rb -and $rb.roleRef.name -eq 'pod-reader') \"roleRef: $($rb.roleRef.name)\"\n"
+      +"$yes=kubectl auth can-i list pods -n $ns --as=system:serviceaccount:sa-test:app-sa 2>$null\n"
+      +"Chk '⑥ SA 能 list pods(can-i = yes)' ($yes -match 'yes') \"实际: $yes\"\n"
+      +"$no=kubectl auth can-i delete pods -n $ns --as=system:serviceaccount:sa-test:app-sa 2>$null\n"
+      +"Chk '⑦ SA 不能 delete pods(can-i = no,最小权限)' ($no -match 'no') \"实际: $no(若 yes = verbs 给多了)\"\n"
+      +"$sp=kubectl -n $ns get pod sa-pod -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '⑧ Pod sa-pod Running 且以 app-sa 身份运行(serviceAccountName)' ($sp -and $sp.spec.serviceAccountName -eq 'app-sa' -and $sp.status.phase -eq 'Running') \"saName: $($sp.spec.serviceAccountName) / phase: $($sp.status.phase)(Pod 不在:刚做过第 7 题 drain 会把它驱逐,重新 apply sa-pod.yaml 即可)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:SA/Role/Binding 三件套齐,权限刚好不多不少!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:RoleBinding 的 --serviceaccount 漏 ns 前缀 / SA 名敲错(看④的\"实际绑的 SA\")/ Role verbs 多给了 delete\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q2.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q2.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场 = 就地重置(★不删 ns,避开 Terminating 卡顿;Role/Binding/SA 点名删,全部秒级):</p>'
+      +'<pre># ── 一键重置(2>$null = 没有也不报错)──\n'
+      +'kubectl -n sa-test delete pod,rolebinding,role,sa --all --force --grace-period=0 2>$null   # sa-test 四件全清(ns 保留)\n'
+      +'kubectl -n default delete role/pod-reader rolebinding/app-sa-pod-reader sa/app-sa pod/sa-pod --force --grace-period=0 2>$null   # ★通杀:漏 -n 建到 default 的同名对象点名清(default 禁止 --all,会误杀别的题的 Pod)\n'
+      +'Remove-Item sa-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(kubectl 管不了本地文件;考场 bash:rm -f sa-pod.yaml)\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl -n sa-test get pod,sa,role,rolebinding   # No resources found = 干净\n'
+      +'kubectl get role pod-reader -A 2>$null            # 无输出 = default 残留也清了\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;本题零造题 —— ns 存在即可,其余由答案创建)──\n'
+      +'kubectl create ns sa-test 2>$null</pre>';
+  }
+  if(n===8){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 8 / 17 · Fix a Service (type / targetPort)</div>'
+      +'<p>In namespace <code>svc-test</code>, Deployment <code>web</code> (nginx:1.25, container listens on port 80) is running, but its Service <code>web</code> is misconfigured (<code>port 80 → targetPort 8080</code>, while the backend never listens on 8080). Tasks: ① Fix <code>targetPort</code> to <code>80</code>; ② Change the type to <code>NodePort</code>; ③ After the fix, <code>http://web.svc-test.svc.cluster.local</code> from inside the cluster should return the nginx welcome page.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:type/targetPort 都对,且真能访问通(Endpoints 有 IP)</p>'
+      +'<pre>'
+      +"kubectl -n svc-test get svc web -o jsonpath='{.spec.type} {.spec.ports[0].port} {.spec.ports[0].targetPort} {.spec.ports[0].nodePort}'   # 期望:NodePort 80 80 3xxxx\n"
+      +'kubectl -n svc-test get endpoints web           # 期望:有 Pod IP:80(Endpoints 空 = selector/targetPort 还有问题)\n'
+      +'kubectl -n svc-test exec deploy/web -- curl -s http://web.svc-test.svc.cluster.local   # 期望:吐出 nginx 欢迎页 HTML(nginx 自带 curl;Pod 镜像没 curl 就 kubectl run busybox + wget)</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 只改 type 不改 targetPort(通不了)/ 改错 port,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 8 题 · 一键审计:Service 配置 + 真实连通(共 6 项)═══\n'
+      +'$ns="svc-test";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$svc=kubectl -n $ns get svc web -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '① Service svc-test/web 存在' (!!$svc) 'kubectl -n svc-test get svc web'\n"
+      +"Chk '② type = NodePort' ($svc.spec.type -eq 'NodePort') \"实际: $($svc.spec.type)\"\n"
+      +"Chk '③ port = 80' ($svc.spec.ports[0].port -eq 80) \"实际: $($svc.spec.ports[0].port)\"\n"
+      +"Chk '④ targetPort = 80(已从 8080 修正)' ($svc.spec.ports[0].targetPort -eq 80) \"实际: $($svc.spec.ports[0].targetPort)\"\n"
+      +"$np=$svc.spec.ports[0].nodePort\n"
+      +"Chk '⑤ nodePort 已自动分配(30000-32767)' ($np -ge 30000 -and $np -le 32767) \"实际: $np\"\n"
+      +"$html=kubectl -n $ns exec deploy/web -- curl -s http://web.svc-test.svc.cluster.local 2>$null\n"
+      +"Chk '⑥ 集群内访问 web:80 返回 nginx 欢迎页' ($html -match 'nginx') '不通 = targetPort 没改对 / Endpoints 为空(秒级;Pod 镜像没 curl 的题才退回 kubectl run busybox + wget)'\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:Service 修得干净利落,流量真通了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:只改了 type 没改 targetPort(③④)\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q8.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q8.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用):</p>'
+      +'<pre># ── 一键全清 ──\n'
+      +'kubectl delete ns svc-test\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl get ns svc-test                        # NotFound = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;expose 的 target-port 故意写错 = 题目现场)──\n'
+      +'kubectl create ns svc-test\n'
+      +'kubectl -n svc-test create deployment web --image=nginx:1.25\n'
+      +'kubectl -n svc-test expose deployment web --name=web --port=80 --target-port=8080   # ★故意错配\n'
+      +'Start-Sleep 30\n'
+      +'kubectl -n svc-test get deploy,svc             # 都在 = 出题完成(此时 svc 不通,等你来修)</pre>';
+  }
+  if(n===3){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 3 / 17 · Create a Secret + envFrom injection</div>'
+      +'<p>In namespace <code>secret-test</code>: ① Create Secret <code>db-creds</code> (generic) with two keys, <code>username=admin</code> and <code>password=S3cret</code>; ② Create Pod <code>secret-pod</code> (busybox:1.36, keep it running) that injects the whole Secret as environment variables using <b>envFrom</b>; ③ Exec into the container: <code>echo $password</code> should print <code>S3cret</code>.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:容器里真能 echo 出明文</p>'
+      +'<pre>'
+      +"kubectl -n secret-test get secret db-creds -o jsonpath='{.data.password}'   # 期望:UzNjcmV0(base64 的 S3cret)\n"
+      +"kubectl -n secret-test exec secret-pod -- sh -c 'echo $password'           # 期望:S3cret(单引号让变量在容器里展开;写 $PASSWORD = 空行)\n"
+      +"kubectl -n secret-test exec secret-pod -- sh -c 'echo $username'           # 期望:admin\n"
+      +"kubectl -n secret-test exec secret-pod -- env | Select-String 'password|username'   # 排查:容器里全部相关变量一眼看(考场 bash:| grep -i -E 'password|username')</pre>"
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 键名拼错 / 没 envFrom / 明文对不上,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 3 题 · 一键审计:Secret 内容 + 注入 + 容器内验证(共 6 项)═══\n'
+      +'$ns="secret-test";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$sec=kubectl -n $ns get secret db-creds -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '① Secret secret-test/db-creds 存在' (!!$sec) 'kubectl -n secret-test create secret generic db-creds --from-literal=...'\n"
+      +"$u=''; if($sec -and $sec.data.username){$u=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($sec.data.username))}\n"
+      +"Chk '② username 解码 = admin' ($u -eq 'admin') \"实际: $u\"\n"
+      +"$pw=''; if($sec -and $sec.data.password){$pw=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($sec.data.password))}\n"
+      +"Chk '③ password 解码 = S3cret' ($pw -eq 'S3cret') \"实际: $pw\"\n"
+      +"$pod=kubectl -n $ns get pod secret-pod -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '④ Pod secret-pod 存在且 Running' ($pod -and $pod.status.phase -eq 'Running') \"phase: $($pod.status.phase)\"\n"
+      +"$ef=@(); if($pod){$ef=@($pod.spec.containers[0].envFrom | Where-Object { $_.secretRef.name -eq 'db-creds' })}\n"
+      +"Chk '⑤ Pod 用 envFrom 注入了 db-creds' ($ef.Count -ge 1) '检查 containers[0].envFrom.secretRef.name'\n"
+      +"$env=kubectl -n $ns exec secret-pod -- sh -c 'echo $password' 2>$null\n"
+      +"Chk '⑥ 容器内 $password = S3cret(变量名 = 键名,小写)' ($env -match 'S3cret') \"实际: [$env](空行 = 变量名大小写写错 / 没注入)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:Secret 建得对、注得进、容器里读得出!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:--from-literal 的键名写成 pass/user(题面要 password/username);exec 时变量名写成大写 $PASSWORD(键是小写 → 变量是 $password,大写 echo 出来是空行)\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q3.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q3.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用):</p>'
+      +'<pre># ── 一键全清 ──\n'
+      +'kubectl delete ns secret-test                 # 整 ns 删最省事;要等里面 Pod Terminating 走完才返回(本机实测约 45 秒,别急)\n'
+      +'Remove-Item secret-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f secret-pod.yaml)\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl get ns secret-test                     # NotFound = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;Secret 与 Pod 由答案创建,题面即要求你建)──\n'
+      +'kubectl create ns secret-test</pre>';
+  }
+  if(n===9){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 9 / 17 · PV / PVC (hostPath 5Gi)</div>'
+      +'<p><b>Create a PersistentVolume named <code>pv-log</code>:</b><br>• storageClassName: leave it empty<br>• capacity: <code>5Gi</code><br>• access mode: <code>ReadWriteOnce</code><br>• hostPath: <code>/data/log</code>, type <code>DirectoryOrCreate</code></p><p><b>Create a PersistentVolumeClaim named <code>pvc-log</code> (namespace default):</b><br>• storageClassName: leave it empty<br>• capacity: <code>5Gi</code><br>• access mode: <code>ReadWriteOnce</code><br>• bound to PV <code>pv-log</code></p><p><b>Create a Pod <code>log-writer</code> (image <code>busybox:1.36</code>):</b><br>• mount the PVC at <code>/output</code><br>• on startup, write <code>pv-ok</code> into <code>/output/log.txt</code>, then keep running</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:PV/PVC 互相 Bound 且指名对方,文件真能落盘读回</p>'
+      +'<pre>kubectl get pv,pvc                              # 期望:pv-log 与 pvc-log 都 Bound,CLAIM 互相指名\n'
+      +'kubectl get pod log-writer                      # 期望:Running\n'
+      +'kubectl exec log-writer -- cat /output/log.txt  # 期望:pv-ok</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):8 项 —— 容量/模式/路径写错、storageClassName 没留成空串、PVC 没绑上、文件没落盘,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 9 题 · 一键审计:PV/PVC 绑定 + 落盘验证(共 8 项)═══\n'
+      +'$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$pv=kubectl get pv pv-log -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '① PV pv-log 存在且 Bound' ($pv -and $pv.status.phase -eq 'Bound') \"phase: $($pv.status.phase)\"\n"
+      +"Chk '② PV 容量 = 5Gi' ($pv.spec.capacity.storage -eq '5Gi') \"实际: $($pv.spec.capacity.storage)\"\n"
+      +"Chk '③ PV 访问模式 = ReadWriteOnce' ($pv.spec.accessModes -contains 'ReadWriteOnce') \"实际: $($pv.spec.accessModes -join ',')\"\n"
+      +"Chk '④ PV hostPath = /data/log' ($pv.spec.hostPath.path -eq '/data/log') \"实际: $($pv.spec.hostPath.path)\"\n"
+      +"$pvc=kubectl get pvc pvc-log -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '⑤ PVC pvc-log Bound 且绑定 pv-log' ($pvc -and $pvc.spec.volumeName -eq 'pv-log') \"volumeName: $($pvc.spec.volumeName)\"\n"
+      +"Chk '⑥ PVC storageClassName = 空字符串(不是 nil/standard/manual)' ($pvc -and $pvc.spec.storageClassName -eq '') \"实际: [$($pvc.spec.storageClassName)]\"\n"
+      +"$pod=kubectl get pod log-writer -o json 2>$null | ConvertFrom-Json\n"
+      +"$mnt=@(); if($pod){$mnt=@($pod.spec.volumes | Where-Object { $_.persistentVolumeClaim.claimName -eq 'pvc-log' })}\n"
+      +"Chk '⑦ Pod log-writer Running 且挂了 PVC' ($pod -and $pod.status.phase -eq 'Running' -and $mnt.Count -ge 1) \"phase: $($pod.status.phase)\"\n"
+      +"$cat=kubectl exec log-writer -- cat /output/log.txt 2>$null\n"
+      +"Chk '⑧ /output/log.txt 内容 = pv-ok' ($cat -match 'pv-ok') \"实际: $cat\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:PV/PVC/Provision 一条链全通,数据真落盘!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:PV 没 Bound(PVC 还 Pending)/ 容量或模式对不上 / PVC 的 storageClassName 不是 \"\"(删行 = 被默认 SC 顶包)\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q9.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q9.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">🚑 解卡急救包(PVC/PV 卡 Terminating、delete 命令挂死时,单独跑这四行就通;不带 2>$null,每步输出都看得见):</p>'
+      +'<pre># ── 解卡急救包(已含在下方一键全清里;卡死时先跑这个)──\n'
+      +"Set-Content C:\\cka\\fin.json -Value '{\"metadata\":{\"finalizers\":null}}' -Encoding Ascii\n"
+      +"kubectl patch pvc pvc-log --patch-file C:\\cka\\fin.json --type=merge\n"
+      +"kubectl patch pv  pv-log --patch-file C:\\cka\\fin.json --type=merge\n"
+      +'kubectl get pv,pvc        # → No resources found = 解卡成功</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用;★通杀版:--wait=false 不等待 + patch 抠 finalizer 保护锁,永不卡):</p>'
+      +'<pre># ── 一键全清(Pod → PVC → PV;卡 Terminating 不用干等,抠锁秒放行)──\n'
+      +'kubectl delete pod log-writer --force --grace-period=0 --wait=false 2>$null\n'
+      +'kubectl delete pvc --all --wait=false 2>$null      # 发起删 PVC,命令立即返回(默认会傻等 kubelet 摘卷,kind 上经常卡住)\n'
+      +'Set-Content C:\\cka\\fin.json -Value \'{\"metadata\":{\"finalizers\":null}}\' -Encoding Ascii   # 抠锁补丁落成文件 —— ★PS5.1 给 exe 传参会剥掉 JSON 里的双引号,-p 直接写必哑弹(报错还被 2>$null 吞);Set-Content 是 cmdlet 不过这层,全版本稳\n'
+      +'kubectl patch pvc pvc-log --patch-file C:\\cka\\fin.json --type=merge 2>$null   # ★抠掉 pvc-protection 保护锁:Terminating 秒消失(没卡/不存在时报错被吞,无害)\n'
+      +'kubectl delete pv --all --wait=false 2>$null       # ★必删:不删下一轮 PVC 绑不上(Retain 下它变 Released 一直躺着)\n'
+      +'kubectl patch pv pv-log --patch-file C:\\cka\\fin.json --type=merge 2>$null     # ★抠掉 pv-protection 保护锁:PV 卡 Terminating 时用它\n'
+      +'Remove-Item .\\pv-log.yaml -ErrorAction SilentlyContinue   # 删答案文件,白纸重做\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl get pv,pvc                              # No resources found = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;本题为零出题 —— PV/PVC/Pod 全由答案创建,直接按题面做)──</pre>';
+  }
+  if(n===10){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 10 / 17 · etcd Snapshot Backup</div>'
+      +'<p>Take a snapshot of the etcd running on <code>cka-control-plane</code>: ① Save the snapshot to <code>/var/lib/etcd/etcd-snapshot.db</code> using <code>etcdctl snapshot save</code>; ② Verify the snapshot is readable with <code>etcdctl snapshot status</code>.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:文件在节点上落盘、非空,且 status 能读出 hash/revision</p>'
+      +'<pre>'
+      +'docker exec cka-control-plane ls -l /var/lib/etcd/etcd-snapshot.db    # 期望:文件存在,size 几 MB(真实考试题面的落点是 /data/etcd-snapshot.db;kind 的 etcd Pod 只挂了 /var/lib/etcd,命令一样只是落点不同)\n'
+      +'kubectl -n kube-system exec etcd-cka-control-plane -- sh -c "ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot status /var/lib/etcd/etcd-snapshot.db"   # 期望:hash/revision/total 一行\n'
+      +'kubectl get nodes                                                     # 期望:集群照常(快照只读,不影响运行)</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):5 项 —— 漏证书 / 存到临时目录 / 快照无效,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 10 题 · 一键审计:etcd 快照文件 + 有效性(共 5 项)═══\n'
+      +'$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$etcd=kubectl -n kube-system get pod etcd-cka-control-plane -o name 2>$null\n"
+      +"Chk '① etcd Pod 存在(kube-system/etcd-cka-control-plane)' (!!$etcd) 'kind 的 etcd Pod 名固定带节点后缀'\n"
+      +"$sz=docker exec cka-control-plane sh -c \"stat -c %s /var/lib/etcd/etcd-snapshot.db 2>/dev/null\"\n"
+      +"Chk '② 节点快照文件存在且非空' ([int]\"$sz\" -gt 0) \"size: $sz bytes(空/0 = 没存到或路径错)\"\n"
+      +"$st=kubectl -n kube-system exec etcd-cka-control-plane -- sh -c \"ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot status /var/lib/etcd/etcd-snapshot.db -w table\" 2>$null\n"
+      +"Chk '③ etcdctl snapshot status 可读(快照有效)' (!!$st) '无输出 = 文件坏/证书参数错'\n"
+      +"Chk '④ status 含 hash/revision(是 etcdctl 真快照,非 cp 的数据目录)' ($st -match 'hash|revision') \"输出: $st\"\n"
+      +"$tm=docker exec cka-control-plane sh -c \"ls /tmp/etcd-snapshot.db 2>/dev/null\"\n"
+      +"Chk '⑤ 未误存到临时目录(/tmp 会随容器重启丢)' (-not $tm) '/tmp 里的快照 = 考试 0 分'\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:快照落盘、可读、位置对 —— 备满分!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:漏 --cacert/--cert/--key 报 context deadline / 存错路径\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q10.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q10.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用):</p>'
+      +'<pre># ── 一键全清 ──\n'
+      +'docker exec cka-control-plane rm -f /var/lib/etcd/etcd-snapshot.db\n'
+      +'Remove-Item C:\\cka\\etcd.sh -ErrorAction SilentlyContinue   # 顺手删命令草稿(考场 bash:rm -f etcd.sh)\n'
+      +'# ── 白纸自查 ──\n'
+      +'docker exec cka-control-plane ls /var/lib/etcd/etcd-snapshot.db 2>$null   # 无输出 = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;本题为零出题 —— etcd 集群自带,直接按题面做)──</pre>';
+  }
+  if(n===11){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 11 / 17 · Static Pod (static manifest)</div>'
+      +'<p>Configure a static Pod named <code>static-web</code> (image <code>nginx:1.25</code>, containerPort 80) on node <code>cka-control-plane</code>.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:manifest 在节点上、镜像 Pod 在 apiserver 里、且 owner=Node(kubelet 镜像 Pod 特征)</p>'
+      +'<pre>'
+      +'docker exec cka-control-plane ls /etc/kubernetes/manifests/         # 期望:static-web.yaml 与四个控制面 manifest 并列\n'
+      +'kubectl get pods static-web-cka-control-plane -o wide               # 期望:Running,NODE=cka-control-plane\n'
+      +"kubectl get pod static-web-cka-control-plane -o jsonpath='{.metadata.ownerReferences}'   # 期望:[{'kind':'Node',...}](owner=Node 是镜像 Pod 正常特征;若 kind=Deployment/ReplicaSet = 你 apply 成了普通 Pod)</pre>"
+      +'<div class="divider"></div>'
+      +'<p class="self">解法三步(本机 kind;考场 = ssh 节点 + sudo vi 直接写,内容同①):① 本机写 manifest → ② 灌进节点 → ③ kubelet ≤20s 自动拉起 —— 不用 apply、不用 restart、不用建 Deployment</p>'
+      +'<pre># ① 本机写 manifest(考场:ssh 节点 + sudo vi /etc/kubernetes/manifests/static-web.yaml 直接写,内容同下)\n'
+      +'notepad C:\\cka\\static-web.yaml\n'
+      +'apiVersion: v1\n'
+      +'kind: Pod\n'
+      +'metadata:\n'
+      +'  name: static-web\n'
+      +'spec:\n'
+      +'  containers:\n'
+      +'  - name: web\n'
+      +'    image: nginx:1.25\n'
+      +'    ports:\n'
+      +'    - containerPort: 80            # 只声明端口;别写 hostPort(题面没要)\n'
+      +'# ② 复制进节点(kind;考场文件已在节点上,无此步)—— docker cp 一条搞定\n'
+      +'docker cp C:\\cka\\static-web.yaml cka-control-plane:/etc/kubernetes/manifests/static-web.yaml   # 等价老式管道:Get-Content … | docker exec -i … sh -c "cat > …"\n'
+      +'# ③ kubelet ≤20s 自动拉起 —— 不用 apply、不用 restart、不用建 Deployment\n'
+      +'kubectl get pod static-web-cka-control-plane -w    # ContainerCreating → Running</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">★ 真实考场版(ssh 上节点直接写;节点上没有 kubectl,验证回跳板机):</p>'
+      +'<pre># 0 切题面给的 context(Instructions 页会给 ssh 命令,无密码直连;静态 Pod 题常给 worker 节点如 ssh node01,思路同款)\n'
+      +'kubectl config use-context &lt;题面context&gt;\n'
+      +'ssh node01                 # 本题模拟环境对应节点:cka-control-plane\n'
+      +'sudo -i                    # /etc/kubernetes/manifests 归 root,必须提权\n'
+      +'cat &lt;&lt;EOF &gt;/etc/kubernetes/manifests/static-web.yaml\n'
+      +'apiVersion: v1\n'
+      +'kind: Pod\n'
+      +'metadata:\n'
+      +'  name: static-web\n'
+      +'spec:\n'
+      +'  containers:\n'
+      +'  - name: web\n'
+      +'    image: nginx:1.25\n'
+      +'    ports:\n'
+      +'    - containerPort: 80\n'
+      +'EOF\n'
+      +'exit                       # 退 root;再 exit 退 ssh 回跳板机\n'
+      +'# 验证回跳板机跑(节点上没有 kubectl;节点侧看容器用 crictl ps):\n'
+      +'kubectl get pod static-web-node01 -o wide        # 本题模拟:static-web-cka-control-plane</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 用 kubectl apply 建成了普通 Pod / 放错目录 / 写错名字,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 11 题 · 一键审计:静态 Pod 文件 + 镜像 Pod + 特征(共 6 项)═══\n'
+      +'$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$ls=docker exec cka-control-plane sh -c \"ls /etc/kubernetes/manifests/static-web.yaml 2>/dev/null\"\n"
+      +"Chk '① 节点 /etc/kubernetes/manifests/static-web.yaml 存在' (!!$ls) 'docker cp …:/etc/kubernetes/manifests/ 写入'\n"
+      +"$pod=kubectl get pod static-web-cka-control-plane -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '② 镜像 Pod static-web-cka-control-plane 已被 kubelet 建出来' (!!$pod) 'kubelet 没读到 = 目录错/文件名错/YAML 语法错'\n"
+      +"Chk '③ Pod Running' ($pod -and $pod.status.phase -eq 'Running') \"phase: $($pod.status.phase)\"\n"
+      +"Chk '④ 运行在 cka-control-plane' ($pod -and $pod.spec.nodeName -eq 'cka-control-plane') \"nodeName: $($pod.spec.nodeName)\"\n"
+      +"$own=@(); if($pod){$own=@($pod.metadata.ownerReferences)}\n"
+      +"Chk '⑤ 静态 Pod 特征:owner=Node(kubelet 镜像 Pod,非控制器拉起)' ($own.kind -contains 'Node' -and @($own | Where-Object { $_.kind -ne 'Node' }).Count -eq 0) \"owner kind: $(@($own | ForEach-Object { $_.kind }) -join ',')(Deployment/ReplicaSet = 你 apply 成了普通 Pod)\"\n"
+      +"Chk '⑥ 镜像 = nginx:1.25' ($pod -and $pod.spec.containers[0].image -eq 'nginx:1.25') \"实际: $($pod.spec.containers[0].image)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:静态 Pod 三件套(节点文件+镜像 Pod+owner=Node)全对!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:用 kubectl apply 建了普通 Pod(②⑤连挂)/ manifest 没放到 manifests 目录\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q11.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q11.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用):</p>'
+      +'<pre># ── 一键全清(删节点上的 manifest,kubelet 会自动把镜像 Pod 也收走)──\n'
+      +'docker exec cka-control-plane rm -f /etc/kubernetes/manifests/static-web.yaml\n'
+      +'Remove-Item C:\\cka\\static-web.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f static-web.yaml)\n'
+      +'Start-Sleep 10\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl get pod static-web-cka-control-plane  # NotFound = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;本题为零出题 —— manifest 由答案写入,直接按题面做)──</pre>';
+  }
+  if(n===12){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 12 / 17 · Control-plane Fix (kube-apiserver down)</div>'
+      +'<p>The kube-apiserver on <code>cka-control-plane</code> is broken: <code>kubectl</code> suddenly cannot reach the cluster (<i>The connection to the server … was refused / timeout</i>). Troubleshoot and fix it so that <code>kubectl get nodes</code> works again.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连(修复后)—— 核心:集群通了、apiserver Pod 稳了、manifest 里 tag 正常</p>'
+      +'<pre>kubectl get nodes                                                     # 期望:三个 Ready(修复完成的标志)\n'
+      +'kubectl -n kube-system get pod kube-apiserver-cka-control-plane      # 期望:Running,RESTARTS 稳定不涨\n'
+      +'docker exec cka-control-plane grep image: /etc/kubernetes/manifests/kube-apiserver.yaml   # 期望:tag 正常(v1.xx.x),无 BROKEN 字样</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">解法四步(本机 kind;考场 = ssh 节点 + sudo vi,同一命令去掉 docker exec 前缀):排查 → 定位 → 修复 → 验证 —— kubelet 监听 manifest,保存即重建,不用 restart 任何服务</p>'
+      +'<pre># ① 排查:kubectl 瘫 = apiserver 一条链断了;节点/kubelet/etcd 都活着 —— 别慌,更别删集群重建\n'
+      +'kubectl get nodes        # The connection to the server ...:6443 was refused = 故障现象确认\n'
+      +'# ② 定位:apiserver 是静态 Pod → 绕过 apiserver 直接看节点上的 manifest(kubectl 全瘫也照样查)\n'
+      +'docker exec cka-control-plane ls /etc/kubernetes/manifests/\n'
+      +'docker exec cka-control-plane grep image: /etc/kubernetes/manifests/kube-apiserver.yaml   # ← 一眼看到 BROKEN tag\n'
+      +'# ③ 修复:把 tag 改回(vi/sed 等价;考场 = sudo vi 修坏的那一行,保存即生效)\n'
+      +"docker exec cka-control-plane sh -c 'sed -i \"s/kube-apiserver:BROKEN-v1.31.0/kube-apiserver:v1.31.0/g\" /etc/kubernetes/manifests/kube-apiserver.yaml'\n"
+      +'# ④ 验证:kubelet ~20s 自动重建 apiserver —— 不用 restart、不用 apply\n'
+      +'kubectl get nodes        # 三个 Ready = 修复完成\n'
+      +'kubectl -n kube-system get pod kube-apiserver-cka-control-plane   # Running,RESTARTS 稳定</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">★ 真实考场版(ssh 上节点修;节点上没有 kubectl,验证回跳板机):</p>'
+      +'<pre># 0 切题面给的 context;kubectl 失联不影响 ssh —— 跳板机连节点走的是另一条路(Instructions 页给 ssh 命令,无密码直连)\n'
+      +'kubectl config use-context &lt;题面context&gt;\n'
+      +'ssh node01                 # 本题模拟环境对应节点:cka-control-plane\n'
+      +'sudo -i                    # /etc/kubernetes/manifests 归 root,必须提权\n'
+      +'ls /etc/kubernetes/manifests/                              # 四个控制面 yaml 都在 = 目录没坏\n'
+      +'grep image: /etc/kubernetes/manifests/kube-apiserver.yaml  # 定位坏行(变体:tag 改坏 / 多了错行 / 少了参数)\n'
+      +'vi /etc/kubernetes/manifests/kube-apiserver.yaml           # 只修坏的那一行,其余一行别碰(每一行都是启动参数)\n'
+      +'#   → i → 修 image: 那行 → Esc → :wq(kubelet 监听文件变化,保存即重建,~20s)\n'
+      +'exit                       # 退 root;再 exit 退 ssh 回跳板机\n'
+      +'kubectl get nodes          # 三个 Ready = 修复完成(节点侧兜底排查:crictl ps / crictl logs / journalctl -u kubelet)</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">📖 官网关键字(考试白名单页,两个够用):① 搜 <b>static pod</b> → 「创建静态 Pod」(<code>kubernetes.io/docs/tasks/administer-cluster/static-pod/</code>,中文站同页):控制面组件全是静态 Pod、由节点 kubelet 直管 <code>staticPodPath</code> 目录,"改文件即重建" —— 本题修复动作的理论根基。② 搜 <b>troubleshooting kubeadm</b> → 「kubeadm 排错」(<code>kubernetes.io/docs/setup/production-environment/tools/kubeadm/troubleshooting-kubeadm/</code>):控制面容器起不来时的节点侧三板斧 <code>crictl ps</code> / <code>crictl logs</code> / <code>journalctl -u kubelet</code>,全部不依赖 apiserver。★这类题文档给不了"标准答案",给的是机制 —— 真正的答案在节点 manifest 里:grep 定位、改回、等 kubelet。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):5 项 —— apiserver 还没起 / manifest 没改回 / 节点 NotReady,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 12 题 · 一键审计:控制面恢复状态(共 5 项)═══\n'
+      +'$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$nodes=kubectl get nodes --no-headers 2>$null\n"
+      +"Chk '① kubectl 可用(apiserver 已恢复)' (!!$nodes) '还连不上 = apiserver 仍挂,先修 manifest'\n"
+      +"Chk '② 三节点 Ready' (@($nodes).Count -eq 3 -and -not (@($nodes) -match 'NotReady')) (@($nodes) -join ' | ')\n"
+      +"$img=docker exec cka-control-plane sh -c \"grep image: /etc/kubernetes/manifests/kube-apiserver.yaml 2>/dev/null\"\n"
+      +"Chk '③ manifest 里 image tag 已修正(无 BROKEN)' ($img -and $img -notmatch 'BROKEN') \"实际: $img\"\n"
+      +"$ap=kubectl -n kube-system get pod kube-apiserver-cka-control-plane -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '④ apiserver Pod Running' ($ap -and $ap.status.phase -eq 'Running') \"phase: $($ap.status.phase)\"\n"
+      +"$tag=docker exec cka-control-plane sh -c \"grep -o 'v[0-9][0-9.]*' /etc/kubernetes/manifests/kube-apiserver.yaml | head -1\"\n"
+      +"Chk '⑤ 镜像 tag 形如 vX.Y.Z(版本号完整,与控制面一致)' ($tag -match '^v[0-9]+\\.[0-9]+\\.[0-9]+$') \"tag: $tag\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:控制面修复完成,集群满血复活!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— ③④ 连挂 = manifest 没改回(docker exec 进节点 grep image 看)\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q12.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\cka-audit-q12.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场 = 出题(破坏可逆:只动一个 tag,答案就是改回;★本题回主集群 kind-cka 做):</p>'
+      +'<pre># ── 出题 / 重刷出题(首次也跑这段:人为破坏 apiserver 镜像 tag → 拉不到镜像,apiserver 起不来)──\n'
+      +'kubectl config use-context kind-cka   # 第 4 题用过 kind-np 的话先切回;本题在主集群做\n'
+      +"docker exec cka-control-plane sh -c 'sed -i \"s/kube-apiserver:v1.31.0/kube-apiserver:BROKEN-v1.31.0/g\" /etc/kubernetes/manifests/kube-apiserver.yaml'\n"
+      +'Start-Sleep 20\n'
+      +'kubectl get nodes        # 期望:连不上(refused/timeout)= 破坏成功,开始排查(思路:docker exec 进节点看 manifest 的 image 行)\n'
+      +'# ── 白纸自查(修完后)──\n'
+      +'kubectl get nodes        # 三个 Ready = 修复完成\n'
+      +'# ⚠ 万一手滑改坏其他行救不回:kind delete cluster --name cka 再 kind create cluster --name cka 重建(最后手段,所有题重刷)</pre>';
+  }
+  if(n===13){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 13 / 17 · Scale a Deployment + nodeSelector</div>'
+      +'<p>Deployment <code>api-gw</code> (nginx:1.25, 2 replicas) in namespace <code>scale-ns</code> is running. Tasks:</p>'
+      +'<p>① Scale it to <code>6</code> replicas;</p>'
+      +'<p>② Add <code>nodeSelector: disk=ssd</code> to the Deployment so that all of its Pods get scheduled only onto nodes carrying that label.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:6/6 全 Running,且全部 Pod 落在带 disk=ssd 标签的节点上</p>'
+      +'<pre>kubectl -n scale-ns get deploy api-gw                          # 期望:READY 6/6\n'
+      +'kubectl -n scale-ns get pods -o wide                          # 期望:6 个 Pod,NODE 全是同一个节点\n'
+      +"kubectl get nodes -l disk=ssd                                  # 期望:只有贴了标签的那个节点(标签在哪,Pod 就该在哪)</pre>"
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 副本没扩够 / Pod 卡 Pending(nodeSelector 指了不存在的标签)/ 落错节点,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 13 题 · 一键审计:扩缩容 + 亲和落点(共 6 项)═══\n'
+      +'$ns="scale-ns";$dp="api-gw";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +'$dpRaw=kubectl -n $ns get deploy $dp -o json 2>$null;$dpj=if($dpRaw){$dpRaw|ConvertFrom-Json}\n'
+      +"Chk '① Deployment scale-ns/api-gw 存在' (!!$dpj) ''\n"
+      +"Chk '② replicas = 6' ($dpj -and $dpj.spec.replicas -eq 6) \"实际: $($dpj.spec.replicas)\"\n"
+      +"Chk '③ 6/6 全部就绪(扩容已完成)' ($dpj -and $dpj.status.readyReplicas -eq 6) \"ready: $($dpj.status.readyReplicas) / 6\"\n"
+      +"Chk '④ nodeSelector.disk = ssd' ($dpj -and $dpj.spec.template.spec.nodeSelector.disk -eq 'ssd') \"实际: $($dpj.spec.template.spec.nodeSelector.disk)\"\n"
+      +'$pr=kubectl -n $ns get pods -l app=api-gw -o json 2>$null | ConvertFrom-Json\n'
+      +"$bad=@($pr.items | Where-Object { $_.status.phase -ne 'Running' -or $_.spec.nodeName -ne 'cka-worker' })\n"
+      +"Chk '⑤ 全部 Pod Running 且都在 cka-worker' ($bad.Count -eq 0 -and @($pr.items).Count -eq 6) \"Pod 数: $(@($pr.items).Count);异常: $($bad.metadata.name -join ',')\"\n"
+      +"$lb=kubectl get node cka-worker -o json 2>$null | ConvertFrom-Json\n"
+      +"Chk '⑥ 节点 cka-worker 带 disk=ssd 标签' ($lb.metadata.labels.disk -eq 'ssd') \"实际: $($lb.metadata.labels.disk)(Pod 全 Pending = 标签不存在/拼错)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:6 副本齐装满员,一个不落全落在指定节点!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:scale 只写了副本数没看 READY / nodeSelector 的标签节点上根本不存在 → Pod 全 Pending\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q13.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\\\cka-audit-q13.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用):</p>'
+      +'<pre># ── 一键重置(不删 ns,删 deploy 秒级)──\n'
+      +'kubectl -n scale-ns delete deployment api-gw 2>$null\n'
+      +'kubectl label node cka-worker disk- 2>$null                 # 顺手摘标签,白纸重做\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl -n scale-ns get deploy,pods                          # No resources found = 干净\n'
+      +'kubectl get nodes -l disk=ssd                                # No resources found = 标签也清了\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段)──\n'
+      +'kubectl create ns scale-ns 2>$null\n'
+      +'kubectl label node cka-worker disk=ssd                       # 给节点贴标签(题面里的 disk=ssd 就是它)\n'
+      +'kubectl -n scale-ns create deployment api-gw --image=nginx:1.25 --replicas=2\n'
+      +'Start-Sleep 25\n'
+      +'kubectl -n scale-ns get deploy,pods -o wide                  # 2/2 Running = 出题完成</pre>';
+  }
+  if(n===14){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 14 / 17 · SecurityContext (run as non-root)</div>'
+      +'<p>Create a Pod <code>sec-pod</code> in namespace <code>sec-ctx</code> (busybox:1.36, keep it running):</p>'
+      +'<p>① <b>Pod-level</b> securityContext: <code>runAsUser: 1000</code>, <code>fsGroup: 2000</code>;</p>'
+      +'<p>② Mount an emptyDir volume (name of your choice) at <code>/data</code>;</p>'
+      +'<p>③ On startup, write the output of the <code>date</code> command into <code>/data/date.txt</code>, then keep running.</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:容器里 uid 真是 1000,文件属组真是 2000</p>'
+      +'<pre>kubectl -n sec-ctx exec sec-pod -- id               # 期望:uid=1000(...)\n'
+      +'kubectl -n sec-ctx exec sec-pod -- ls -l /data/date.txt   # 期望:属组那列是 2000\n'
+      +'kubectl -n sec-ctx exec sec-pod -- cat /data/date.txt     # 期望:一行日期时间(非空)</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 写成容器级 / fsGroup 漏了 / 文件没落盘,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 14 题 · 一键审计:SecurityContext + 落盘(共 6 项)═══\n'
+      +'$ns="sec-ctx";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +'$pod=kubectl -n $ns get pod sec-pod -o json 2>$null | ConvertFrom-Json\n'
+      +"Chk '① Pod sec-ctx/sec-pod Running' ($pod -and $pod.status.phase -eq 'Running') \"phase: $($pod.status.phase)\"\n"
+      +"Chk '② Pod 级 runAsUser = 1000' ($pod -and $pod.spec.securityContext.runAsUser -eq 1000) \"实际: $($pod.spec.securityContext.runAsUser)(写在 containers[0] = 容器级,不给分)\"\n"
+      +"Chk '③ Pod 级 fsGroup = 2000' ($pod -and $pod.spec.securityContext.fsGroup -eq 2000) \"实际: $($pod.spec.securityContext.fsGroup)\"\n"
+      +'$id=kubectl -n $ns exec sec-pod -- id 2>$null\n'
+      +"Chk '④ 容器内 id 显示 uid=1000' ($id -match 'uid=1000') \"实际: $id\"\n"
+      +'$ls=kubectl -n $ns exec sec-pod -- ls -l /data/date.txt 2>$null\n'
+      +"Chk '⑤ /data/date.txt 属组 = 2000(fsGroup 生效)' ($ls -match '2000') \"实际: $ls\"\n"
+      +'$ct=kubectl -n $ns exec sec-pod -- cat /data/date.txt 2>$null\n'
+      +"Chk '⑥ date.txt 有内容(date 已执行)' ($ct -match '\\\\d') \"实际: [$ct](空 = 启动命令没写文件或写错路径)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:非 root 身份跑得明明白白,卷子属组也对!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:securityContext 写进 container 里(②要 Pod 级)/ fsGroup 忘写 → 文件属组还是 root\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q14.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\\\cka-audit-q14.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用):</p>'
+      +'<pre># ── 一键重置 ──\n'
+      +'kubectl -n sec-ctx delete pod sec-pod --force --grace-period=0 2>$null\n'
+      +'Remove-Item sec-pod.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f sec-pod.yaml)\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl -n sec-ctx get pods                              # No resources found = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;Pod 由答案创建,题面即要求你建)──\n'
+      +'kubectl create ns sec-ctx 2>$null</pre>';
+  }
+  if(n===15){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 15 / 17 · Multi-container Sidecar Pod (shared volume)</div>'
+      +'<p>Create a Pod <code>log-app</code> in namespace <code>mc-pod</code> with <b>two containers</b> sharing the same emptyDir volume:</p>'
+      +'<p>• Container <code>app</code> (busybox:1.36): appends a line <code>log-line-&lt;n&gt;</code> to <code>/var/log/app.log</code> <b>every 2 seconds</b>;</p>'
+      +'<p>• Container <code>sidecar-log</code> (busybox:1.36): runs <code>tail -f</code> on the same <code>/var/log/app.log</code> and streams the content to its own stdout;</p>'
+      +'<p>• Both containers must mount the shared volume at <code>/var/log</code> (volume name of your choice, emptyDir).</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:2/2 Running,且 sidecar 的 stdout 里真能看到 app 写的行</p>'
+      +'<pre>kubectl -n mc-pod get pod log-app                    # 期望:READY 2/2,Running\n'
+      +'kubectl -n mc-pod logs log-app -c sidecar-log --tail=3   # 期望:log-line-x 三行\n'
+      +'kubectl -n mc-pod exec log-app -c app -- tail -n2 /var/log/app.log   # 期望:log-line-x 两行(app 真在写文件;logs -c app 是空 = 正常)</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 只写了一个容器 / 没共享卷 / sidecar 没读到,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 15 题 · 一键审计:双容器 + 共享卷 + 日志穿透(共 6 项)═══\n'
+      +'$ns="mc-pod";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +'$pj=kubectl -n $ns get pod log-app -o json 2>$null | ConvertFrom-Json\n'
+      +"Chk '① Pod log-app Running 且 2/2 就绪' ($pj -and $pj.status.phase -eq 'Running' -and $pj.status.containerStatuses.Count -eq 2) \"phase: $($pj.status.phase) / 容器数: $(@($pj.spec.containers).Count)\"\n"
+      +"$cn=@($pj.spec.containers.name)\n"
+      +"Chk '② 两容器都在:app + sidecar-log' ($cn -contains 'app' -and $cn -contains 'sidecar-log') \"实际: $($cn -join ',')\"\n"
+      +"$mA=@($pj.spec.containers | Where-Object { $_.name -eq 'app' -and (@($_.volumeMounts | Where-Object { $_.mountPath -eq '/var/log' }).Count -ge 1) })\n"
+      +"$mS=@($pj.spec.containers | Where-Object { $_.name -eq 'sidecar-log' -and (@($_.volumeMounts | Where-Object { $_.mountPath -eq '/var/log' }).Count -ge 1) })\n"
+      +"Chk '③ 两容器都挂 /var/log' ($mA.Count -ge 1 -and $mS.Count -ge 1) \"app: $($mA.Count) / sidecar: $($mS.Count)\"\n"
+      +"$vol=@($pj.spec.volumes | Where-Object { $_.emptyDir })\n"
+      +"Chk '④ 共享卷为 emptyDir' ($vol.Count -ge 1) \"emptyDir 卷数: $($vol.Count)\"\n"
+      +'$sc=kubectl -n $ns logs log-app -c sidecar-log --tail=20 2>$null\n'
+      +"Chk '⑤ sidecar stdout 能看到 log-line' ($sc -match 'log-line') \"实际尾部: [$($sc | Select-Object -Last 1)](空 = 没共享卷或 tail 路径错)\"\n"
+      +'# ⑥ 按题面查"文件在涨" —— app 只写文件不写 stdout,logs -c app 是空 = 正常现象\n'
+      +'$f1=kubectl -n $ns exec log-app -c app -- tail -n1 /var/log/app.log 2>$null\n'
+      +'Start-Sleep -Seconds 3\n'
+      +"$f2=kubectl -n $ns exec log-app -c app -- tail -n1 /var/log/app.log 2>$null\n"
+      +"Chk '⑥ app 持续写入(3 秒内文件尾前进)' (($f2 -match 'log-line') -and ($f2 -ne $f1)) \"[$f1] → [$f2](不动 = while 死了 / i 没自增)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:边车穿透成功 —— app 写的行 sidecar 真读到了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:两容器各挂了各的卷(没共享)/ sidecar 写成了 cat(tail -f 才持续)\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q15.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\\\cka-audit-q15.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用):</p>'
+      +'<pre># ── 一键重置 ──\n'
+      +'kubectl -n mc-pod delete pod log-app --force --grace-period=0 2>$null\n'
+      +'Remove-Item log-app.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f log-app.yaml)\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl -n mc-pod get pods                              # No resources found = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;Pod 由答案创建,题面即要求你建)──\n'
+      +'kubectl create ns mc-pod 2>$null</pre>';
+  }
+  if(n===16){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 16 / 17 · Create an Ingress</div>'
+      +'<p>Namespace <code>ing-app</code> already contains Deployment <code>web-a</code> (nginx:1.25) and Service <code>web-a-svc</code> (port 80). Create an Ingress <code>web-ing</code>:</p>'
+      +'<p>• <code>ingressClassName: nginx</code></p>'
+      +'<p>• host <code>web.cka.local</code>, path <code>/</code> (pathType: Prefix), forwarding to <code>web-a-svc</code> on port <code>80</code></p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:host/路径/后端三样都对,Service 的 Endpoints 非空</p>'
+      +'<pre>kubectl -n ing-app get ingress                       # 期望:web-ing,HOSTS 列 web.cka.local\n'
+      +"kubectl -n ing-app get ingress web-ing -o jsonpath='{.spec.rules[0].host} {.spec.rules[0].http.paths[0].backend.service.name}'   # 期望:web.cka.local web-a-svc\n"
+      +'kubectl -n ing-app get endpoints web-a-svc           # 期望:有 Pod IP(Endpoints 空 = 后面通了也不行)</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— class 没写 / host 拼错 / 路径没指向 web-a-svc,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 16 题 · 一键审计:Ingress 五要素 + 后端连通前提(共 6 项)═══\n'
+      +'$ns="ing-app";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +'$ig=kubectl -n $ns get ingress web-ing -o json 2>$null | ConvertFrom-Json\n'
+      +"Chk '① Ingress ing-app/web-ing 存在' (!!$ig) 'kubectl -n ing-app create ingress ...'\n"
+      +"Chk '② ingressClassName = nginx' ($ig -and $ig.spec.ingressClassName -eq 'nginx') \"实际: $($ig.spec.ingressClassName)(漏写 = 分流不到控制器)\"\n"
+      +"Chk '③ host = web.cka.local' ($ig -and $ig.spec.rules[0].host -eq 'web.cka.local') \"实际: $($ig.spec.rules[0].host)\"\n"
+      +"$pt=$ig.spec.rules[0].http.paths[0]\n"
+      +"Chk '④ 路径 / 且 pathType = Prefix' ($pt -and $pt.path -eq '/' -and $pt.pathType -eq 'Prefix') \"实际: $($pt.path) / $($pt.pathType)\"\n"
+      +"Chk '⑤ 后端 = web-a-svc:80' ($pt -and $pt.backend.service.name -eq 'web-a-svc' -and $pt.backend.service.port.number -eq 80) \"实际: $($pt.backend.service.name):$($pt.backend.service.port.number)\"\n"
+      +'$ep=kubectl -n $ns get endpoints web-a-svc -o json 2>$null | ConvertFrom-Json\n'
+      +"Chk '⑥ Service Endpoints 非空(真有后端)' ($ep -and (@($ep.subsets[0].addresses).Count -ge 1)) \"地址数: $(@($ep.subsets[0].addresses).Count)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:Ingress 五要素齐,流量路牌插对了!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:ingressClassName 忘写 / backend 写成 service 字段外(新版要 backend.service.name + port.number)\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q16.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\\\cka-audit-q16.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场(反复刷题用;Deployment/Service 保留,只清 Ingress —— 重刷 = 重建路牌):</p>'
+      +'<pre># ── 一键重置 ──\n'
+      +'kubectl -n ing-app delete ingress web-ing 2>$null\n'
+      +'Remove-Item ing.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f ing.yaml)\n'
+      +'# ── 白纸自查 ──\n'
+      +'kubectl -n ing-app get ingress                       # No resources found = 干净\n'
+      +'# ── 出题 / 重刷出题(首次也跑这段;全部幂等,已有则跳过)──\n'
+      +'kubectl create ns ing-app 2>$null\n'
+      +'kubectl -n ing-app create deployment web-a --image=nginx:1.25 2>$null\n'
+      +'kubectl -n ing-app expose deployment web-a --name=web-a-svc --port=80 2>$null\n'
+      +'Start-Sleep 25\n'
+      +'kubectl -n ing-app get deploy,svc,endpoints          # web-a-svc 的 ENDPOINTS 有 IP = 出题完成</pre>';
+  }
+  if(n===17){
+    return '<div class="qmeta"><span class="zh">【英文卷】</span>Question 17 / 17 · Node Troubleshooting (kubelet down) · Finale</div>'
+      +'<p>The cluster has three nodes in total. Node <code>cka-worker2</code> is in <b>NotReady</b> state (run the provisioning script below first to break it). Tasks:</p>'
+      +'<p>① Troubleshoot the cause of NotReady and <b>fix</b> it, so that cka-worker2 becomes <code>Ready</code> again;</p>'
+      +'<p>② Do not reboot/recreate the node itself; after the fix, the node must <b>remain schedulable</b>.</p>'
+      +'<p class="self">⏱️ 心跳有延迟:kubelet 修好后,节点状态回 Ready 约需 1 分钟(k8s 默认 ~40s 判失联,恢复同样要等心跳),别干瞪眼前几秒的 NotReady 就慌。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">验证三连 —— 核心:节点 Ready + kubelet 服务活着 + 还可调度</p>'
+      +'<pre>kubectl get nodes                                    # 期望:cka-worker2 = Ready(不是 NotReady/Unknown)\n'
+      +'docker exec cka-worker2 systemctl is-active kubelet  # 期望:active\n'
+      +'kubectl get pods -A --field-selector spec.nodeName=cka-worker2   # 期望:无异常 Pod(或陆续回 Running)</pre>'
+      +'<div class="divider"></div>'
+      +'<p class="self">一键审计(点 ⧉ 复制 → 整段粘到 PowerShell;重复粘贴计数自动归零):6 项 —— 没修 kubelet 只会重启容器 / 误 cordon / 误动别的节点,当场抓出来</p>'
+      +'<pre class="audit"># ═══ 第 17 题 · 一键审计:节点恢复 + kubelet 活着(共 6 项)═══\n'
+      +'$node="cka-worker2";$global:p=0;$global:f=0\n'
+      +"function Chk($n,$pass,$d){ if($pass){$s='[PASS]';$global:p++}else{$s='[FAIL]';$global:f++}; Write-Host ('{0,-46} {1}  {2}' -f $n,$s,$d) }\n"
+      +'\n'
+      +"$st=(kubectl get node $node --no-headers 2>$null) -join ''\n"
+      +"Chk '① cka-worker2 = Ready' ($st -match 'Ready' -and $st -notmatch 'NotReady') \"实际: $st(还不对就再等 1 分钟)\"\n"
+      +"$ka=docker exec $node systemctl is-active kubelet 2>$null\n"
+      +"Chk '② kubelet 服务 = active' (($ka -join '').Trim() -eq 'active') \"实际: $($ka -join ' ')(inactive/failed = 病根没除)\"\n"
+      +"$ke=docker exec $node systemctl is-enabled kubelet 2>$null\n"
+      +"Chk '③ kubelet 开机自启 = enabled' (($ke -join '').Trim() -eq 'enabled') \"实际: $($ke -join ' ')(手工前台糊弄的过不了这关)\"\n"
+      +"Chk '④ cka-worker2 仍可调度(无 SchedulingDisabled)' ($st -notmatch 'SchedulingDisabled') \"实际: $st(靠 cordon 绕过 = 没修好)\"\n"
+      +"$st1=(kubectl get node cka-control-plane --no-headers) -join '';$st2=(kubectl get node cka-worker --no-headers) -join ''\n"
+      +"Chk '⑤ 另两节点未被误动(均 Ready)' (($st1 -match 'Ready') -and ($st2 -match 'Ready')) \"cp: $st1 / worker: $st2\"\n"
+      +"$pods=kubectl get pods -A --field-selector spec.nodeName=$node -o json 2>$null | ConvertFrom-Json\n"
+      +"$odd=@($pods.items | Where-Object { $_.status.phase -ne 'Running' -and $_.status.phase -ne 'Pending' -and $_.status.phase -ne 'Succeeded' })\n"
+      +"Chk '⑥ 节点上无异常状态 Pod' ($odd.Count -eq 0) \"异常: $($odd.metadata.name -join ',')(0 个 = 干净)\"\n"
+      +'\n'
+      +"if($global:f -eq 0){Write-Host '★ 全绿:病根除掉,节点满血复活还保持可调度!' -f Green}else{Write-Host \"★ 有 $($global:f) 处 [FAIL]:对照上方修正 —— 最常见:只删了节点 Pod 没起 kubelet / 把节点 cordon 了想蒙混过关\" -f Red}</pre>"
+      +'<button class="btn" style="margin:6px 0 0" onclick="dlAudit()">⬇ 下载 cka-audit-q17.ps1(免粘贴,一条命令跑)</button>'
+      +'<p class="self">下载后 cd 到下载目录,执行 <code>powershell -ExecutionPolicy Bypass -File .\\\\cka-audit-q17.ps1</code>(自带 UTF-8 BOM;Bypass 仅本次生效)。</p>'
+      +'<div class="divider"></div>'
+      +'<p class="self">恢复现场 / 解卡(本题「重置」= 把故障重新制造;不小心把集群玩坏了,第一条命令就是救命回滚):</p>'
+      +'<pre># ── 🚑 急救回滚(任何时刻跑这条 = 恢复正常)──\n'
+      +'docker exec cka-worker2 systemctl start kubelet      # ★拉起 kubelet,节点 1 分钟内回 Ready\n'
+      +'# ── 出题 / 重刷出题(制造故障,完全可逆)──\n'
+      +'docker exec cka-worker2 systemctl stop kubelet\n'
+      +'Start-Sleep 50\n'
+      +'kubectl get nodes                                    # cka-worker2 = NotReady = 出题完成(~40s 才判失联)</pre>';
+  }
+  return '<div class="qmeta">Question '+n+' / 17</div>'
+    +'<div class="empty">⏳ This question is not in the paper yet.<br>—— Focus on the 17 recorded ones ——</div>';
+}
+
+// ── 学习进度三色:done=已掌握(审计满分) learn=正在学 —— 改这两个数组即可更新题号颜色 ──
+var DONE=[1,2,3,5,6,8,9,10,11,13,14,15,16],LEARNING=[4,7,12,17];   // 2026-12-04:17/17 全绿 → 2026-12-07:4/7/12/17 移回「正在学」(黄;12 控制面修复在 kind 环境与考场不一致,考场环境需重验);14/15/16 行为验证仍是风险区
+function render(){
+  var nav=document.getElementById('qnav');nav.innerHTML='';
+  for(var i=1;i<=N;i++){
+    var b=document.createElement('button');
+    b.className='qn'+(DONE.indexOf(i)>=0?' done':'')+(LEARNING.indexOf(i)>=0?' learn':'')+(i===cur?' cur':'')+(flags[i]?' flag':'');
+    b.textContent=i;
+    b.onclick=(function(k){return function(){cur=k;render()}})(i);
+    nav.appendChild(b);
+  }
+  document.getElementById('qbody').innerHTML=qhtml(cur);
+  var pres=document.querySelectorAll('#qbody pre');
+  for(var j=0;j<pres.length;j++){
+    var cb=document.createElement('button');
+    cb.className='copybtn';cb.textContent='⧉';cb.title='一键复制';
+    cb.onclick=function(){copyTxt(this)};
+    pres[j].appendChild(cb);
+  }
+  var fb=document.getElementById('flagb');
+  fb.className='btn'+(flags[cur]?' flag-on':'');
+  fb.textContent=flags[cur]?'⚑ 已标记本题':'⚑ 标记本题';
+  document.getElementById('prevb').disabled=(cur===1);
+  document.getElementById('nextb').disabled=(cur===N);
+  document.getElementById('progress').textContent=(running?'考试进行中':'已暂停')+' · 第 '+cur+' / '+N+' 题';
+}
+function dlAudit(){
+  var el=document.querySelector('#qbody pre.audit');
+  if(!el){alert('当前题还没有审计脚本');return}
+  var clone=el.cloneNode(true);
+  var b=clone.querySelector('.copybtn');if(b){b.parentNode.removeChild(b)}
+  var txt=(clone.innerText||'').replace(/\u00a0/g,' ');
+  var blob=new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='cka-audit-q'+cur+'.ps1';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},600);
+}
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyTxt(btn){
+  var clone=btn.parentNode.cloneNode(true);
+  var b=clone.querySelector('.copybtn');if(b){b.parentNode.removeChild(b)}
+  var txt=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ');
+  var done=function(){btn.textContent='✓ 已复制';btn.classList.add('ok');setTimeout(function(){btn.textContent='⧉';btn.classList.remove('ok')},1400)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done()})
+  }else{fallbackCopy(txt);done()}
+}
+function nav(d){var t=cur+d;if(t>=1&&t<=N){cur=t;render()}}
+function toggleFlag(){flags[cur]=!flags[cur];render()}
+
+function pad(x){return (x<10?'0':'')+x}
+function fmt(s){return pad(~~(s/3600))+':'+pad(~~(s%3600/60))+':'+pad(s%60)}
+function show(){
+  var el=document.getElementById('timer');
+  el.textContent=fmt(Math.max(0,remain));
+  el.className=(remain<=900&&remain>0)?'warn':'';
+}
+function tick(){
+  remain--;show();
+  if(remain===900&&!warned15){warned15=true;alert('剩余 15 分钟 —— 回头检查标记过的题,先保住已有分数')}
+  if(remain<=0){clearInterval(tid);tid=null;running=false;finish('时间到')}
+}
+function startExam(){
+  document.getElementById('overlay').style.display='none';
+  if(!tid&&!running&&remain>0){running=true;tid=setInterval(tick,1000)}
+  render();
+}
+function pauseT(){if(tid){clearInterval(tid);tid=null}running=false;render()}
+function resetT(){if(tid){clearInterval(tid);tid=null}running=false;remain=7200;warned15=false;show()}
+function endExam(){
+  if(confirm('确定结束本次模拟?\n(暂停/重置/结束均为练习专用,真实考试只有一次机会)')){pauseT();finish('你提前交卷了')}
+}
+function finish(reason){
+  var o=document.getElementById('overlay');
+  o.style.display='block';
+  var used=7200-Math.max(0,remain);
+  o.innerHTML='<div id="ovbox"><h1>模拟结束</h1>'
+    +'<p class="sub">'+reason+' · 用时 '+fmt(used)+' · 剩余 '+fmt(Math.max(0,remain))+'</p>'
+    +'<h2>交卷前巡检(真实考试:点 End Exam 之前就要跑,点完立刻评分,没有第二次)</h2>'
+    +'<pre>kubectl get pods -A -o json | ConvertFrom-Json | ForEach-Object { $_.items } | Where-Object { $_.status.phase -ne "Running" -or ($_.status.containerStatuses | Where-Object { -not $_.ready }) } | ForEach-Object { "{0}/{1}  {2}" -f $_.metadata.namespace,$_.metadata.name,$_.status.phase }   # 列出所有"非 Running / Ready 不满"的 Pod</pre>'
+    +'<p style="color:#5f6368;font-size:13.5px">Completed / Succeeded:题目要求常驻的 → 重新 apply 那份 YAML 即可(翻车点⑤);题目本来就要求跑完的 → 正常。CrashLoopBackOff / Pending:describe 看清再交。</p>'
+    +'<h2>各题自查(按题面逐条对;示例:第 1 题)</h2><ul>'
+    +'<li>验证三连的结果是 <b>yes / no / no</b> 吗?</li>'
+    +'<li><code>kubectl get clusterrole deployment-clusterrole</code> 能列出吗?(输出前缀必须是 clusterrole,不是 role)</li>'
+    +'<li>绑定引用的是 ClusterRole、且建在 app-team1 里吗?</li></ul>'
+    +'<p style="color:#5f6368;font-size:13.5px">评分系统只看集群最终状态 —— 对就是对,错就是错,没有过程分。</p>'
+    +'<button class="big" onclick="resetExam()">再考一次(重置计时与标记)</button>'
+    +'<p class="foot">答案与翻车点分析:<a href="k8s-cka.html">CKA 备考学习页(剧透慎入)</a> · <a href="cka.html">返回 CKA 备考中心</a></p></div>';
+}
+function resetExam(){resetT();flags={};cur=1;startExam()}
+
+/* ── 终端命令存档区(contenteditable + localStorage)── */
+var LSKEY='ckaExamCmdsEN';   /* 独立存档键:终端命令存档不与中文卷(k8s-cka-exam.html)互相覆盖 */
+var cmdPad=document.getElementById('cmdpad');
+var DEF='student@cka:~$ <span class="cursor"></span>';
+var _saved=localStorage.getItem(LSKEY);
+if(_saved!==null&&_saved!==DEF){
+  cmdPad.innerHTML=_saved;
+  var _t=cmdPad.innerText.replace(/\u00a0/g,' ');
+  cmdPad.textContent=_t;  /* 归一化:清掉粘贴残留的富文本标签/样式,只留纯文本 */
+  try{localStorage.setItem(LSKEY,cmdPad.innerHTML)}catch(e){}
+}
+var sm=document.getElementById('savemsg'),_st=null;
+cmdPad.addEventListener('paste',function(e){
+  e.preventDefault();
+  var txt=(e.clipboardData||window.clipboardData).getData('text/plain');
+  if(txt){document.execCommand('insertText',false,txt)}  /* 粘贴永远进纯文本 */
+});
+cmdPad.addEventListener('input',function(){
+  clearTimeout(_st);
+  _st=setTimeout(function(){
+    try{localStorage.setItem(LSKEY,cmdPad.innerHTML)}catch(e){}
+    var t=new Date();
+    sm.textContent='✓ 已自动保存 '+((t.getHours()<10?'0':'')+t.getHours())+':'+((t.getMinutes()<10?'0':'')+t.getMinutes())+':'+((t.getSeconds()<10?'0':'')+t.getSeconds());
+  },600);
+});
+function clearPad(){
+  if(confirm('清空终端里的命令存档?')){cmdPad.innerHTML=DEF;try{localStorage.setItem(LSKEY,DEF)}catch(e){}sm.textContent='已清空(默认提示已恢复)'}
+}
+
+show();render();
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清风 · K8S 小测验 · CKA 全考点 52 题 · K8S Web</title>
+<style>
+  :root{--top:#1f2733;--panel:#fff;--line:#dadce0;--muted:#5f6368;--accent:#1a73e8;--flagbg:#fef7e0;--flag:#f9ab00}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f8f9fa;color:#202124;display:flex;flex-direction:column;font-size:15px}
+  button{font-family:inherit}
+  #topbar{height:52px;flex-shrink:0;background:var(--top);color:#e8eaed;display:flex;align-items:center;gap:12px;padding:0 16px;flex-wrap:wrap}
+  #topbar .brand{font-weight:600;font-size:14px;letter-spacing:.4px;white-space:nowrap}
+  #topbar .brand small{color:#9aa0a6;font-weight:400;margin-left:8px;font-size:12px}
+  #timer{font:bold 17px Consolas,"Courier New",monospace;color:#8ab4f8;white-space:nowrap;padding:4px 10px;background:#141a24;border-radius:6px}
+  #timer.warn{color:#f28b82;animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:.4}}
+  .tbtn{background:#2b3442;color:#c9ccd1;border:1px solid #3d4757;border-radius:6px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+  .tbtn:hover{background:#38455a}
+  #progress{margin-left:auto;color:#9aa0a6;font-size:13px;white-space:nowrap}
+  #endbtn{background:transparent;color:#f28b82;border:1px solid #7a3b36;border-radius:6px;padding:5px 14px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  #endbtn:hover{background:#3a2422}
+  #main{flex:1;display:flex;min-height:0}
+  #qpanel{flex:1;background:var(--panel);display:flex;flex-direction:column}
+  #qnav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;background:#f8f9fa;border-bottom:1px solid var(--line)}
+  #qlegend{display:flex;flex-wrap:wrap;gap:18px;padding:4px 14px 8px;background:#f8f9fa;font-size:12px;color:#5f6368}
+  .qn{min-width:34px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:13px;color:#3c4043;cursor:pointer}
+  .qn:hover{border-color:var(--accent)}
+  .qn.done{background:#e6f4ea;border-color:#34a853;color:#137333;font-weight:600}
+  .qn.learn{background:#fef7e0;border-color:#f9ab00;color:#b06000;font-weight:600}
+  .qn.cur{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .qn.flag{background:var(--flagbg);border-color:var(--flag)}
+  .qn.flag.cur{background:var(--flag);border-color:var(--flag);color:#3c2f00}
+  #qbody{flex:1;overflow-y:auto;padding:26px 32px;line-height:2;font-size:15.5px}
+  #qbody .qmeta{color:#5f6368;font-size:13px;font-weight:600;letter-spacing:.6px;margin-bottom:10px}
+  #qbody h2{font-size:21px;margin-bottom:10px}
+  #qbody p{margin:6px 0}
+  #qbody code{background:#f1f3f4;padding:1px 6px;border-radius:4px;font:13.5px Consolas,"Courier New",monospace;color:#174ea6;word-break:break-all}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .opt{border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;user-select:none;background:#fff;font:13.5px Consolas,"Courier New",monospace;transition:.15s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.sel{border-color:var(--accent);background:#e8f0fe;color:#174ea6;font-weight:600}
+  .opt.locked{cursor:default}
+  .opt.right{border-color:#34a853;background:#e6f4ea}
+  .opt.wrong{border-color:#c5221f;background:#fce8e6}
+  .opt.miss{border-color:#f9ab00;background:#fef7e0}
+  .mark{display:none;font-size:12px;margin-left:6px;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+  .opt.right .mark{display:inline;color:#137333}
+  .opt.wrong .mark{display:inline;color:#c5221f}
+  .opt.miss .mark{display:inline;color:#b06000}
+  .letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:10px 0}
+  .letters div{border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:13.5px;background:#f8f9fa}
+  .letters b{color:var(--accent);margin-right:8px;font-family:Consolas,monospace}
+  .mrow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .mrow .scene{flex:1;font-size:14.5px}
+  .mrow.ok .scene{color:#137333;font-weight:600}
+  .mrow.bad .scene{color:#c5221f}
+  .mrow select{flex:none;min-width:215px;background:#fff;color:#202124;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:13px}
+  .mrow.ok select{border-color:#34a853}
+  .mrow.bad select{border-color:#c5221f}
+  .cho{display:block;margin:9px 0;padding:10px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff}
+  .cho:hover{border-color:var(--accent)}
+  .cho input{margin-right:12px;accent-color:var(--accent)}
+  .cho.right{border-color:#34a853;background:#e6f4ea}
+  .cho.wrong{border-color:#c5221f;background:#fce8e6}
+  .cho.locked{cursor:default}
+  .qscore{display:none;margin-top:14px;padding:9px 16px;border-radius:8px;font-weight:700}
+  .qscore.show{display:block}
+  .qscore.pass{background:#e6f4ea;color:#137333;border:1px solid #34a853}
+  .qscore.part{background:#fef7e0;color:#b06000;border:1px solid #f9ab00}
+  .qscore.fail{background:#fce8e6;color:#c5221f;border:1px solid #c5221f}
+  .explain{display:none;margin-top:12px;border:1px dashed var(--line);border-radius:8px;padding:12px 18px;font-size:13.5px;line-height:2;color:#5f6368;background:#f8f9fa}
+  .explain.show{display:block}
+  .explain b{color:#174ea6}
+  #qfoot{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#f8f9fa;border-top:1px solid var(--line);flex-wrap:wrap}
+  .btn{padding:8px 18px;border-radius:5px;border:1px solid var(--line);background:#fff;color:#3c4043;font-size:14px;cursor:pointer}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1558c0;color:#fff}
+  .btn.flag-on{background:var(--flagbg);border-color:var(--flag);color:#7a5b00}
+  #qfoot .hint{color:#9aa0a6;font-size:12px;margin-left:auto;min-width:200px;flex:1}
+  #overlay{position:fixed;inset:0;background:#fff;z-index:99;overflow-y:auto}
+  #ovbox{max-width:820px;margin:0 auto;padding:56px 32px}
+  #ovbox h1{font-size:26px;margin-bottom:6px}
+  #ovbox .sub{color:#5f6368;margin-bottom:28px;font-size:14px}
+  #ovbox h2{font-size:17px;margin:22px 0 10px}
+  #ovbox ol,#ovbox ul{margin:0 0 0 22px}
+  #ovbox li{margin:7px 0;line-height:1.9;font-size:14.5px}
+  #ovbox code{background:#f1f3f4;padding:1px 6px;border-radius:4px;font:13px Consolas,monospace;color:#174ea6}
+  #ovbox .big{display:block;margin:30px auto 0;padding:12px 40px;font-size:16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer}
+  #ovbox .big:hover{background:#1558c0}
+  #ovbox .big.ghost{background:#fff;color:#c5221f;border:2px solid #c5221f;margin-top:12px}
+  #ovbox .big.ghost:hover{background:#fce8e6}
+  #ovbox a{color:var(--accent)}
+  #ovbox .foot{margin-top:26px;color:#5f6368;font-size:12.5px;text-align:center}
+  table.rt{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  table.rt th,table.rt td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+  table.rt th{background:#f1f3f4}
+  table.rt .g{color:#137333;font-weight:700}
+  table.rt .r{color:#c5221f;font-weight:700}
+  .total{font-size:17px;font-weight:700;margin:16px 0}
+  @media (max-width:900px){#qbody{padding:18px 16px}}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span class="brand">K8S 小测验 · CKA 全考点 52 题<small>每题 2 分 · 满分 104 · 考场 17 题 + Killer 模拟器考点同步 · 点题号切题</small></span>
+  <span id="timer">02:00:00</span>
+  <button class="tbtn" id="pbtn" onclick="pauseT()">⏸ 暂停</button>
+  <button class="tbtn" onclick="resetT()">↺ 重置</button>
+  <span id="progress">未开始 · 第 1 / 52 题</span>
+  <button id="endbtn" onclick="endExam()">交卷总览判分</button>
+</div>
+<div id="main">
+  <div id="qpanel">
+    <div id="qnav"></div>
+    <div id="qlegend"><span style="color:#137333;font-weight:600">■</span> 满分　<span style="color:#b06000;font-weight:600">■</span> 已交有错　<span style="color:#9aa0a6">■</span> 未交　⚑ 旗标=回头再做</div>
+    <div id="qbody"></div>
+    <div id="qfoot">
+      <button class="btn" id="prevb" onclick="nav(-1)">← 上一题</button>
+      <button class="btn primary" id="subb" onclick="submitQ()">✓ 提交本题判分</button>
+      <button class="btn" id="retryb" onclick="retryQ()">↺ 重做本题</button>
+      <button class="btn" id="flagb" onclick="toggleFlag()">⚑ 标记本题</button>
+      <button class="btn" id="nextb" onclick="nav(1)">下一题 →</button>
+      <span class="hint">提交本题即判分:选对=绿框 / 误选=红框 / 漏选=黄框,解析当场展开;全部交完点右上「交卷总览判分」看成绩单</span>
+    </div>
+  </div>
+</div>
+<div id="overlay">
+  <div id="ovbox">
+    <h1>K8S 小测验 · CKA 全考点 52 题</h1>
+    <p class="sub">与考场页同款界面(题号导航 / ⚑标记 / 计时 / 交卷总览)· 客观题即交即判 · 无右侧终端与浏览器窗口</p>
+    <h2>题目清单(共 52 题 · 满分 104 分 · 每题 2 分)</h2>
+    <ol>
+      <li><b>7 种 Pod 控制器是哪几个?</b> · 20 选 7 多选(2 分)</li>
+      <li><b>这 7 种控制器分别在什么场景下跑?</b> · 连线题(2 分)</li>
+      <li><b>扩容命令:能 scale 谁、参数是哪个?</b> · 单选(2 分)</li>
+      <li><b>Pod 注入变量:envFrom 和 secretRef?</b> · 单选(2 分)</li>
+      <li><b>创建 Secret db-creds(generic):哪个参数传变量?</b> · 单选(2 分)</li>
+      <li><b>NetworkPolicy 是做什么的?</b> · 单选(2 分)</li>
+      <li><b>修改 Pod 镜像:哪个命令和参数?</b> · 单选(2 分)</li>
+      <li><b>helm 安装:repo add → repo update → install 流程?</b> · 单选(2 分)</li>
+      <li><b>docker 和 crictl:调试 K8S 用哪个?镜像怎么保存/导入?</b> · 单选(2 分)</li>
+      <li><b>查看集群 / 切换集群:config 三件套?</b> · 单选(2 分)</li>
+      <li><b>YAML 结构:固定四段是哪四段?</b> · 单选(2 分)</li>
+      <li><b>apiVersion 是什么意思?</b> · 单选(2 分)</li>
+      <li><b>apiVersion 常用取值(v1 / apps/v1 / batch / …)连线?</b> · 连线题(2 分)</li>
+      <li><b>kind 是什么意思?</b> · 单选(2 分)</li>
+      <li><b>哪个不是合法 kind?</b> · 单选(2 分)</li>
+      <li><b>metadata 是什么意思?</b> · 单选(2 分)</li>
+      <li><b>metadata 的 name / namespace / labels 各干什么?</b> · 单选(2 分)</li>
+      <li><b>spec 是什么意思?和 status 什么关系?</b> · 单选(2 分)</li>
+      <li><b>Pod 的 spec 最起码写什么?</b> · 单选(2 分)</li>
+      <li><b>一个 YAML 建多个对象:怎么分隔、最多几个?</b> · 单选(2 分)</li>
+      <li><b>── 考场卷同步:对应考场第 1~17 题 ──</b></li>
+      <li><b>RBAC:ClusterRole 绑给 SA,权限只想在一个 ns 生效?</b> · 单选(2 分)</li>
+      <li><b>Pod 以指定 ServiceAccount 身份运行:哪个字段?</b> · 单选(2 分)</li>
+      <li><b>容器重启过,看「上一世」日志?</b> · 单选(2 分)</li>
+      <li><b>节点下线维护:cordon + 驱逐一条命令?</b> · 单选(2 分)</li>
+      <li><b>Service 三端口:port / targetPort / nodePort?</b> · 单选(2 分)</li>
+      <li><b>PV/PVC 手动绑定:storageClassName 怎么留?</b> · 单选(2 分)</li>
+      <li><b>etcd 快照:三件套证书参数?</b> · 单选(2 分)</li>
+      <li><b>静态 Pod:manifest 放哪、谁拉起?</b> · 单选(2 分)</li>
+      <li><b>控制面修复:kubectl 全瘫先查哪?</b> · 单选(2 分)</li>
+      <li><b>nodeSelector:Pod 只跑指定标签节点?</b> · 单选(2 分)</li>
+      <li><b>SecurityContext:runAsUser + fsGroup 效果?</b> · 单选(2 分)</li>
+      <li><b>边车 Pod:两容器共享日志文件?</b> · 单选(2 分)</li>
+      <li><b>Ingress YAML 五要素?</b> · 单选(2 分)</li>
+      <li><b>节点 NotReady:kubelet 修复三板斧?</b> · 单选(2 分)</li>
+      <li><b>── Killer 模拟器同步:16 个高频实操考点 ──</b></li>
+      <li><b>kubeconfig 三抽取:contexts / 当前名 / 证书导出?</b> · 单选(2 分)</li>
+      <li><b>Helm 装 cert-manager:新版 CRD 参数?</b> · 单选(2 分)</li>
+      <li><b>QoS 驱逐顺序:谁最先被杀?怎么筛?</b> · 单选(2 分)</li>
+      <li><b>Kustomize 换 HPA:旧 ConfigMap 怎么彻底删?</b> · 单选(2 分)</li>
+      <li><b>PV/PVC 静态绑定:三匹配条件?</b> · 单选(2 分)</li>
+      <li><b>kubectl top 两个脚本:Pod + 容器?</b> · 单选(2 分)</li>
+      <li><b>kubeadm 版本对齐 + join?</b> · 单选(2 分)</li>
+      <li><b>SA + Pod 内 curl 查 Secrets?</b> · 单选(2 分)</li>
+      <li><b>RBAC 三件套一条龙:只能 create?</b> · 单选(2 分)</li>
+      <li><b>DaemonSet 上控制面:缺哪个字段?</b> · 单选(2 分)</li>
+      <li><b>podAntiAffinity:第三个 Pod Pending?</b> · 单选(2 分)</li>
+      <li><b>Ingress → Gateway API HTTPRoute:rules 顺序?</b> · 单选(2 分)</li>
+      <li><b>证书有效期双验 + 续期命令?</b> · 单选(2 分)</li>
+      <li><b>NetworkPolicy EGRESS 白名单?</b> · 单选(2 分)</li>
+      <li><b>CoreDNS 加 custom-domain:先备份再改?</b> · 单选(2 分)</li>
+      <li><b>crictl:两行容器 / runtimeType / 日志落本机?</b> · 单选(2 分)</li>
+      <li><b>kind 种类:哪一组全部合法?</b> · 单选(2 分)</li>
+      <li><b>kind ↔ 作用连线:六类资源各干什么?</b> · 连线题(2 分)</li>
+    </ol>
+    <h2>答题说明</h2>
+    <ul>
+      <li><b>任意顺序作答</b>;点上方题号切换,或用底部上一题 / 下一题按钮。</li>
+      <li>多选题:选对得分,<b>误选不扣分但当场标红</b>,漏选标黄 —— 满分要求一个不漏一个不多。</li>
+      <li>每题点「✓ 提交本题判分」即时判分并展开解析;交了可「↺ 重做本题」再来。</li>
+      <li>52 题全交后点右上<b>「交卷总览判分」</b>看成绩单(逐题对错 + 总分),支持一键全部重做。</li>
+      <li>右上角计时器纯练习用(可暂停/重置),判分不看时间。</li>
+    </ul>
+    <button class="big" onclick="startExam()">我已阅读,开始答题</button>
+    <p class="foot">配套:<a href="k8s-cka-exam.html">CKA 模拟考场(17 题实操)</a> · <a href="k8s-cmd.html">命令速查</a> · <a href="cka.html">返回 CKA 备考中心</a></p>
+  </div>
+</div>
+<script>
+/* ═══ 全局状态 ═══ */
+var N=52,FULL=104,cur=1,flags={},submitted={};
+var remain=7200,running=false,tid=null,warned15=false;
+var LT='ABCDEFG';
+
+/* ═══ 题库 Q1-Q3 ═══ */
+var QS={};
+QS[1]={type:'multi',full:2,tag:'20 选 7 多选',
+ title:'7 种 Pod 控制器是哪几个?',
+ q:'下面 20 个 Kubernetes 资源对象里,哪些属于「Pod 控制器」?点击卡片选中/取消,选出全部 7 个再提交。',
+ items:[['StatefulSet',1],['Service',0],['ReplicationController',1],['Namespace',0],['DaemonSet',1],['Job',1],
+        ['Pod',0],['Secret',0],['Deployment',1],['ConfigMap',0],['Ingress',0],['ReplicaSet',1],['PersistentVolumeClaim',0],
+        ['NetworkPolicy',0],['CronJob',1],['PersistentVolume',0],['StorageClass',0],['ServiceAccount',0],['HorizontalPodAutoscaler',0],['Node',0]],
+ explain:'<b>7 种 Pod 控制器:</b>Deployment · StatefulSet · DaemonSet · ReplicaSet · Job · CronJob · ReplicationController(老一代,已被 Deployment 取代,考场见到基本跳过)。<br><b>易错解析:</b>① <b>Pod 不是控制器</b> —— 它是被管的干活单元,自己挂了没人补;② <b>HorizontalPodAutoscaler 也不算</b> —— 它只改 Deployment 的 replicas 字段(调副本数),不直接管 Pod 生命周期,教材「7 大 Pod 控制器」不含它;③ Service / Ingress / ConfigMap 是流量与配置对象,和管 Pod 无关;④ Node / Namespace / PV 是集群级对象,更不是。'};
+
+QS[2]={type:'match',full:2,tag:'连线题',
+ title:'这 7 种控制器分别在什么场景下跑?',
+ q:'左侧是 7 种 Pod 控制器,右侧 7 个使用场景(顺序已打乱)—— 在下拉框里给每个场景选它对应的控制器字母。',
+ left:['Deployment','StatefulSet','DaemonSet','ReplicaSet','Job','CronJob','ReplicationController'],
+ rows:[['F','每天凌晨 3 点自动备份数据库,按时间表定时触发,像 crontab'],
+       ['C','日志采集 agent、CNI 网络插件:新节点一加入就自动跑一个'],
+       ['A','无状态网站 / API 服务:要滚动更新、回滚、挂了自动补'],
+       ['E','一次性批处理:数据迁移 / 计算任务,跑完就退'],
+       ['G','老一代副本控制器:只管副本数,已被 Deployment 取代'],
+       ['D','只管副本数的新一代:几乎从不手建,被 Deployment 包着'],
+       ['B','MySQL 主从 / etcd:Pod 名固定有序(-0/-1),一个一个起、倒序删']],
+ explain:'<b>对照答案:</b>F=定时备份(CronJob)· C=每节点一个日志/CNI(DaemonSet)· A=网站/API 滚更回滚(Deployment)· E=一次性跑完就退(Job)· G=老一代已被取代(ReplicationController)· D=只管副本数被 deploy 包着(ReplicaSet)· B=数据库主从名字有序(StatefulSet)'};
+
+QS[3]={type:'radio',full:2,tag:'单选',
+ title:'扩容命令:能 scale 谁、参数是哪个?',
+ q:'Namespace <code>project-h800</code> 里的 StatefulSet <code>o3db</code> 要<b>缩容到 1 个副本</b>。下面哪条命令是对的?',
+ ans:'a',
+ opts:[['a','kubectl -n project-h800 scale sts o3db --replicas=1'],
+       ['b','kubectl -n project-h800 scale ds calico-node --replicas=1'],
+       ['c','kubectl -n project-h800 scale sts o3db replicas=1'],
+       ['d','kubectl -n project-h800 scale pod o3db-1 --replicas=1']],
+ explain:'✅ A 对 —— scale 作用在工作负载控制器上,<b>Deployment / StatefulSet / ReplicaSet / ReplicationController</b> 都可以,参数是 <code>--replicas=N</code>(<b>两条横线 + 等号</b>)。<br>❌ B:DaemonSet <b>不可 scale</b> —— 副本数永远 = 节点数,想控就贴/摘节点标签;<br>❌ C:漏了 <code>--</code>,kubectl 直接报 unknown flag;<br>❌ D:裸 Pod 没有 replicas 概念,删 o3db-1 只会被 sts 立刻拉回一个新 Pod —— 必须 scale sts。'};
+
+/* ═══ 题库 Q4-Q7 ═══ */
+QS[4]={type:'radio',full:2,tag:'单选',
+ title:'Pod 注入变量:envFrom 和 secretRef?',
+ q:'要把已有 Secret <code>db-creds</code>(含 user / pass 两个 key)<b>整体注入为环境变量</b>,spec 里哪段写法是对的?',
+ ans:'a',
+ opts:[['a','envFrom:<br>&nbsp;&nbsp;- secretRef:&nbsp;&nbsp;{name: db-creds}'],
+       ['b','envFrom:<br>&nbsp;&nbsp;- secretKeyRef: {name: db-creds}'],
+       ['c','env:<br>&nbsp;&nbsp;- valueFrom: secretRef:&nbsp;&nbsp;{name: db-creds}'],
+       ['d','envFrom:<br>&nbsp;&nbsp;- configMapRef: {name: db-creds}']],
+ explain:'✅ A 对 —— <b>envFrom + secretRef</b> = Secret 整体注入:每个 key 自动变成环境变量,<b>键名即变量名</b>(容器里直接 $user / $pass 用)。<br>❌ B:<b>secretKeyRef 是单键引用</b>,只配 env + valueFrom 用,不配 envFrom;<br>❌ C:反过来了 —— <code>valueFrom</code> 下面要用 <b>secretKeyRef</b>(单键),不叫 secretRef;<br>❌ D:<b>configMapRef 引的是 ConfigMap</b>,db-creds 是 Secret,类型对不上。<br><b>速记表:</b>整体注入 = envFrom + secretRef(Secret)/ configMapRef(ConfigMap);单键引用 = env + valueFrom + secretKeyRef / configMapKeyRef。CKA Q17(SA + Secret)同款考点。'};
+
+QS[5]={type:'radio',full:2,tag:'单选',
+ title:'创建 Secret db-creds(generic):哪个参数传变量?',
+ q:'创建 generic 型 Secret <code>db-creds</code>,要放两个变量 <code>user=admin</code>、<code>pass=P@ssw0rd</code>,哪条命令是对的?',
+ ans:'a',
+ opts:[['a','kubectl create secret generic db-creds --from-literal=user=admin --from-literal=pass=P@ssw0rd'],
+       ['b','kubectl create secret db-creds --from-literal=user=admin --from-literal=pass=P@ssw0rd'],
+       ['c','kubectl create secret generic db-creds --from-literal user admin'],
+       ['d','kubectl create secret generic db-creds --from-file=user=admin']],
+ explain:'✅ A 对 —— <b>--from-literal=键=值</b>,一个键一条参数,generic 类型别漏。<br>❌ B:漏了 <b>generic</b>(create secret 后必须跟子类型 generic / tls / docker-registry,直接报名字报错);<br>❌ C:字面量必须用<b>等号</b> --from-literal=user=admin,空格分隔 kubectl 会把 admin 当成下一个独立参数报错;<br>❌ D:<b>--from-file=user=admin 会把 admin 当文件路径</b>去读文件内容 —— 放文件用 --from-file=user=./user.txt,放字面量用 --from-literal。<br><b>交卷验证:</b><code>kubectl get secret db-creds -o jsonpath="{.data.user}"</code> 出 base64,管道 <code>base64 -d</code> 解回 admin。'};
+
+QS[6]={type:'radio',full:2,tag:'单选',
+ title:'NetworkPolicy 是做什么的?',
+ q:'一句话说清 NetworkPolicy 的职责 —— 下面哪个是对的?',
+ ans:'a',
+ opts:[['a','控制 Pod 组之间的网络进出(谁能访问谁、Pod 能出站到哪)'],
+       ['b','限制 Namespace 的 CPU / 内存总配额'],
+       ['c','配置 Service 的负载均衡算法(roundRobin / leastRequest)'],
+       ['d','加密 Pod 之间的流量(TLS 双向认证)']],
+ explain:'✅ A 对 —— NetworkPolicy = <b>Pod 级防火墙</b>:ingress(谁进)+ egress(出站到哪),按 podSelector 选中一组 Pod 管起来。<br>❌ B:限配额是 <b>ResourceQuota / LimitRange</b>;<br>❌ C:负载均衡是 Service / mesh 的事,NetworkPolicy 不管分发;<br>❌ D:加密是 mTLS(Istio 等)的事,NetworkPolicy 只做放行/拒绝,不加密。<br><b>灵魂考点:</b>集群默认<b>没有任何策略 = 全放行</b>;一旦一条策略 podSelector 选中了某组 Pod,这组 Pod 立刻变成<b>默认全拒绝</b>,只有规则里明确放行的流量能过(ingress 里不写 from = 谁都不许进)。CKA 权限四题里 Q3/Q4 就是它。'};
+
+QS[7]={type:'radio',full:2,tag:'单选',
+ title:'修改 Pod 镜像:哪个命令和参数?',
+ q:'把 Deployment <code>web</code> 的镜像升级到 <code>nginx:1.25</code>,出问题后<b>回滚到修订版 2</b>,哪组命令是对的?',
+ ans:'a',
+ opts:[['a','kubectl set image deploy web nginx=nginx:1.25 → 再 kubectl rollout undo deploy web --to-revision=2'],
+       ['b','kubectl update image deploy web nginx=nginx:1.25'],
+       ['c','kubectl rollout undo deploy web --revision=2'],
+       ['d','kubectl set image pod web-xxxx nginx=nginx:1.25']],
+ explain:'✅ A 对 —— 改镜像 <code>kubectl set image deploy web 容器名=新镜像</code>(容器名先 <code>kubectl get deploy web -o jsonpath="{.spec.template.spec.containers[0].name}"</code> 查);回滚 <code>kubectl rollout undo deploy web --to-revision=2</code>,<b>参数是 --to-revision</b>。<br>❌ B:没有 update image 这个子命令;<br>❌ C:<b>--revision 是看历史用的</b>(rollout history deploy web --revision=2 看某版详情),回滚必须 --to-revision;不带参数 undo = 回滚到上一版;<br>❌ D:set image 只能作用于控制器(deploy/sts/ds/rc),<b>裸 Pod 改镜像只能 kubectl edit pod</b>。<br><b>配套四连:</b>rollout status 看进度 / history 查版本 / undo 回滚 / set image 升级 —— CKA Q6(滚更回滚)整题就考这套。'};
+
+/* ═══ 题库 Q8-Q10 ═══ */
+QS[8]={type:'radio',full:2,tag:'单选',
+ title:'helm 安装:从 chart 仓库装 wordpress,哪条流程对?',
+ q:'从 bitnami 仓库把 chart <code>wordpress</code> 安装到 Namespace <code>app</code>(release 名 my-wp;ns 不存在,要自动建)。哪组命令是对的?',
+ ans:'a',
+ opts:[['a','helm repo add bitnami https://charts.bitnami.com/bitnami<br>&nbsp;&nbsp;→ helm repo update<br>&nbsp;&nbsp;→ helm install -n app --create-namespace my-wp bitnami/wordpress'],
+       ['b','helm install -n app --create-namespace my-wp wordpress'],
+       ['c','helm create bitnami/wordpress → helm install my-wp'],
+       ['d','helm repo add bitnami https://charts.bitnami.com/bitnami<br>&nbsp;&nbsp;→ helm install -n my-wp bitnami/wordpress --set namespace=app']],
+ explain:'✅ A 对 —— helm 装远端 chart 的标准三步:<b>repo add</b>(登记仓库并起别名 bitnami)→ <b>repo update</b>(拉最新索引)→ <b>install -n 命名空间 --create-namespace release名 别名/图表名</b>。<br>❌ B:没 repo add,本地根本不认识 wordpress 这个 chart;<br>❌ C:<b>helm create 是本地新建 chart 脚手架</b>(生成模板目录),不是安装命令;<br>❌ D:漏了 repo update;而且 <b>ns 不是靠 --set 传的</b> —— 命名空间用 -n + --create-namespace,--set 是给 chart 的 values 传值用的。<br><b>交卷验证:</b><code>helm list -n app</code>(release 状态 deployed)/ <code>kubectl get all -n app</code>(资源真起来了)。CKA 考 helm 就是考这套流程。'};
+
+QS[9]={type:'radio',full:2,tag:'单选',
+ title:'docker 和 crictl:调试 K8S 用哪个?镜像怎么保存/导入?',
+ q:'节点上跑的是 containerd(K8S 1.24+)。要调试 Pod 容器、把镜像备份成 tar 再导回。哪组说法/命令是对的?',
+ ans:'a',
+ opts:[['a','调试容器:crictl ps / crictl exec -it xxx sh<br>备份镜像:docker save -o back.tar nginx:1.25 → docker load -i back.tar'],
+       ['b','调试容器:ctr ps / ctr exec --exec-id t1 xxx sh(ctr 才是 K8S 官方调试工具)'],
+       ['c','备份镜像:crictl save -o back.tar nginx:1.25 → crictl load -i back.tar'],
+       ['d','调试容器:kubectl exec 就够了,不用 crictl;备份:crictl images export -o back.tar']],
+ explain:'✅ A 对 —— 1.24 起 dockershim 移除,运行时是 containerd:<b>调试 K8S 的容器 / 镜像用 crictl</b>(CRI 层,pods / ps / exec / inspect 直接对应 K8S 对象);镜像 save/load 是 docker 家族的标准备份命令(在有 docker 的机器上执行)。<br>❌ B:<b>ctr 是 containerd 的低层原生工具</b>,调试 K8S 场景官方推荐 crictl;而且 ctr 操作 K8S 的镜像必须加 <code>-n k8s.io</code>(默认在 default 命名空间,看不到集群镜像);<br>❌ C:<b>crictl 没有 save / load 子命令</b>(它只面向 CRI:images / pull / rmi 等);导 tar 要用 docker save/load 或 <code>ctr -n k8s.io images export / import</code>;<br>❌ D:kubectl exec 只能进容器,查不了 paused 容器、OOM、镜像层这些 runtime 层问题;crictl 也没有 images export。<br><b>速记:</b>调试 = crictl;镜像备份 = docker save / load(containerd-only 机器用 ctr -n k8s.io images export / import)。'};
+
+QS[10]={type:'radio',full:2,tag:'单选',
+ title:'查看集群 / 切换集群:哪组命令对?',
+ q:'CKA 每道题开头都要求先切到指定 cluster。查看本机配置了哪些集群,并切换到 <code>k8s-admin@k8s</code>,哪组命令是对的?',
+ ans:'a',
+ opts:[['a','kubectl config get-contexts → kubectl config use-context k8s-admin@k8s'],
+       ['b','kubectl get contexts → kubectl config set-context k8s-admin@k8s'],
+       ['c','kubectl config contexts → kubectl config switch k8s-admin@k8s'],
+       ['d','kubectl cluster-info → kubectl use-context k8s-admin@k8s']],
+ explain:'✅ A 对 —— context 三件套:<b>config get-contexts</b> 列出全部(带 * 号的是当前)、<b>config current-context</b> 只看当前名字、<b>config use-context 名字</b> 切换 —— CKA 每题开头的 cluster / namespace 要求就靠它。<br>❌ B:<b>get contexts</b> —— contexts 不是 API 资源,直接报错;<b>set-context</b> 是修改/新建条目,不是切换;<br>❌ C:config 没有 switch 子命令;<br>❌ D:<b>cluster-info 只显示控制面地址</b>,切不了 context;use-context 也不是顶层命令(它在 config 下面)。<br><b>灵魂提醒:</b>切错集群后面全白做 —— 每题开始前用 <code>kubectl config current-context</code> 再确认一次。'};
+
+/* ═══ 题库 Q11-Q15 · YAML 四段(上)═══ */
+QS[11]={type:'radio',full:2,tag:'单选',
+ title:'YAML 结构:一个 K8S 资源的 YAML 固定就几段?',
+ q:'K8S 资源的 YAML 顶层一般固定就几段。下面哪个是标准结构?',
+ ans:'c',
+ opts:[['a','version → type → metadata → config'],
+       ['b','apiVersion → kind → spec → status(status 也要自己写)'],
+       ['c','apiVersion → kind → metadata → spec'],
+       ['d','kind → name → containers → volumes']],
+ explain:'✅ C 对 —— 固定四段:<b>apiVersion</b>(用哪组 API 哪个版本)→ <b>kind</b>(建什么对象)→ <b>metadata</b>(名字 / 标签)→ <b>spec</b>(期望状态)。<br>❌ A:字段名全是编的;<br>❌ B:<b>status 是集群填的实际状态</b>,不是你写的;<br>❌ D:name 在 metadata 里、containers 在 spec 里,层级全乱了。<br><b>必填三件套:</b>apiVersion + kind + metadata(spec 视资源而定,Namespace 就可以没有)。四段顺序其实无关紧要(YAML map 无序),但习惯按这个顺序写。'};
+
+QS[12]={type:'radio',full:2,tag:'单选',
+ title:'apiVersion 是什么意思?',
+ q:'YAML 第一行 apiVersion 是干什么的?',
+ ans:'b',
+ opts:[['a','kubectl 客户端的版本号,必须和集群版本完全一致'],
+       ['b','声明这个对象用哪一组 API 的哪个版本:API Server 按它路由接口、校验字段'],
+       ['c','这个对象的修改版本号,每次 apply 自动加一'],
+       ['d','容器镜像的版本 tag']],
+ explain:'✅ B 对 —— apiVersion = <b>API 组 / 版本</b>:核心对象不带组只写 v1(Pod / Service…),其余带组如 apps/v1(Deployment…)。API Server 按它决定用哪个接口版本解析、校验你的对象。<br>❌ A:和 kubectl 版本无关(kubectl 比集群差一两个小版本都没事);<br>❌ C:修改历史是 metadata.generation / resourceVersion,系统管理;<br>❌ D:镜像版本在 spec.containers[].image 里。<br><b>经典报错:</b>Deployment 写 v1 → <code>no matches for kind "Deployment" in version "v1"</code> —— 必须写 apps/v1。'};
+
+QS[13]={type:'match',full:2,tag:'连线题',
+ title:'apiVersion 常用取值:给每类资源配对 API 版本?',
+ q:'左侧 5 个常用 apiVersion,右侧 5 类资源(顺序已打乱)—— 在下拉框里连线。',
+ left:['v1','apps/v1','batch/v1','networking.k8s.io/v1','rbac.authorization.k8s.io/v1'],
+ rows:[['B','Deployment / StatefulSet / DaemonSet / ReplicaSet —— 工作负载控制器'],
+       ['A','Pod / Service / ConfigMap / Secret / Namespace —— 核心对象'],
+       ['D','NetworkPolicy / Ingress —— 网络策略与入口'],
+       ['C','Job / CronJob —— 批处理与定时任务'],
+       ['E','Role / RoleBinding / ClusterRole —— RBAC 权限控制']],
+ explain:'<b>对照答案:</b>B=apps/v1 负载控制器 · A=v1 核心对象 · D=networking.k8s.io/v1 网络 · C=batch/v1 任务 · E=rbac.authorization.k8s.io/v1 权限。<br><b>背法:</b>裸 v1 都是核心老对象;带组的看前缀:apps=负载 / batch=任务 / networking=网络 / rbac=权限。<br><b>考场实感:</b>手写 YAML 第一行最常错的就是 Deployment 忘写 apps/ 前缀,记住 no matches for kind 就是版本写错的信号。'};
+
+QS[14]={type:'radio',full:2,tag:'单选',
+ title:'kind 是什么意思?',
+ q:'YAML 第二行 kind 是干什么的?',
+ ans:'a',
+ opts:[['a','声明这个文件要创建/操作的对象类型(首字母大写驼峰:Pod / Deployment…),API Server 按它找对应资源与控制器'],
+       ['b','对象的分类备注,名字随便起,不影响创建'],
+       ['c','固定写 Kubernetes,标记文件格式'],
+       ['d','和 metadata.name 一样起唯一标识作用']],
+ explain:'✅ A 对 —— kind + apiVersion 唯一确定一种资源:API Server 据此找到对应的 REST 接口、校验规则和控制器;写法是<b>驼峰首字母大写</b>(Pod、Deployment、StatefulSet)。<br>❌ B:kind 写错直接报 no matches for kind,对象创建不出来;<br>❌ C:没这种写法;<br>❌ D:唯一标识是 metadata.name(同 ns 内),kind 是类型不是名字。'};
+
+QS[15]={type:'radio',full:2,tag:'单选',
+ title:'哪个不是合法的 kind?',
+ q:'下面四个 kind 取值,哪个在 K8S 里不存在?',
+ ans:'d',
+ opts:[['a','Pod'],['b','Deployment'],['c','Service'],['d','Workload']],
+ explain:'✅ D(Workload)不存在 —— 它只是「工作负载」这一类资源的<b>概念统称</b>,不是具体资源;具体对象是 Pod / Deployment / StatefulSet / DaemonSet / ReplicaSet / Job / CronJob 这些。<br>合法 kind 还有很多:Service / ConfigMap / Secret / Namespace / Ingress / NetworkPolicy / PersistentVolume / PersistentVolumeClaim / Role…<br><b>顺带:</b>带 List 后缀的也存在(DeploymentList 是 kubectl get 返回的列表对象),但考试手写 YAML 用不到。'};
+
+/* ═══ 题库 Q16-Q20 · YAML 四段(下)═══ */
+QS[16]={type:'radio',full:2,tag:'单选',
+ title:'metadata 是什么意思?',
+ q:'YAML 第三段 metadata 是干什么的?',
+ ans:'b',
+ opts:[['a','对象的运行日志,由 kubelet 写入'],
+       ['b','对象的元数据「身份证」:至少写 name(同 namespace 内唯一),常配 namespace / labels / annotations'],
+       ['c','对象的期望状态,由控制器维护'],
+       ['d','镜像仓库的地址']],
+ explain:'✅ B 对 —— metadata = 名字与标签这些描述信息:<b>metadata.name 必填</b>(同 namespace 内唯一,不写 apply 直接报错);namespace 不写默认 default;labels 是键值对标签;annotations 是给人和工具看的注解。<br>❌ A:日志用 kubectl logs 看,不在 YAML 里;<br>❌ C:期望状态在 spec;<br>❌ D:镜像地址在 spec.containers[].image。'};
+
+QS[17]={type:'radio',full:2,tag:'单选',
+ title:'metadata 的 name / namespace / labels 各干什么?',
+ q:'关于 metadata 里的子字段,哪个说法是对的?',
+ ans:'c',
+ opts:[['a','name 可以重复,反正靠 labels 区分'],
+       ['b','labels 只是写给人看的备注,不起任何作用'],
+       ['c','name 在同一 namespace 内必须唯一;labels 是 Service selector / Deployment selector 匹配的依据'],
+       ['d','namespace 写了也不生效,实际看 kubeconfig']],
+ explain:'✅ C 对 —— <b>name 同 ns 内唯一</b>(不同 ns 可以同名);<b>labels 不是装饰</b>:Service 的 selector、Deployment 的 selector.matchLabels 都靠它配对 Pod —— 标签对不上,Service 后面就是空、Deployment 管不到 Pod。<br>❌ A:name 重复直接报 AlreadyExists;<br>❌ B:labels 是匹配/调度的核心;<br>❌ D:metadata.namespace 不写才落 default,写了就进那个 ns。<br><b>annotations 补一句:</b>给人和工具看的注解(kubectl describe 能看到),不参与选择与调度。'};
+
+QS[18]={type:'radio',full:2,tag:'单选',
+ title:'spec 是什么意思?和 status 什么关系?',
+ q:'第四段 spec 是干什么的?status 又是谁写的?',
+ ans:'b',
+ opts:[['a','spec 是实际运行状态,要自己实时更新'],
+       ['b','spec 是期望状态(desired state):你声明想要的样子,控制器负责落地;status 是实际状态,集群自己填,不要手写'],
+       ['c','spec 所有资源必填,缺了就报错'],
+       ['d','spec 和 status 是同一段的两个名字']],
+ explain:'✅ B 对 —— K8S 声明式核心:你只声明 <b>spec(想要什么样)</b>,控制器不断 Reconcile 把实际状态逼近它;<b>status(实际什么样)由集群写</b>,apply 里手写也会被忽略 / 覆盖。<br>❌ A:说反了,那是 status;<br>❌ C:spec 视资源而定,Namespace 就可以没有;<br>❌ D:两段完全不同:一个你写、一个系统写。<br><b>考试落点:</b>改副本数、改镜像都是改 spec(replicas / containers[].image),改完 rollout status 看生效。'};
+
+QS[19]={type:'radio',full:2,tag:'单选',
+ title:'Pod 的 spec 里最起码要写什么?',
+ q:'一个 Pod 的 YAML,spec 里最不能少的是什么?',
+ ans:'a',
+ opts:[['a','containers:至少一个容器,每个容器都要 name + image'],
+       ['b','replicas:副本数,不写默认 1'],
+       ['c','selector:标签选择器'],
+       ['d','serviceName:关联的无头 Service 名']],
+ explain:'✅ A 对 —— Pod 的 spec 必填 <b>containers[]</b>,每个容器 <b>name + image</b> 缺一不可(缺 image 创建直接报错)。<br>❌ B:<b>Pod 没有 replicas</b> —— 裸 Pod 永远单副本,那是 Deployment 的字段;<br>❌ C:selector 也是 Deployment / Service 的字段(Pod 不选别人);<br>❌ D:serviceName 是 StatefulSet 的。<br><b>对照记忆:</b>Deployment.spec = replicas + selector + template(Pod 模板);Pod.spec = containers。CKA 第一题建 Pod 就考这个最小结构。'};
+
+QS[20]={type:'radio',full:2,tag:'单选',
+ title:'一个 YAML 建多个对象:用什么分隔?最多几个?',
+ q:'一个 YAML 文件里想同时写 Service 和 Deployment,怎么分隔?有没有数量上限?',
+ ans:'c',
+ opts:[['a','用逗号 , 分隔,不限数量'],
+       ['b','一个文件只能一个对象,多对象必须拆多个文件'],
+       ['c','用 --- 分隔多个文档,每个文档都是完整四段,数量不限'],
+       ['d','用空行分隔,最多 3 个']],
+ explain:'✅ C 对 —— YAML <b>多文档用 --- 分隔</b>:每段都是完整独立的对象(各自的 apiVersion / kind / metadata / spec),<b>数量没有上限</b>;kubectl apply -f 一次全建。<br>❌ A:逗号是 JSON 的事,YAML 里无效;<br>❌ B:拆多个文件当然可以,但单文件多对象完全合法且考试常用;<br>❌ D:空行没这个语义,也没有 3 个的限制。<br><b>考试场景:</b>CKA 常要求「一个文件里建 svc + deploy」—— --- 之后每个文档顶格写,别缩进,不然解析报错。'};
+
+/* ═══ 题库 Q21-Q25 · 考场卷同步(上)═══ */
+QS[21]={type:'radio',full:2,tag:'单选',
+ title:'RBAC:ClusterRole 绑给 SA,权限只想在一个 ns 生效?',
+ q:'考场第 1 题原考点:把 ClusterRole <code>deployment-clusterrole</code> 绑给 SA <code>cicd-token</code>,但<b>权限只在 app-team1 命名空间生效</b>。哪条命令是对的?',
+ ans:'b',
+ opts:[['a','kubectl create clusterrolebinding cicd-rb --clusterrole=deployment-clusterrole --serviceaccount=cicd-token'],
+       ['b','kubectl -n app-team1 create rolebinding cicd-rb --clusterrole=deployment-clusterrole --serviceaccount=app-team1:cicd-token'],
+       ['c','先把 ClusterRole 改建成 Role,再随便找个 ns 绑定'],
+       ['d','直接给 SA 写 YAML 授权(spec.permissions: [...])']],
+ explain:'✅ B 对 —— <b>绑定发生在哪个 ns,权限就只在哪个 ns 生效</b>:RoleBinding 是 ns 级对象,roleRef 指向 ClusterRole 也只在本 ns 内给权限(CKA 经典套路:role 用 ClusterRole、binding 用 RoleBinding)。<br>❌ A:<b>ClusterRoleBinding = 全集群生效 = 越权</b>,题面说「仅在 ns 生效」它直接判 0;<br>❌ C:Role 只能管本 ns 的资源,题面就要你管 deployments/statefulsets/daemonsets 的 create 等,用 ClusterRole 是标准做法;<br>❌ D:SA 没有这种字段,授权只能靠 Role/ClusterRole + 绑定。<br><b>细节:</b>--serviceaccount 必须带 ns 前缀 <code>app-team1:cicd-token</code>;验证用 <code>kubectl auth can-i create deployments -n app-team1 --as=system:serviceaccount:app-team1:cicd-token</code>(yes)再查别的 ns(no)。'};
+
+QS[22]={type:'radio',full:2,tag:'单选',
+ title:'Pod 以指定 ServiceAccount 身份运行:哪个字段?',
+ q:'让 Pod <code>sa-pod</code> 以 SA <code>app-sa</code> 的身份运行,spec 里写什么?',
+ ans:'c',
+ opts:[['a','spec.serviceAccount: app-sa'],
+       ['b','metadata.annotations: serviceAccount: app-sa'],
+       ['c','spec.serviceAccountName: app-sa'],
+       ['d','spec.containers[0].env: SA=app-sa']],
+ explain:'✅ C 对 —— <b>spec.serviceAccountName</b>(Pod 级字段,不在容器里);验证:<code>kubectl -n sa-test get pod sa-pod -o jsonpath="{.spec.serviceAccountName}"</code>,或 <code>kubectl auth can-i list pods -n sa-test --as=system:serviceaccount:sa-test:app-sa</code>。<br>❌ A:serviceAccount 是 v1 老字段,早已废弃(K8S 会报错或忽略);<br>❌ B:注解不改变 Pod 运行身份;<br>❌ D:环境变量和运行身份毫无关系。<br><b>别忘:</b>不写这个字段 = 用所在 ns 的 <b>default</b> SA —— 考场题让你用指定 SA 就必须写。'};
+
+QS[23]={type:'radio',full:2,tag:'单选',
+ title:'容器崩溃重启过,看「上一世」日志加什么参数?',
+ q:'Pod <code>logger</code> 的容器 CrashLoopBackOff 后自愈(重启过 1 次)。要看<b>重启前那一世</b>的日志,哪条命令对?',
+ ans:'a',
+ opts:[['a','kubectl logs logger --previous'],
+       ['b','kubectl logs logger --history'],
+       ['c','kubectl logs logger --old'],
+       ['d','只能 kubectl describe pod 看,logs 查不到旧日志']],
+ explain:'✅ A 对 —— <b>--previous(简写 -p)</b> 读上一世容器的日志;重启过几次看 <code>kubectl get pod -o jsonpath="{.status.containerStatuses[0].restartCount}"</code>。<br><b>考场整题套路:</b>要把全部日志(旧+新)按先旧后新存文件 —— 第一条 <code>logs logger --previous &gt; 文件</code>,第二条当前日志必须用 <code>&gt;&gt;</code> <b>追加</b>,写成 <code>&gt;</code> 会把前一段冲掉(最常见翻车)。<br>❌ B/C:没有这俩参数;<br>❌ D:describe 只能看到 Events 和容器状态,看不到完整日志内容。'};
+
+QS[24]={type:'radio',full:2,tag:'单选',
+ title:'节点下线维护:设为不可调度 + 驱逐所有 Pod,一条命令?',
+ q:'节点 <code>cka-worker</code> 要下线维护:禁止调度并驱逐上面所有 Pod(DaemonSet 的留下、允许丢 emptyDir 数据)。哪条命令对?',
+ ans:'c',
+ opts:[['a','kubectl cordon cka-worker'],
+       ['b','kubectl uncordon cka-worker'],
+       ['c','kubectl drain cka-worker --ignore-daemonsets --delete-emptydir-data --force'],
+       ['d','kubectl delete pod --all -A(把所有 Pod 都删了它自己会走)']],
+ explain:'✅ C 对 —— <b>drain = cordon + 驱逐</b>一步到位;三个参数都是考场题面会明示的:<b>--ignore-daemonsets</b>(DS Pod 留守不动,不加分隔符报错退出)/ <b>--delete-emptydir-data</b>(允许丢临时卷)/ <b>--force</b>(裸 Pod 也照驱)。做完节点 STATUS = <b>Ready,SchedulingDisabled</b>;维护完恢复调度用 <b>uncordon</b>。<br>❌ A:cordon 只禁调度<b>不驱逐</b>,存量 Pod 纹丝不动;<br>❌ B:uncordon 是恢复调度,方向反了;<br>❌ D:误删所有节点的 Pod,跟「只维护一个节点」差了十万八千里。'};
+
+QS[25]={type:'radio',full:2,tag:'单选',
+ title:'Service 三端口:port / targetPort / nodePort 各是什么?',
+ q:'Service 的三个端口字段,哪个说法是对的?',
+ ans:'b',
+ opts:[['a','port=节点端口 / nodePort=容器端口 / targetPort=集群内部端口'],
+       ['b','port=集群内虚拟端口 / targetPort=容器实际监听端口 / nodePort=节点对外端口(30000-32767)'],
+       ['c','三个都写容器端口,保持一样就肯定通'],
+       ['d','targetPort 必须和 port 相同,否则 Service 创建失败']],
+ explain:'✅ B 对 —— 访问链:<b>nodePort(节点IP:3xxxx)→ port(ClusterIP:80)→ targetPort(容器:80)</b>;port 和 targetPort 可以不同,各管一段。<br><b>考场套路(exam Q8):</b>svc 不通先查 <code>kubectl get endpoints web</code> —— <b>Endpoints 空 = selector 对不上 Pod 或 targetPort 写错</b>;修完 type 改 NodePort 后 nodePort 自动分配,集群内 <code>curl http://svc.ns.svc.cluster.local</code> 验证。<br>❌ C:targetPort 指错(如 8080 而容器听 80)Service 照样创建成功但<b>永远不通</b> —— 这正是考题埋的坑;<br>❌ D:二者本就允许不同。'};
+
+/* ═══ 题库 Q26-Q30 · 考场卷同步(中)═══ */
+QS[26]={type:'radio',full:2,tag:'单选',
+ title:'PV/PVC 手动绑定:storageClassName 怎么留?',
+ q:'考场 PV 题要求「storageClassName 留空」,PV 和 PVC 两边该怎么写才不会被默认 StorageClass 顶包?',
+ ans:'d',
+ opts:[['a','两边都写 storageClassName: standard,靠默认 SC 绑定'],
+       ['b','PV 写上,PVC 那边删掉这一行'],
+       ['c','storageClassName 是全局唯一值,只能配一次'],
+       ['d','两边都显式写空字符串 storageClassName: ""']],
+ explain:'✅ D 对 —— 「留空」=<b>显式写空字符串</b>(不是删行):删掉该行 = PVC 没声明 SC,会被<b>默认 StorageClass 自动供应</b>顶包,绑到别的卷上去 —— 这是 PV 题最阴的坑。<br><b>绑定三要素:</b>容量 ≥ 请求、访问模式包含、SC 一致;绑成后 <code>pvc.spec.volumeName = pv-log</code>(互相指名)。<br><b>常配参数:</b>hostPath: /data/log + type: DirectoryOrCreate、accessModes: ReadWriteOnce、capacity.storage: 5Gi;Pod 里 volumes[].persistentVolumeClaim.claimName 挂卷。'};
+
+QS[27]={type:'radio',full:2,tag:'单选',
+ title:'etcd 快照:etcdctl 要带哪三件套证书?',
+ q:'在控制面节点上执行 etcdctl snapshot save,除了 --endpoints 还必须带哪组参数?',
+ ans:'a',
+ opts:[['a','--cacert / --cert / --key(指向 /etc/kubernetes/pki/etcd/ 下的证书)'],
+       ['b','--username / --password / --token'],
+       ['c','--insecure --skip-verify --plain'],
+       ['d','什么都不用带,etcd 本来就免认证']],
+ explain:'✅ A 对 —— etcd 走 HTTPS 双向认证:<code>ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save &lt;路径&gt;</code>;<b>漏一个就报 context deadline exceeded</b>。<br><b>配套:</b><code>snapshot status 文件</code> 校验(输出 hash/revision);快照只读不影响集群;考试落点按题面给(如 /data/etcd-snapshot.db),<b>别存 /tmp</b>(容器重启就丢)。'};
+
+QS[28]={type:'radio',full:2,tag:'单选',
+ title:'静态 Pod:manifest 放在哪?谁负责拉起?',
+ q:'创建静态 Pod <code>static-web</code>,manifest 应该放在哪、由谁拉起?',
+ ans:'c',
+ opts:[['a','任意目录,再 kubectl apply -f 指过去'],
+       ['b','/var/lib/kubelet/,由 kube-proxy 拉起'],
+       ['c','节点 /etc/kubernetes/manifests/,kubelet 直管:文件一变自动重建,不经 apiserver'],
+       ['d','放进 etcd,由 apiserver 拉起']],
+ explain:'✅ C 对 —— kubelet 监听 <b>staticPodPath</b>(默认 /etc/kubernetes/manifests):写文件 → ≤20s 自动拉起,删文件 → Pod 自动消失,全程<b>不需要 kubectl</b>(apiserver 挂了照样能建)。<br><b>特征三连:</b>Pod 名自动带节点后缀(static-web-cka-control-plane)/ <b>owner=Node</b>(kubectl apply 建的普通 Pod owner 不是 Node = 做错了)/ 只跑在 manifest 所在节点。<br>❌ A:apply 建的是普通 Pod,不是静态 Pod;<br><b>顺带:</b>控制面四件套(etcd / apiserver / scheduler / controller-manager)全是静态 Pod。'};
+
+QS[29]={type:'radio',full:2,tag:'单选',
+ title:'控制面修复:kubectl 全瘫(connection refused)先查哪?',
+ q:'kubectl 突然报 <i>The connection to the server …:6443 was refused</i>,正确的排查动作是?',
+ ans:'b',
+ opts:[['a','先 kind delete cluster 重建集群'],
+       ['b','控制面组件是静态 Pod:ssh 上节点 grep image: /etc/kubernetes/manifests/kube-apiserver.yaml 定位坏行,vi 改回,kubelet 自动重建'],
+       ['c','重启所有节点的 kubelet 服务'],
+       ['d','kubectl delete pod kube-apiserver-xxx 让它重新创建']],
+ explain:'✅ B 对 —— refused/timeout = <b>apiserver 一条链断了</b>(节点/kubelet/etcd 都活着);apiserver 是静态 Pod → kubectl 全瘫也能在节点上直接查 manifest;改坏行(如 BROKEN tag)后 <b>kubelet 监听文件变化,保存即重建(~20s)</b>,不用 restart 任何服务。<br>❌ A:重建是大忌,考场上等于弃考;<br>❌ C:kubelet 是好的,别乱动;<br>❌ D:kubectl 本身瘫了,delete 根本发不出去。<br><b>节点侧兜底三板斧:</b>crictl ps / crictl logs / journalctl -u kubelet —— 全都不依赖 apiserver。'};
+
+QS[30]={type:'radio',full:2,tag:'单选',
+ title:'nodeSelector:让 Pod 只跑到带 disk=ssd 标签的节点?',
+ q:'Deployment <code>api-gw</code> 的 Pod 要全部调度到带 <code>disk=ssd</code> 标签的节点上,正确做法是?',
+ ans:'a',
+ opts:[['a','先 kubectl label node node1 disk=ssd,再在 spec.template.spec.nodeSelector 写 disk: ssd'],
+       ['b','在 Deployment 的 spec.nodeSelector(顶层)写 disk: ssd'],
+       ['c','kubectl taint node node1 disk=ssd:NoSchedule'],
+       ['d','什么都不用写,K8S 自动把 Pod 均衡到有盘的节点']],
+ explain:'✅ A 对 —— 两步缺一不可:<b>标签贴在节点上</b>(kubectl label node),<b>选择器写在 Pod 模板里</b> spec.template.spec.nodeSelector(不是 Deployment.spec 顶层!)。<br><b>最常见翻车:</b>标签根本不存在/拼错 → Pod 全部 <b>Pending</b>(调度器找不到符合的节点);验证 <code>kubectl get nodes -l disk=ssd</code>。<br>❌ C:taint 是反方向 —— 把没容忍度的 Pod 赶走,和「指定去某节点」是两码事(taint/toleration vs nodeSelector);<br>❌ D:调度器只看资源够不够,不认识 disk。'};
+
+/* ═══ 题库 Q31-Q34 · 考场卷同步(下)═══ */
+QS[31]={type:'radio',full:2,tag:'单选',
+ title:'SecurityContext:Pod 级 runAsUser + fsGroup 是什么效果?',
+ q:'Pod 级 <code>securityContext: {runAsUser: 1000, fsGroup: 2000}</code>,实际效果是什么?',
+ ans:'d',
+ opts:[['a','只影响镜像拉取时的身份认证'],
+       ['b','容器里的 root 用户被改名为 uid=1000'],
+       ['c','fsGroup 让容器以 uid=2000 运行'],
+       ['d','容器进程 uid=1000(id 验证);挂载卷里的文件属组被改成 2000(fsGroup 专管卷)']],
+ explain:'✅ D 对 —— <b>runAsUser = 进程 uid</b>(容器里 <code>id</code> 显示 uid=1000);<b>fsGroup = 卷文件属组</b>(emptyDir 等卷里的文件属组列变 2000,配套让非 root 进程能写卷),它<b>不改变进程 uid</b>。<br><b>考场埋坑:</b>题面写「Pod 级」就必须放在 <code>spec.securityContext</code>(写进 <code>containers[].securityContext</code> 是容器级 —— 审计会查 pod.spec.securityContext,位置错 = 不给分)。<br><b>验证三连:</b>exec id(uid=1000)/ ls -l /data/date.txt(属组 2000)/ cat 文件有内容。'};
+
+QS[32]={type:'radio',full:2,tag:'单选',
+ title:'边车 Pod:两个容器共享同一份日志文件怎么搭?',
+ q:'Pod 里 app 容器写日志文件、sidecar 容器实时输出同一份日志,正确的结构是?',
+ ans:'b',
+ opts:[['a','两个容器各自挂一个同名 emptyDir(名字一样就自动共享)'],
+       ['b','一个 emptyDir 卷,两个容器都 volumeMounts 到同一路径(如 /var/log);app 写文件,sidecar tail -f 同一路径'],
+       ['c','必须用 hostPath 才能跨容器共享文件'],
+       ['d','两个容器把日志都打到各自 stdout 就等于共享了']],
+ explain:'✅ B 对 —— Pod 内容器<b>共享网络但文件系统隔离</b>:共享文件靠<b>同一个卷挂同一路径</b>;app 每 2 秒写 /var/log/app.log,sidecar <code>tail -f</code> 同路径 → <code>kubectl logs pod -c sidecar-log</code> 就能看到 app 写的行。<br>❌ A:同名卷在两个容器里是<b>各挂各的</b>,必须 volumes[] 里只有一份、两边引用同一个卷名;<br>❌ C:hostPath 是跨节点共享,Pod 内共享用 emptyDir 就够;<br>❌ D:stdout 各归各,logs -c 只能看到自己容器的。<br><b>验证:</b>READY 2/2;logs -c app 为空 = 正常(app 只写文件不打 stdout)。'};
+
+QS[33]={type:'radio',full:2,tag:'单选',
+ title:'Ingress YAML 五要素,缺哪个都白搭?',
+ q:'创建 Ingress <code>web-ing</code>(host 转发到 Service),YAML 里必须写全哪几样?',
+ ans:'c',
+ opts:[['a','kind: Ingress + metadata.name,其余字段控制器自动填'],
+       ['b','host / service / port,三样就够'],
+       ['c','ingressClassName + host + path(/)+ pathType(Prefix)+ backend(service.name + port.number)'],
+       ['d','ingressClassName + nodePort + targetPort']],
+ explain:'✅ C 对 —— 五要素:<b>ingressClassName</b>(不写 = 流量分不到 nginx 控制器,新版必填)/ <b>host</b>(域名)/ <b>path</b>(路径 /)/ <b>pathType</b>(Prefix 或 Exact,必填)/ <b>backend.service.name + port.number</b>(新版写法,不是老的 serviceName/servicePort)。<br><b>前置条件:</b>后端 Service 的 <b>Endpoints 非空</b>(空 = Ingress 配再对也通不了)。<br><b>一条命令版:</b><code>kubectl create ingress web-ing --class=nginx --rule="web.cka.local/*=web-a-svc:80"</code>(考场临时救急用,但建议手写 YAML 更稳)。'};
+
+QS[34]={type:'radio',full:2,tag:'单选',
+ title:'节点 NotReady:排查第一刀砍哪里?',
+ q:'节点 <code>cka-worker2</code> 变成 NotReady,正确的排查修复顺序是?',
+ ans:'a',
+ opts:[['a','ssh 上节点 systemctl status kubelet —— 大多数 NotReady 就是 kubelet 挂了:systemctl start kubelet + enable,约 1 分钟心跳回 Ready'],
+       ['b','kubectl delete node cka-worker2 让它重新注册'],
+       ['c','kubectl cordon cka-worker2 先不让报错'],
+       ['d','重启 apiserver 再看']],
+ explain:'✅ A 对 —— <b>NotReady = kubelet 心跳断了</b>:status → start → <b>enable(开机自启)</b> 三连;K8S 默认约 40s 判失联,<b>恢复同样要等心跳</b>,修完别干瞪眼前几秒。<br>❌ B:delete node 会把节点上的对象关系全弄乱,是破坏不是修复;<br>❌ C:cordon 只是禁调度,<b>题面要求「保持可调度」用它蒙混 = 0 分</b>(审计里专门查 SchedulingDisabled);<br>❌ D:apiserver 在控制面,和 worker 节点失联无关。<br><b>验证三连:</b>get nodes(worker2 Ready)/ systemctl is-active kubelet(active)/ 节点上的 Pod 陆续回 Running。'};
+
+/* ═══ 题库 Q35-Q38 · Killer 模拟器同步(上)═══ */
+QS[35]={type:'radio',full:2,tag:'单选',
+ title:'kubeconfig 三抽取:contexts / 当前 context / 证书导出?',
+ q:'给定 kubeconfig 文件 <code>/course/1/kubeconfig</code>,要:① 列出全部 context 名(一行一个写入文件)② 查当前 context 名 ③ 把指定用户的 client-certificate-data 解 base64 导出成证书。哪组命令对?',
+ ans:'b',
+ opts:[['a','kubectl get contexts --kubeconfig /course/1/kubeconfig → kubectl config current --kubeconfig … → cat 文件手工找证书段'],
+       ['b','kubectl config get-contexts --kubeconfig … -o name → kubectl config current-context --kubeconfig … → kubectl config view --kubeconfig … --raw -o jsonpath 抽 .users[].user.client-certificate-data(按用户名过滤)| base64 -d'],
+       ['c','同 B 但 view 不带 --raw,让它直接输出'],
+       ['d','echo $KUBECONFIG + grep -A3 users 手工抄']],
+ explain:'✅ B 对 —— 三抽取组合拳:<b>get-contexts -o name</b>(只出名字一行一个,直接重定向进文件)/ <b>config current-context</b>(只出当前名)/ <b>config view --raw + jsonpath</b> 抽 client-certificate-data 再管道 <b>base64 -d</b> 解码,jsonpath 按用户名过滤(表达式外层双引号、内部字符串单引号)。<br>❌ A:contexts 不是 API 资源没有 get contexts;current 也不是子命令(是 current-context);<br>❌ C:<b>不带 --raw 证书数据会被截断</b> —— 三抽取第一大坑;<br>❌ D:$KUBECONFIG 只是路径变量,手工抄又慢又错。<br><b>验收:</b>cert 开头 = -----BEGIN CERTIFICATE-----;contexts 文件行数 = context 个数。Killer Q1 原题。'};
+
+QS[36]={type:'radio',full:2,tag:'单选',
+ title:'Helm 装 cert-manager:CRD 参数与 ClusterIssuer?',
+ q:'用 Helm 在 cert-manager 命名空间安装 jetstack/cert-manager(Release 同名,CRD 要一起装好),之后再 apply ClusterIssuer。哪组命令/说法对?',
+ ans:'d',
+ opts:[['a','helm install cert-manager jetstack/cert-manager -n cert-manager --set installCRDs=true'],
+       ['b','helm install cert-manager jetstack/cert-manager(不指定 -n)'],
+       ['c','--set crds.enabled=false(跳过 CRD,装得更快)→ 直接 apply ClusterIssuer'],
+       ['d','kubectl create ns cert-manager → helm install cert-manager jetstack/cert-manager -n cert-manager --set crds.enabled=true → 改好 yaml 再 kubectl apply -f']],
+ explain:'✅ D 对 —— 新版 chart 的 CRD 参数是 <b>--set crds.enabled=true</b>(老参数 installCRDs 已废弃);ClusterIssuer 是 CRD 定义的 kind,CRD 没装好 apply 直接报 no matches for kind。<br>❌ A:installCRDs 是老写法,新版 chart 报 unknown flag;<br>❌ B:不指定 -n 会装进 default,题面要求 cert-manager 命名空间;<br>❌ C:CRD 不装 = ClusterIssuer 这个 kind 都不存在。<br><b>陷阱:</b>建的是 <b>ClusterIssuer</b>(集群级)不是 Issuer(ns 级);crlDistributionPoints 缩进到 spec.selfSigned 下一级;题面明说不要求真签出证书。Killer Q2 原题。'};
+
+QS[37]={type:'radio',full:2,tag:'单选',
+ title:'QoS 驱逐顺序:谁最先被杀?怎么一条命令筛出来?',
+ q:'节点资源(cpu/memory)耗尽时,哪类 Pod 最先被终止?怎么用一条 kubectl 命令把它们的名字筛出来?',
+ ans:'a',
+ opts:[['a','BestEffort(没配 requests/limits)最先;kubectl get pods -o jsonpath 的 range 段按 .status.qosClass=="BestEffort" 过滤出 .metadata.name'],
+       ['b','Guaranteed(requests=limits)最先被杀'],
+       ['c','BestEffort 最先,但 QoS 只能手工算,没有命令能查'],
+       ['d','按 Pod 创建时间最老的先杀']],
+ explain:'✅ A 对 —— 节点压力驱逐顺序:<b>BestEffort(无 requests/limits)最先 → Burstable(有 requests)→ Guaranteed(requests=limits)最后</b>;QoS 等级就存在 <b>.status.qosClass</b>,jsonpath range 过滤后重定向进文件(killer 原题还会先 custom-columns 人肉核对数量)。<br>❌ B:Guaranteed 最受保护,最后被杀;<br>❌ C:qosClass 是标准字段:<code>get pods -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass</code> 直接看;<br>❌ D:资源压力驱逐按 QoS + 优先级排,不看创建时间。<br><b>验收:</b>有几个 BestEffort 就写几行,别多别少。Killer Q4 原题。'};
+
+QS[38]={type:'radio',full:2,tag:'单选',
+ title:'Kustomize 换 HPA:旧 ConfigMap 怎么「彻底删除」?',
+ q:'应用用 kustomize 管理(base + staging/prod overlay),原来靠 ConfigMap horizontal-scaling-config 扩缩,现在换 HPA。把 overlay 里的 ConfigMap yaml 删掉重新 apply 后,集群里的旧 ConfigMap 会?',
+ ans:'c',
+ opts:[['a','被 kubectl apply 自动删除(文件没了 = 对象没了)'],
+       ['b','要 kubectl delete cm horizontal-scaling-config --all -A 一把梭'],
+       ['c','还留在集群里 —— kustomize 删文件不会删已存在的对象,必须每个环境的 ns 手动 delete --ignore-not-found'],
+       ['d','在 HPA yaml 里加个清理字段让 apply 顺手删']],
+ explain:'✅ C 对 —— ★<b>apply 声明的是「想要的」,不是「不要的」</b>:文件从 kustomization.yaml 移除后,集群里已建出的 ConfigMap 不会自动消失,题面的 completely delete 就卡这一步;staging / prod 每个 ns 各删一次:<code>kubectl -n api-gateway-staging delete cm horizontal-scaling-config --ignore-not-found</code>(prod 同理)。<br>❌ A:经典误解,apply 只管文件里还写着的对象;<br>❌ B:--all -A 太粗暴容易误删;<br>❌ D:没有这种字段。<br><b>HPA 要点(同题):</b>autoscaling/v2 / scaleTargetRef 指向 Deployment / minReplicas 2,maxReplicas staging=4、prod=6 / metrics: Resource cpu Utilization 50%(百分比靠容器 resources.requests 算)。部署:<code>kubectl kustomize 目录 | kubectl apply -f -</code>。Killer Q5 原题。'};
+
+/* ═══ 题库 Q39-Q42 · Killer 模拟器同步(中)═══ */
+QS[39]={type:'radio',full:2,tag:'单选',
+ title:'PV/PVC 静态绑定:凑齐哪几个条件才 Bound?',
+ q:'PV <code>safari-pv</code>(2Gi / RWO / hostPath / <b>没写 storageClassName</b>)+ PVC <code>safari-pvc</code>(2Gi / RWO)。要 PVC Bound 到这个 PV 而不是被默认 StorageClass 动态供给顶包,正确说法是?',
+ ans:'a',
+ opts:[['a','PVC 必须显式写 storageClassName: ""(空串)—— 只匹配没有 SC 的 PV;再加上容量 ≥ 申请、访问模式一致,全对上才 Bound'],
+       ['b','什么都不用写,K8S 自动挑容量最小的 PV 绑'],
+       ['c','把 PVC 的 storageClassName 写成 PV 的名字 safari-pv'],
+       ['d','PV 和 PVC 必须在同一个 Namespace,否则永远 Pending']],
+ explain:'✅ A 对 —— 静态绑定三匹配:<b>storageClassName 相同(都为空 = 静态)</b> + <b>PV 容量 ≥ PVC 申请</b> + <b>accessModes 一致</b>;<code>storageClassName: ""</code> 是防顶包的关键(不写 = 交给默认 SC 动态供给,hostPath PV 永远没人绑)。<br>❌ B:不写 SC 的 PVC 会被默认 SC 抢走动态供给;<br>❌ C:storageClassName 填的是 StorageClass 名,不是 PV 名;<br>❌ D:<b>PV 是集群级</b>(没有 ns),PVC 才在 ns 里。<br><b>后续三件套:</b>Deployment 挂卷 = volumes.persistentVolumeClaim.claimName → mountPath;hostPath type: DirectoryOrCreate 自动建目录;验证 get pv / get pvc 双向 Bound。Killer Q6(safari)原题。'};
+
+QS[40]={type:'radio',full:2,tag:'单选',
+ title:'kubectl top 两个脚本:node.sh 与 pod.sh?',
+ q:'metrics-server 已装好。写两个脚本:node.sh 显示<b>节点</b>资源使用、pod.sh 显示 <b>Pod 及其容器</b>的资源使用。脚本核心命令是?',
+ ans:'d',
+ opts:[['a','kubectl top nodes --all / kubectl top pods --all-containers'],
+       ['b','kubectl usage node / kubectl usage pod --containers'],
+       ['c','kubectl top node / kubectl top pod(pod 默认就带容器列)'],
+       ['d','kubectl top node / kubectl top pod --containers(题面点名 "and their containers")']],
+ explain:'✅ D 对 —— top node 看节点、top pod 看 Pod;<b>要按容器细分必须加 --containers</b>(题面 "and their containers" 就是暗示这个 flag)。<br>❌ A:--all / --all-containers 是编的 flag(pod 只认 -A 看<b>全部命名空间</b>);<br>❌ B:没有 usage 子命令;<br>❌ C:默认只有 Pod 汇总一行,没有容器明细。<br><b>别忘了:</b>脚本 <b>chmod +x</b>(可执行位是评分点);没装 metrics-server 会报 Metrics API not available;top pods -A --sort-by=cpu 还能排序找耗资源大户。Killer Q7 原题。'};
+
+QS[41]={type:'radio',full:2,tag:'单选',
+ title:'kubeadm 版本对齐 + join:顺序和要点?',
+ q:'节点 node1 跑着旧版 Kubernetes 且还没加入集群。要升到和控制面<b>完全一致</b>再用 kubeadm join 加进去,正确顺序是?',
+ ans:'b',
+ opts:[['a','直接在 node1 上 kubeadm join,版本会自动对齐'],
+       ['b','控制面查精确版本(get nodes 看 kubeletVersion)→ node1 上 apt install kubeadm=kubelet=kubectl= 三个<b>同版本</b>(包版本号带 -1.1 后缀)→ 控制面 kubeadm token create --print-join-command → node1 sudo 执行 join → 等约 1 分钟 Ready'],
+       ['c','只升级 kubeadm 一个包就够,kubelet / kubectl 无所谓'],
+       ['d','在 node1 上自己 kubeadm init 建个新集群']],
+ explain:'✅ B 对 —— 四步走:查版本 → <b>三件套装同版本</b>(apt 包版本号带 -1.1,如 1.32.1-1.1)→ 控制面 <b>kubeadm token create --print-join-command</b> 拿 join 命令 → node1 sudo 执行;<br>❌ A:版本不齐 join 后 kubelet 起不来;<br>❌ C:kubelet 版本不匹配 = 节点 NotReady;<br>❌ D:init 是<b>新建控制面</b>,不是加入已有集群。<br><b>验收:</b>控制面 get nodes,node1 Ready(join 后 kubelet 要约 1 分钟心跳,别干瞪眼);内存不足时先 swapoff。Killer Q8 原题(黑洞题:三件套同版本不丢分)。'};
+
+QS[42]={type:'radio',full:2,tag:'单选',
+ title:'SA + Pod 内 curl 查 Secrets:三件怎么凑?',
+ q:'建 Pod 用指定 SA 运行,再进容器用 curl 手动查本 ns 的全部 Secrets、结果写文件。SA 怎么指定、token 从哪来、请求头怎么写?',
+ ans:'a',
+ opts:[['a','run 时 --overrides 指定 spec.serviceAccountName;token = cat /var/run/secrets/kubernetes.io/serviceaccount/token;curl -H "Authorization: Bearer $TOKEN" + --cacert ca.crt 请求 https://kubernetes.default.svc/api/v1/namespaces/XX/secrets'],
+       ['b','kubectl create token secret-reader 生成后拷进容器'],
+       ['c','SA 信息在 /etc/kubernetes/sa.conf 里读'],
+       ['d','curl 不用带证书和头,直接请求 API 地址就能查']],
+ explain:'✅ A 对 —— SA 三件套自动挂载在 <b>/var/run/secrets/kubernetes.io/serviceaccount/</b>(token / ca.crt / namespace);API 地址用集群内域名 <b>kubernetes.default.svc</b>;curl 记得 <b>-s</b>(不加会把进度条写进结果文件)。<br>❌ B:create token 是在<b>你本机</b>生成临时 token,不是容器内的身份;<br>❌ C:没有这个文件,编的;<br>❌ D:API 是 HTTPS,必须 --cacert + Bearer 头,否则 403 / 证书错误。<br><b>重定向玄机:</b>输出 <code>&gt;</code> 写在你本机执行(exec 的输出回到本机),文件位置天然不错。Killer Q9 原题。'};
+
+/* ═══ 题库 Q43-Q46 · Killer 模拟器同步(中下)═══ */
+QS[43]={type:'radio',full:2,tag:'单选',
+ title:'RBAC 三件套一条龙:SA + Role + RoleBinding?',
+ q:'在 project-hamster 建 ServiceAccount <code>processor</code>,再建同名 Role 和 RoleBinding,权限 = 该 SA 在该命名空间<b>只能 create</b> Secrets 和 ConfigMaps。哪组命令对?',
+ ans:'c',
+ opts:[['a','kubectl -n project-hamster create role processor --verb=create --resource=secret,configmap'],
+       ['b','create sa + create clusterrole + clusterrolebinding(一步到位更保险)'],
+       ['c','create sa processor → create role processor --verb=create --resource=secrets,configmaps → create rolebinding processor --role=processor --serviceaccount=project-hamster:processor'],
+       ['d','同 C 但 verb 写成 --verb=create,get,list(顺手多给两个)']],
+ explain:'✅ C 对 —— 三件套一条龙:<b>create sa → create role(--verb=create --resource=secrets,configmaps)→ create rolebinding --role=processor --serviceaccount=命名空间:名字</b>;资源名用<b>复数</b>。<br>❌ A:resource 要复数 secrets,configmaps,单数直接报错;<br>❌ B:题面只要该 ns 生效,clusterrole / clusterrolebinding = 权限放大,直接错;<br>❌ D:verb 只给 create —— <b>多给 get/list 就是超权</b>,判 0。<br><b>验证:</b>auth can-i create secrets --as=system:serviceaccount:project-hamster:processor = yes;delete = no。与 Q21 区分:Q21 是把现成 ClusterRole 绑进 ns(范围题),这题是从零建三件套(创建题)。Killer Q10 原题(送分)。'};
+
+QS[44]={type:'radio',full:2,tag:'单选',
+ title:'DaemonSet 要上控制面:缺哪个字段就落不下去?',
+ q:'在 project-tiger 建 DaemonSet <code>ds-important</code>(httpd:2-alpine,requests 10m cpu / 10Mi mem),要求在<b>所有节点</b>运行<b>包括控制面</b>。YAML 里缺了什么就上不了控制面?',
+ ans:'b',
+ opts:[['a','什么都不用加,DaemonSet 天然会调度到控制面'],
+       ['b','tolerations: 容忍 node-role.kubernetes.io/control-plane 的 NoSchedule 污点(key + operator: Exists + effect: NoSchedule)'],
+       ['c','nodeSelector: 只选 control-plane 标签的节点'],
+       ['d','affinity: required podAntiAffinity']],
+ explain:'✅ B 对 —— 控制面默认带 <b>node-role.kubernetes.io/control-plane:NoSchedule</b> 污点,DS 的 Pod 想上去必须 <b>tolerations 容忍</b>(key + operator: Exists + effect: NoSchedule),少一台 = 少分。<br>❌ A:普通 Pod / DS 都会被该污点拦在 worker 上;<br>❌ C:nodeSelector 是「Pod 挑节点」,方向反了(还只会跑控制面);<br>❌ D:反亲和管「每节点几个」,管不了污点。<br><b>同题细节:</b>labels 外层 metadata 和 template.metadata <b>两处都写</b>;resources.requests {cpu: 10m, memory: 10Mi};验证 get pods -o wide 每节点一个。呼应 Q28(污点)与 Q30(nodeSelector)。Killer Q11 原题。'};
+
+QS[45]={type:'radio',full:2,tag:'单选',
+ title:'podAntiAffinity:第三个 Pod Pending 是对是错?',
+ q:'Deployment <code>deploy-important</code> 3 副本,集群只有 2 台 worker,要求用 <code>topologyKey: kubernetes.io/hostname</code> 保证每台 worker 最多跑 1 个该 Pod。apply 后 2 Running + 1 Pending,怎么办?',
+ ans:'d',
+ opts:[['a','调度器出问题了,把副本数改成 2'],
+       ['b','antiAffinity 写错了,改成 preferred(软约束)就能全跑起来'],
+       ['c','改用 nodeSelector 把 Pod 分到两台机器'],
+       ['d','什么都不用改 —— required podAntiAffinity 下 2 台机器只容 2 个 Pod,第三个 Pending 是题面设计的正确结果']],
+ explain:'✅ D 对 —— <b>podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution</b>(硬约束)+ labelSelector.matchLabels{id: very-important} + <b>topologyKey: kubernetes.io/hostname</b> = 以「节点」为拓扑域、每域最多 1 个;资源不够就 Pending —— <b>题面明说这是预期状态,动了反而错</b>。<br>❌ A:改副本数 = 不按题面做;<br>❌ B:preferred 是「尽量不」软约束,约束不住「最多一个」;<br>❌ C:nodeSelector 管「Pod 挑节点」,管不住「同节点最多几个」。<br><b>细节:</b>双容器 container1(nginx:1-alpine)+ container2(registry.k8s.io/pause:3.10)按题面写;labels 两处都写。Killer Q12 原题(与 Q13 调度题防串)。'};
+
+QS[46]={type:'radio',full:2,tag:'单选',
+ title:'Ingress → Gateway API HTTPRoute:rules 怎么排?',
+ q:'把老 Ingress 换成 HTTPRoute(对着已有 Gateway):<code>/auto</code> 要「User-Agent <b>精确等于</b> mobile → mobile 后端,否则 → desktop 后端」。rules 的顺序怎么排才对?',
+ ans:'c',
+ opts:[['a','顺序无所谓,Gateway API 自动匹配最具体的规则'],
+       ['b','带 header 匹配的规则放最后(兜底规则优先)'],
+       ['c','带 header 的 /auto→mobile 放最前,其次无 header 的 /auto→desktop 兜底,再排 /desktop、/mobile'],
+       ['d','HTTPRoute 不支持按 header 匹配,做不了']],
+ explain:'✅ C 对 —— HTTPRoute 的 <b>rules 顺序就是优先级,先匹配先赢</b>:UA=mobile 的规则必须排在无 header 的 /auto 兜底<b>前面</b>,否则永远走不到 mobile。<br>❌ A/B:顺序反了 = mobile 分流永不生效;<br>❌ D:matches.headers 完全支持(name: User-Agent / type: Exact / value: mobile)。<br><b>写法要点:</b>parentRefs 指向已有 Gateway;hostnames 抄老 Ingress;backendRefs [{name: mobile, port: 抄题面}] —— 难点全在两层缩进对齐;验证:desktop / mobile / auto+UA=mobile / auto 四条 curl 逐条对。呼应 Q33(Ingress 五要素)。Killer Q13 原题(黑洞题:rules 顺序)。'};
+
+/* ═══ 题库 Q47-Q50 · Killer 模拟器同步(下)═══ */
+QS[47]={type:'radio',full:2,tag:'单选',
+ title:'证书有效期双验 + 续期命令:怎么查、怎么写?',
+ q:'① 用 openssl 查 kube-apiserver 服务器证书有效期;② 再用 kubeadm 列出各证书有效期互验;③ 把「能续期 apiserver 证书的 kubeadm 命令」写进脚本文件(<b>只写不执行</b>)。哪组对?',
+ ans:'b',
+ opts:[['a','openssl x509 -noout -enddate -in /etc/kubernetes/pki/apiserver.key(读 .key)'],
+       ['b','openssl x509 -noout -enddate -in /etc/kubernetes/pki/apiserver.crt → kubeadm certs check-expiration → echo kubeadm-certs-renew-apiserver 写进 .sh + chmod +x'],
+       ['c','续期命令写 kubeadm certs renew all(一次全续省事)'],
+       ['d','必须用老命令 kubeadm alpha certs renew 才有效']],
+ explain:'✅ B 对 —— openssl 读的是 <b>.crt(证书)</b>不是 .key(私钥);kubeadm <b>certs check-expiration</b> 列出全部证书有效期,和 openssl 的 enddate 应一致(老版本才是 alpha);续期命令 = <b>kubeadm certs renew apiserver</b>,写入脚本后 <b>chmod +x</b>(可执行位是评分点)。<br>❌ A:读私钥查不了有效期;<br>❌ C:题面只要 apiserver 一张,renew all 超范围;<br>❌ D:新版已转正为 kubeadm certs,不必 alpha。<br><b>陷阱:</b>★只写文件<b>不要执行</b> —— 真执行了续期反而可能判错。Killer Q14 原题。'};
+
+QS[48]={type:'radio',full:2,tag:'单选',
+ title:'NetworkPolicy EGRESS 白名单:怎么只放行两条出向?',
+ q:'安全加固:让 project-snake 里 <code>backend-*</code> Pod <b>只允许</b>连 <code>db1-*</code> 的 1111 端口和 <code>db2-*</code> 的 2222 端口,其余出向(vault 等)全断。策略怎么写?',
+ ans:'a',
+ opts:[['a','podSelector 选 app=backend;policyTypes: [Egress];egress 两条 rule 各带自己的 to(podSelector 选 db1 / db2)+ ports(1111 / 2222);不写 Ingress'],
+       ['b','podSelector 选 db1 和 db2(管被访问的那侧)'],
+       ['c','policyTypes: [Ingress, Egress] 两个都写上更安全'],
+       ['d','一条 rule 搞定:to 同时写 db1+db2,ports 合并写 1111、2222']],
+ explain:'✅ A 对 —— Egress 白名单:策略管的是 <b>podSelector 选中谁</b>(backend),规则放行它<b>出站</b>到哪;每个 rule 的 <b>to + ports 各自配对</b>,不能合并;policyTypes 只写 <b>Egress</b> —— 没列出的出向默认全拒。<br>❌ B:podSelector 选错对象,变成管 db 的出向;<br>❌ C:多写 Ingress 会把 backend 的<b>入向也全封死</b>(等于加上一条空 ingress),业务直接断;<br>❌ D:to 和 ports 是配对的,合并后 1111 也能连 db2,权限放错。<br><b>验证:</b>backend→db1:1111 通、backend→db2:2222 通、backend→vault:3333 必须超时。呼应 Q6(NP 概念:选中即默认全拒)。Killer Q15 原题。'};
+
+QS[49]={type:'radio',full:2,tag:'单选',
+ title:'CoreDNS 加 custom-domain:顺序和写法?',
+ q:'要集群里 <code>SERVICE.NAMESPACE.custom-domain</code> 解析结果与 <code>SERVICE.NAMESPACE.cluster.local</code> 相同,<b>原域名继续可用</b>(in addition)。正确操作顺序 / 写法?',
+ ans:'d',
+ opts:[['a','直接 kubectl edit cm coredns 改,改崩了再想办法'],
+       ['b','rewrite stop name suffix cluster.local custom-domain(方向反着写)'],
+       ['c','用替换式 rewrite,custom-domain 完全取代 cluster.local'],
+       ['d','先备份 cm(get cm coredns -o yaml &gt; backup)→ Corefile 的 .: 块内 plugins 平级加 rewrite stop name suffix custom-domain cluster.local → rollout restart deploy coredns → busybox nslookup 双域名验证']],
+ explain:'✅ D 对 —— <b>先备份再动手</b>(Corefile 缩进错一格 = 全集群 DNS 崩);<b>suffix 模式</b>保留原域名(题面 in addition to it);改完必须 <b>rollout restart deploy coredns</b> 才生效;快速恢复 = apply 备份 + restart。<br>❌ A:无备份的黑盒操作,黑洞题大忌;<br>❌ B:rewrite 方向反了(后缀顺序是「新 后旧」—— rewrite stop name suffix custom-domain cluster.local = 把 custom-domain 视为 cluster.local 的别名);<br>❌ C:替换式会废掉原域名,违反题面。<br><b>验证:</b>busybox:1 起临时 Pod,nslookup kubernetes.default.svc.cluster.local 和 …custom-domain 都要出 IP。Killer Q16 原题(黑洞题:先备份再改)。'};
+
+QS[50]={type:'radio',full:2,tag:'单选',
+ title:'crictl 取证:两行容器 / runtimeType / 日志落哪台机器?',
+ q:'建好 Pod 后 ssh 到所在节点用 crictl 取证:容器 ID、info.runtimeType、容器日志。节点上 <code>crictl ps</code> 的输出和文件落盘要注意什么?',
+ ans:'b',
+ opts:[['a','crictl ps 只有一行,随便用哪个 ID 都行'],
+       ['b','crictl ps 有两行(sandbox pause + 业务容器),认准 httpd 那行的 ID;crictl inspect ID | grep runtimeType;crictl logs ID;★文件重定向要落在本机 —— 直接在远端节点上执行 &gt; 会把文件落在节点上'],
+       ['c','crictl logs 要传 Pod 名,不能传容器 ID'],
+       ['d','runtimeType 用 crictl images 查']],
+ explain:'✅ B 对 —— <b>crictl ps 两行</b>:一行 sandbox(pause)+ 一行业务容器(httpd),认准业务那行 ID;<b>crictl inspect &lt;ID&gt;</b> 里 grep runtimeType(io.containerd.runc.v2);<b>crictl logs &lt;ID&gt;</b> 拿日志;<br>❌ A:拿 pause 的 ID 全错;<br>❌ C:crictl logs 按<b>容器 ID</b>(K8S 层才是 Pod 名);<br>❌ D:images 只看镜像,运行时类型在 inspect 的 info 里。<br><b>落盘玄机:</b><code>ssh node1 sudo crictl logs ID &gt; /course/17/xx.log</code> 要在<b>本机</b>执行 —— 重定向在本机发生,文件才落在考题要求的机器;直接在 node1 上 &gt; 会落错机器。呼应 Q9(crictl vs docker)。Killer Q17 原题。'};
+
+/* ═══ 题库 Q51-Q52 · kind 种类与作用 ═══ */
+QS[51]={type:'radio',full:2,tag:'单选',
+ title:'kind 种类:哪一组全部是合法 kind?',
+ q:'YAML 第二行 kind 填对象类型。下面哪一组<b>全部是合法的 kind</b>(都能直接写进 YAML 创建)?',
+ ans:'c',
+ opts:[['a','Pod · Volume · Container · ServiceAccount'],
+       ['b','Pod · DeploymentConfig · Service · Secret'],
+       ['c','Pod · StatefulSet · ConfigMap · Ingress'],
+       ['d','Pod · NodePort · Workload · Namespace']],
+ explain:'✅ C 全真 —— Pod(最小调度单元)/ StatefulSet(有状态控制器)/ ConfigMap(配置)/ Ingress(七层入口),全是标准 kind。<br>❌ A:<b>Volume / Container 是 spec 里的字段</b>,不是独立资源 —— 没有单独叫 Volume 的 kind;<br>❌ B:<b>DeploymentConfig 是 OpenShift 的</b> kind,原生 K8S 没有(对应物是 Deployment);<br>❌ D:<b>NodePort 是 Service 的 type 取值</b>(ClusterIP / NodePort / LoadBalancer 三兄弟),<b>Workload 是概念统称</b>(呼应 Q15),都不是 kind。<br><b>合法 kind 还有一大堆:</b>Service / Secret / Namespace / PV / PVC / StorageClass / Role / RoleBinding / NetworkPolicy / HPA…<b>记忆法:能被 kubectl get 到的就是 kind。</b>'};
+
+QS[52]={type:'match',full:2,tag:'连线题',
+ title:'kind ↔ 作用:这六类资源各干什么?',
+ q:'左侧 6 个常用 kind,右侧 6 句作用描述(顺序已打乱)—— 在下拉框里给每句描述选它对应的资源字母。',
+ left:['Deployment','Service','ConfigMap','Namespace','PersistentVolumeClaim','CronJob'],
+ rows:[['C','把非敏感配置(键值 / 文件)灌进容器,改配置不用重打镜像'],
+       ['F','像 crontab:到点自动起一次性任务,如每天凌晨 3 点备份'],
+       ['A','无状态应用标配:管副本数、滚动更新、回滚、挂了自愈'],
+       ['E','「我要多少存储」的申请单:Pod 把它当卷挂,集群给它配 PV'],
+       ['D','把资源按团队 / 环境分组隔离,配额和 RBAC 也在这里划'],
+       ['B','给一组 Pod 一个稳定访问入口 + 负载均衡,Pod 换 IP 也不怕']],
+ explain:'<b>对照答案:</b>C=ConfigMap 配置注入 · F=CronJob 定时任务 · A=Deployment 无状态滚更自愈 · E=PVC 申请存储 · D=Namespace 分组隔离 · B=Service 稳定入口 + 负载均衡。<br><b>辨析:</b>Job 是一次性跑完就退,CronJob 才是到点定时跑(对照 Q2 连线);Secret 和 ConfigMap 同机制但存敏感数据;PV 是「库存」、PVC 是「申请单」(对照 Q26 / Q39);Service 稳定靠固定 VIP + DNS 名,后端 Endpoints 跟着 Pod 变(对照 Q25 三端口)。'};
+
+/* ═══ 导航与渲染 ═══ */
+function qclass(n){
+  var c='qn';
+  if(flags[n])c+=' flag';
+  if(submitted[n]!==undefined)c+=(submitted[n]===QS[n].full?' done':' learn');
+  if(n===cur)c+=' cur';
+  return c;
+}
+function renderNav(){
+  var h='',doneN=0,score=0;
+  for(var i=1;i<=N;i++){
+    h+='<button class="'+qclass(i)+'" onclick="go('+i+')">'+(flags[i]?'⚑ ':'')+i+'</button>';
+    if(submitted[i]!==undefined){doneN++;score+=submitted[i]}
+  }
+  document.getElementById('qnav').innerHTML=h;
+  document.getElementById('progress').textContent='已判 '+doneN+' / '+N+' 题 · 当前总分 '+score+' / '+FULL+' · 第 '+cur+' / '+N+' 题';
+  var fb=document.getElementById('flagb');
+  fb.className='btn'+(flags[cur]?' flag-on':'');
+  fb.textContent=flags[cur]?'⚑ 取消标记':'⚑ 标记本题';
+}
+function go(n){cur=n;render()}
+function nav(d){var n=cur+d;if(n<1||n>N)return;cur=n;render()}
+
+function render(){
+  var q=QS[cur],i,j;
+  var h='<div class="qmeta">第 '+cur+' / '+N+' 题 · '+q.tag+' · 本题 '+q.full+' 分'+(flags[cur]?' · ⚑ 已标记':'')+'</div>'
+       +'<h2>'+cur+'. '+q.title+'</h2><p>'+q.q+'</p>';
+  if(q.type==='multi'){
+    h+='<div class="opts">';
+    for(i=0;i<q.items.length;i++)h+='<span class="opt" data-i="'+i+'" onclick="togOpt(this)">'+q.items[i][0]+'<span class="mark"></span></span>';
+    h+='</div>';
+  }else if(q.type==='match'){
+    h+='<div class="letters">';
+    for(i=0;i<q.left.length;i++)h+='<div><b>'+LT[i]+'</b>'+q.left[i]+'</div>';
+    h+='</div>';
+    for(i=0;i<q.rows.length;i++){
+      h+='<div class="mrow"><div class="scene">'+(i+1)+'. '+q.rows[i][1]+'</div><select data-i="'+i+'"><option value="">— 选控制器 —</option>';
+      for(j=0;j<q.left.length;j++)h+='<option value="'+LT[j]+'">'+LT[j]+'. '+q.left[j]+'</option>';
+      h+='</select></div>';
+    }
+  }else{
+    for(i=0;i<q.opts.length;i++)h+='<label class="cho" data-v="'+q.opts[i][0]+'"><input type="radio" name="rq" value="'+q.opts[i][0]+'"><code>'+q.opts[i][1]+'</code></label>';
+  }
+  h+='<div class="qscore" id="qscore"></div><div class="explain" id="explain">'+q.explain+'</div>';
+  document.getElementById('qbody').innerHTML=h;
+  document.getElementById('subb').disabled=(submitted[cur]!==undefined);
+  document.getElementById('qbody').scrollTop=0;
+  renderNav();
+}
+
+function togOpt(el){if(el.classList.contains('locked'))return;el.classList.toggle('sel')}
+
+/* ═══ 判分 ═══ */
+function submitQ(){
+  if(submitted[cur]!==undefined)return;
+  var q=QS[cur],score=0,i,msg='';
+  if(q.type==='multi'){
+    var els=document.querySelectorAll('#qbody .opt'),picked=0,hit=0,miss=0,wrong=0;
+    for(i=0;i<els.length;i++)if(els[i].classList.contains('sel'))picked++;
+    if(picked===0){alert('至少选中一张卡片再提交');return}
+    for(i=0;i<els.length;i++){
+      var it=q.items[+els[i].dataset.i];
+      var sel=els[i].classList.contains('sel');
+      var mk=els[i].querySelector('.mark');
+      els[i].classList.remove('sel');els[i].classList.add('locked');
+      if(sel&&it[1]){els[i].classList.add('right');mk.textContent='✓';hit++;score++}
+      else if(sel&&!it[1]){els[i].classList.add('wrong');mk.textContent='✘ 不是控制器';wrong++}
+      else if(!sel&&it[1]){els[i].classList.add('miss');mk.textContent='漏选';miss++}
+    }
+    var fp1=(score===q.full);
+    msg=fp1?'🎉 满分 '+score+' / '+q.full+' —— 一个不漏一个不多,控制器家族背熟了!':
+      ('得分 '+score+' / '+q.full+(miss?' · 漏选 '+miss+' 个(黄框)':'')+(wrong?' · 误选 '+wrong+' 个(红框)':'')+' —— 解析在下方');
+    finish(score,fp1?'pass':(score>0?'part':'fail'),msg);
+  }else if(q.type==='match'){
+    var sels=document.querySelectorAll('#qbody .mrow select'),unpicked=0;
+    for(i=0;i<sels.length;i++)if(!sels[i].value)unpicked++;
+    if(unpicked>0){alert('还有 '+unpicked+' 个场景没连线,全部选完再提交');return}
+    for(i=0;i<sels.length;i++){
+      var row=sels[i].parentNode;
+      var good=(sels[i].value===q.rows[i][0]);
+      row.classList.add(good?'ok':'bad');
+      sels[i].disabled=true;
+      if(good)score++;
+    }
+    var fp2=(score===q.full);
+    msg=fp2?'🎉 全对 '+score+' / '+q.full+' —— 七种控制器什么场景用哪个,门儿清!':
+      ('连对 '+score+' / '+q.full+' —— 绿行=对,红行=连错,对照答案在下方');
+    finish(score,fp2?'pass':(score>0?'part':'fail'),msg);
+  }else{
+    var pk=document.querySelector('#qbody input[name="rq"]:checked');
+    if(!pk){alert('先选一个答案再提交');return}
+    var labels=document.querySelectorAll('#qbody .cho');
+    for(i=0;i<labels.length;i++){
+      labels[i].classList.add('locked');
+      labels[i].querySelector('input').disabled=true;
+      if(labels[i].dataset.v===q.ans)labels[i].classList.add('right');
+      else if(labels[i].dataset.v===pk.value)labels[i].classList.add('wrong');
+    }
+    score=(pk.value===q.ans)?1:0;
+    msg=score?'🎉 答对了!解析在下方':'❌ 答错了 —— 绿框=正确答案,红框=你选的,解析在下方';
+    finish(score,score?'pass':'fail',msg);
+  }
+}
+function finish(score,cls,msg){
+  submitted[cur]=score;
+  var sc=document.getElementById('qscore');
+  sc.className='qscore show '+cls;
+  sc.textContent=msg;
+  document.getElementById('explain').classList.add('show');
+  document.getElementById('subb').disabled=true;
+  renderNav();
+}
+
+/* ═══ 重做 / 旗标 ═══ */
+function retryQ(){delete submitted[cur];render()}
+function toggleFlag(){flags[cur]=!flags[cur];renderNav()}
+
+/* ═══ 交卷总览(成绩单)═══ */
+function endExam(){
+  var sub=0,total=0;
+  var h='<h1>成绩单 · 交卷总览</h1><p class="sub">满分 '+FULL+' 分 · 未提交的题按 0 分计 —— 想逐题复盘就点最下面「返回逐题复盘」</p>';
+  h+='<table class="rt"><tr><th style="width:58%">题目</th><th>题型</th><th>得分</th><th>判定</th></tr>';
+  for(var i=1;i<=N;i++){
+    var q=QS[i],s=submitted[i];
+    var tn={multi:'多选',match:'连线',radio:'单选'}[q.type];
+    if(s===undefined){
+      h+='<tr><td>Q'+i+' · '+q.title+'</td><td>'+tn+'</td><td>— / '+q.full+'</td><td style="color:#9aa0a6">未提交</td></tr>';
+    }else{
+      sub++;total+=s;
+      var full=(s===q.full);
+      h+='<tr><td>Q'+i+' · '+q.title+'</td><td>'+tn+'</td><td>'+s+' / '+q.full+'</td><td class="'+(full?'g':'r')+'">'+(full?'✓ 满分':'✘ 有错(解析在题页)')+'</td></tr>';
+    }
+  }
+  h+='</table>';
+  var pass=total>=FULL*0.66;
+  h+='<p class="total">总分:<span style="color:'+(pass?'#137333':'#c5221f')+'">'+total+' / '+FULL+'</span>'+(pass?' —— 过线(66%)!':' —— 未过线(66%),错题回去看解析再重做')+((sub<N)?' · 还有 '+(N-sub)+' 题没交':'')+'</p>';
+  h+='<button class="big" onclick="hideOv()">⬅ 返回逐题复盘(看解析 / 重做错题)</button>';
+  h+='<button class="big ghost" onclick="resetAll()">↺ 全部重做(清空所有答题与计时)</button>';
+  h+='<p class="foot">配套:<a href="k8s-cka-exam.html">CKA 模拟考场(17 题实操)</a> · <a href="k8s-cmd.html">命令速查</a> · <a href="cka.html">返回 CKA 备考中心</a></p>';
+  document.getElementById('ovbox').innerHTML=h;
+  document.getElementById('overlay').style.display='block';
+  document.getElementById('overlay').scrollTop=0;
+}
+function hideOv(){document.getElementById('overlay').style.display='none'}
+function resetAll(){
+  submitted={};flags={};
+  hideOv();
+  resetT();
+  cur=1;render();
+}
+
+/* ═══ 计时器(练习用)═══ */
+function fmt(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(x<10?'0':'')+x}
+function tick(){
+  if(!running)return;
+  remain--;
+  var t=document.getElementById('timer');
+  t.textContent=fmt(remain);
+  if(remain<=900&&!warned15){warned15=true;t.classList.add('warn')}
+  if(remain<=0){pauseT();alert('时间到!自动弹出成绩单(练习用计时,不影响判分)');endExam()}
+}
+function startT(){
+  if(running)return;
+  running=true;
+  document.getElementById('pbtn').textContent='⏸ 暂停';
+  tid=setInterval(tick,1000);
+}
+function pauseT(){
+  running=false;clearInterval(tid);
+  document.getElementById('pbtn').textContent='▶ 继续';
+}
+function resetT(){
+  pauseT();remain=7200;warned15=false;
+  var t=document.getElementById('timer');
+  t.textContent=fmt(remain);t.classList.remove('warn');
+}
+function startExam(){
+  document.getElementById('overlay').style.display='none';
+  startT();
+}
+
+/* ═══ 初始化:先渲染第 1 题(overlay 考前须知盖在上面)═══ */
+render();
+
+</script>
+</body>
+</html>
+
+

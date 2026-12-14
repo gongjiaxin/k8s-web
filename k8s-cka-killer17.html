@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清风 · Killer 模拟器 17 题中文对照作战卡 · K8S Web</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--muted:#8b949e;--blue:#326ce5;--cyan:#4fd1c5;--green:#48bb78;--orange:#f6ad55;--purple:#b794f4;--code:#161b22;--red:#fc8181}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.75;font-size:15px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  section,h2[id]{scroll-margin-top:72px}
+  .topbar{position:sticky;top:0;z-index:9;background:rgba(13,17,23,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 0}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .topbar a.home{color:var(--cyan);text-decoration:none;font-weight:600}
+  .topbar a.home:hover{text-decoration:underline}
+  .topbar .crumb{color:var(--muted);font-size:13px}
+  header.doc{padding:44px 0 8px}
+  h1{font-size:30px}
+  h1 small{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:8px}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:24px 0 8px}
+  .toc b{color:var(--cyan)}
+  section{padding:34px 0 6px;border-top:1px dashed var(--line);margin-top:30px}
+  h2{font-size:22px;margin-bottom:14px}
+  h2 .no{color:var(--blue);margin-right:8px;font-family:Consolas,monospace}
+  h2 .no.bad{color:var(--red)}
+  h3{font-size:16.5px;margin:18px 0 8px;color:var(--cyan)}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px}
+  li{margin:4px 0}
+  code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-family:Consolas,"Courier New",monospace;font-size:13.5px;color:var(--orange);word-break:break-all}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0;overflow-x:auto;font-size:13.5px;line-height:1.6;position:relative}
+  pre code{background:none;border:none;padding:0;color:#c8d6f0;white-space:pre}
+  .tip,.warn{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:14px}
+  .tip{background:rgba(72,187,120,.08);border:1px solid rgba(72,187,120,.35)}
+  .warn{background:rgba(252,129,129,.07);border:1px solid rgba(252,129,129,.35)}
+  .tip b{color:var(--green)} .warn b{color:var(--red)}
+  .tq{background:rgba(50,108,229,.08);border:1px solid rgba(50,108,229,.35);border-left-width:4px;border-radius:10px;padding:12px 16px;margin:12px 0;font-size:14px}
+  .tq>b{color:var(--cyan)}
+  code.mc{background:rgba(50,108,229,.15);border-color:transparent;color:var(--muted);font-size:12px;padding:1px 8px;margin-left:10px;vertical-align:3px;word-break:normal}
+  footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;text-align:center;color:var(--muted);font-size:13px}
+  footer a{color:var(--blue);text-decoration:none}
+  .learn-layout{display:flex;gap:28px;align-items:flex-start;max-width:1280px}
+  .learn-main{flex:1;min-width:0}
+  .learn-layout .toc{position:sticky;top:72px;order:2;flex:0 0 250px;width:250px;max-height:calc(100vh - 88px);overflow-y:auto;margin:24px 0 0;padding:16px 18px;font-size:14px}
+  .learn-layout .toc ol{columns:1;margin:10px 0 0;padding:0;list-style:none}
+  .learn-layout .toc ol li{margin:5px 0;padding:6px 10px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:rgba(255,255,255,.035);font-size:13.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .15s,background .15s}
+  .learn-layout .toc ol li:hover{border-color:var(--blue);background:rgba(50,108,229,.14)}
+  .learn-layout .toc ol li a{display:block;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .learn-layout .toc ol li a:hover{color:var(--cyan)}
+  .learn-layout .toc ol li.done{border-left-color:var(--green)}
+  .learn-layout .toc ol li.hei{border-left-color:var(--red)}
+  .learn-layout .toc ol li.flag{border-left-color:var(--orange)}
+  .learn-layout .toc .tn{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:4px;margin-right:7px;vertical-align:1px;background:rgba(50,108,229,.2);color:var(--cyan);white-space:nowrap}
+  .learn-layout .toc li.done .tn{background:rgba(72,187,120,.2);color:var(--green)}
+  .learn-layout .toc li.hei .tn{background:rgba(252,129,129,.2);color:var(--red)}
+  .learn-layout .toc li.flag .tn{background:rgba(246,173,85,.2);color:var(--orange)}
+  @media(max-width:960px){.learn-layout{flex-direction:column}.learn-layout .toc{position:static;order:0;width:auto;flex:auto;max-height:none;overflow:visible;margin:24px 0 8px}}
+  .copybtn{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:2px 9px;font-size:11.5px;color:var(--muted);cursor:pointer;font-family:inherit;z-index:2}
+  .copybtn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .copybtn.ok{background:rgba(72,187,120,.15);color:var(--green);border-color:var(--green)}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="home" href="cka.html">← 返回 CKA 备考中心</a><span class="crumb">K8S Web / 文档 / Killer 模拟器 17 题中文对照</span></div></div>
+<header class="doc wrap">
+  <h1>Killer 模拟器 · 17 题中文对照 + 作战卡<small>题源 = killer S1 全真模拟题(机器名/参数全随机换皮)· 每题 = 中文题面 → 命令卡 → 陷阱/母题 · ⚑=你在模拟器标过旗的题(回捞优先) · ⚫=黑洞预警 · 2026-12-05 整理</small></h1>
+</header>
+<div class="wrap learn-layout">
+<nav class="toc"><b>目录 · 17 题</b>
+  <ol>
+  <li class="flag"><a href="#q1"><em class="tn">Q1 ⚑</em>kubeconfig 三抽取</a></li>
+  <li class="done"><a href="#q2"><em class="tn">Q2</em>Helm 装 cert-manager</a></li>
+  <li class="done"><a href="#q3"><em class="tn">Q3</em>StatefulSet 缩容</a></li>
+  <li class="done"><a href="#q4"><em class="tn">Q4</em>QoS 驱逐顺序</a></li>
+  <li class="done"><a href="#q5"><em class="tn">Q5</em>HPA + Kustomize</a></li>
+  <li class="done"><a href="#q6"><em class="tn">Q6</em>PV/PVC safari(第9题换皮)</a></li>
+  <li class="done"><a href="#q7"><em class="tn">Q7</em>kubectl top 两个脚本</a></li>
+  <li class="hei"><a href="#q8"><em class="tn">Q8 ⚫</em>kubeadm 版本对齐+join</a></li>
+  <li class="done"><a href="#q9"><em class="tn">Q9</em>SA + Pod 内 curl 查 Secrets</a></li>
+  <li class="done"><a href="#q10"><em class="tn">Q10</em>RBAC 三件套(送分)</a></li>
+  <li class="done"><a href="#q11"><em class="tn">Q11</em>DaemonSet 全节点含控制面</a></li>
+  <li class="done"><a href="#q12"><em class="tn">Q12</em>Deployment podAntiAffinity</a></li>
+  <li class="hei"><a href="#q13"><em class="tn">Q13 ⚫</em>Ingress → Gateway API</a></li>
+  <li class="done"><a href="#q14"><em class="tn">Q14</em>证书有效期双验 + 续期</a></li>
+  <li class="done"><a href="#q15"><em class="tn">Q15</em>NetworkPolicy EGRESS</a></li>
+  <li class="hei"><a href="#q16"><em class="tn">Q16 ⚫</em>CoreDNS rewrite</a></li>
+  <li class="done"><a href="#q17"><em class="tn">Q17</em>crictl 查容器/日志</a></li>
+  <li class="done"><a href="#check"><em class="tn">末</em>交卷前 60 秒巡检</a></li>
+  </ol>
+</nav>
+<main class="learn-main">
+
+<section id="intro" style="border-top:none">
+  <h2><span class="no">📖</span>用法与铁律</h2>
+  <div class="tip"><b>用法</b>:模拟器里做题时开本页对照 —— 先读<b>英文题面</b>,卡壳再看<b>中文题面</b>,做完对着<b>命令卡</b>复盘;每题 = 中文题面 → 命令卡(⧉ 一键复制)→ 陷阱/母题。题干机器名 <code>cka####</code> 全随机,命令里的对象名/ns/路径以你当场题面为准。</div>
+  <div class="warn"><b>铁律</b>:每题先 <code>ssh &lt;指定机器&gt;</code>;对象名 / ns / 路径全照题面抄,不自由发挥;做完 30 秒验证。红线自评:Q8 / Q13 / Q16 三道黑洞题,先保证「三件套同版本 / rules 顺序 / 先备份再改」三件事不丢分。</div>
+</section>
+<section id="q1">
+  <h2><span class="no">Q1 ⚑</span>kubeconfig 三抽取<code class="mc">cka9412</code></h2>
+  <div class="tq"><b>中文题面</b>:从 <code>/course/1/kubeconfig</code> 提取三样信息:① 全部 context 名写入 <code>/course/1/contexts</code>,一行一个;② 当前 context 名写入 <code>/course/1/current-context</code>;③ 用户 account-0027 的客户端证书,解 base64 后写入 <code>/course/1/cert</code>。</div>
+  <pre><code>kubectl config get-contexts --kubeconfig /course/1/kubeconfig -o name &gt; /course/1/contexts
+kubectl config current-context --kubeconfig /course/1/kubeconfig &gt; /course/1/current-context
+kubectl config view --kubeconfig /course/1/kubeconfig --raw \
+  -o jsonpath='{.users[?(@.name=="account-0027")].user.client-certificate-data}' | base64 -d &gt; /course/1/cert</code></pre>
+  <div class="warn"><b>陷阱</b>:不带 <code>--raw</code> 证书数据会被截断;验一下 cert 开头是 <code>-----BEGIN CERTIFICATE-----</code>,contexts 行数 = context 个数。</div>
+</section>
+<section id="q2">
+  <h2><span class="no">Q2</span>Helm 装 cert-manager + ClusterIssuer<code class="mc">cka7968</code></h2>
+  <div class="tq"><b>中文题面</b>:在 cert-manager 命名空间用 Helm 装 cert-manager,再建 ClusterIssuer:① 建命名空间 cert-manager;② 安装 chart <code>jetstack/cert-manager</code>(带 <code>crds.enabled=true</code>),Release 名必须叫 cert-manager;③ 修改 <code>/course/2/cluster-issuer.yaml</code>,在 <code>spec.selfSigned</code> 下加 <code>crlDistributionPoints: ["http://example.com/crl"]</code>;④ 用该文件创建 ClusterIssuer。题面明说:<b>不要求真签出证书</b>,装上+建好资源即可。</div>
+  <pre><code>kubectl create ns cert-manager
+helm repo add jetstack https://charts.jetstack.io &amp;&amp; helm repo update
+helm install cert-manager jetstack/cert-manager -n cert-manager --set crds.enabled=true
+vim /course/2/cluster-issuer.yaml     # spec.selfSigned 下加一行 crlDistributionPoints: ["http://example.com/crl"]
+kubectl apply -f /course/2/cluster-issuer.yaml
+kubectl get clusterissuer             # 应能看到且 READY True(等一会)</code></pre>
+  <div class="warn"><b>陷阱</b>:新版 chart 参数是 <code>crds.enabled=true</code>(不是老的 installCRDs);建的是 <b>ClusterIssuer</b> 不是 Issuer;vim 缩进对齐 selfSigned 下面一级。</div>
+</section>
+<section id="q3">
+  <h2><span class="no">Q3</span>StatefulSet 缩容<code class="mc">cka3962</code></h2>
+  <div class="tq"><b>中文题面</b>:project-h800 里有两个 <code>o3db-*</code> Pod,H800 项目组要求缩到 1 副本省资源。</div>
+  <pre><code>kubectl -n project-h800 get sts                 # 找到 o3db 那个 StatefulSet 的名字
+kubectl -n project-h800 scale sts &lt;名字&gt; --replicas=1
+kubectl -n project-h800 get pods                # 应剩 1 个 Running</code></pre>
+  <div class="warn"><b>陷阱 / 母题</b>:操作对象是 <b>sts</b>(RS 补齐差额自动删多余 Pod),不是手动删 Pod。母题 = 你第 13 题的 scale 前半。</div>
+</section>
+<section id="q4">
+  <h2><span class="no">Q4</span>QoS 驱逐顺序<code class="mc">cka2556</code></h2>
+  <div class="tq"><b>中文题面</b>:检查 project-c13 里所有 Pod,找出"节点资源(cpu/memory)耗尽时最可能<b>最先被终止</b>"的 Pod,名字写入 <code>/course/4/pods-terminated-first.txt</code>。</div>
+  <div class="tip"><b>原理</b>:节点压力驱逐顺序 = BestEffort(没配 requests/limits)最先 → Burstable(有 requests)→ Guaranteed(requests=limits)最后。</div>
+  <pre><code>kubectl -n project-c13 get pods -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass   # 先人肉看一眼
+kubectl -n project-c13 get pods \
+  -o jsonpath='{range .items[?(@.status.qosClass=="BestEffort")]}{.metadata.name}{"\n"}{end}' \
+  &gt; /course/4/pods-terminated-first.txt
+cat /course/4/pods-terminated-first.txt         # 核对</code></pre>
+  <div class="warn"><b>陷阱</b>:先看 QOS 列确认有几个 BestEffort,有几个写几个;文件路径 /course/4/ 不能写错。</div>
+</section>
+<section id="q5">
+  <h2><span class="no">Q5</span>HPA + Kustomize<code class="mc">cka5774</code></h2>
+  <div class="tq"><b>中文题面</b>:api-gateway 原来用外部扩缩器,现在换成 HPA。应用已按 <code>kubectl kustomize /course/5/api-gateway/staging | kubectl apply -f -</code>(prod 同理)部署。要求:① <b>彻底删除</b> ConfigMap <code>horizontal-scaling-config</code>;② 给 Deployment api-gateway 建 HPA,名字 api-gateway,min 2 / max 4 副本,CPU 平均利用率 50% 触发;③ prod 环境 max = 6;④ staging 和 prod 都要 apply 进集群生效。</div>
+  <pre><code>ls -R /course/5/api-gateway            # 先看结构:base? staging/prod overlay? kustomization.yaml
+# 每个 overlay 里:删掉 configmap 的 yaml(及 kustomization.yaml 里的引用),新增 hpa.yaml 并挂进 resources
+# hpa.yaml(v1 写法,最短):
+#   apiVersion: autoscaling/v2
+#   kind: HorizontalPodAutoscaler
+#   metadata: { name: api-gateway }
+#   spec:
+#     scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: api-gateway }
+#     minReplicas: 2
+#     maxReplicas: 4        # staging;prod 的 overlay 里 patch/单独写 6
+#     metrics:
+#     - type: Resource
+#       resource: { name: cpu, target: { type: Utilization, averageUtilization: 50 } }
+kubectl kustomize /course/5/api-gateway/staging | kubectl apply -f -
+kubectl kustomize /course/5/api-gateway/prod   | kubectl apply -f -
+kubectl -n api-gateway-staging get hpa &amp;&amp; kubectl -n api-gateway-prod get hpa
+# ★kustomize 删文件不会删集群里已存在的 ConfigMap,手动清:
+kubectl -n api-gateway-staging delete cm horizontal-scaling-config --ignore-not-found
+kubectl -n api-gateway-prod    delete cm horizontal-scaling-config --ignore-not-found</code></pre>
+  <div class="warn"><b>陷阱</b>:① apply 后必须手动删两个 ns 里残留的旧 ConfigMap(删干净才算 "completely");② HPA 百分比计算依赖容器配了 resources.requests(环境一般已配,没配会显示 unknown/报错);③ staging max=4、prod max=6,别互相覆盖。</div>
+</section>
+<section id="q6">
+  <h2><span class="no">Q6</span>PV/PVC/Deployment safari —— 你第 9 题换皮!<code class="mc">cka7968</code></h2>
+  <div class="tq"><b>中文题面</b>:① 建 PV <code>safari-pv</code>:容量 2Gi、访问模式 ReadWriteOnce、hostPath <code>/Volumes/Data</code>、<b>不定义 storageClassName</b>;② 在 project-t230 建 PVC <code>safari-pvc</code>:申请 2Gi、RWO、也不定义 storageClassName,要正确 Bound 到这个 PV;③ 建 Deployment <code>safari</code>(镜像 httpd:2-alpine),把该卷挂载到 <code>/tmp/safari-data</code>。</div>
+  <pre><code># PV:  name safari-pv / capacity 2Gi / RWO / hostPath { path: /Volumes/Data, type: DirectoryOrCreate } / storageClassName 整行删掉
+# PVC: name safari-pvc @project-t230 / 2Gi / RWO / storageClassName: ""   ←★引号空串,防默认 SC 顶包
+# Deployment: image httpd:2-alpine + volumes: persistentVolumeClaim { claimName: safari-pvc } + mountPath /tmp/safari-data
+kubectl get pv safari-pv                       # 期望 Bound  CLAIM=project-t230/safari-pvc
+kubectl -n project-t230 get pvc safari-pvc     # 期望 Bound  VOLUME=safari-pv
+kubectl -n project-t230 get pods -o wide       # 期望 Running 且落在有 /Volumes/Data 的节点</code></pre>
+  <div class="warn"><b>陷阱 / 母题</b>:就是你 pv-log 的三大坑 —— PVC 必须 <code>storageClassName: ""</code>(删行会被默认 SC 动态供给顶包)、三个名字全照题面抄、PVC Bound 后 Pod 才起。</div>
+</section>
+<section id="q7">
+  <h2><span class="no">Q7</span>kubectl top 两个脚本<code class="mc">cka5774</code></h2>
+  <div class="tq"><b>中文题面</b>:集群里已装好 metrics-server。写两个用 kubectl 的 bash 脚本:<code>/course/7/node.sh</code> 显示<b>节点</b>的资源使用;<code>/course/7/pod.sh</code> 显示 <b>Pod 及其容器</b>的资源使用。</div>
+  <pre><code>printf '#!/bin/bash\nkubectl top node\n'            &gt; /course/7/node.sh
+printf '#!/bin/bash\nkubectl top pod --containers\n' &gt; /course/7/pod.sh
+chmod +x /course/7/node.sh /course/7/pod.sh
+/course/7/node.sh &amp;&amp; /course/7/pod.sh               # 各跑一遍,有输出即过</code></pre>
+  <div class="warn"><b>陷阱</b>:必须 <code>chmod +x</code>(可执行位是评分点);pod.sh 必须 <code>--containers</code>(题面点名 "and their containers")。</div>
+</section>
+<section id="q8">
+  <h2><span class="no bad">Q8 ⚫</span>kubeadm 版本对齐 + join<code class="mc">cka3962</code></h2>
+  <div class="tq"><b>中文题面</b>:同事告知节点 cka3962-node1 跑着旧版 Kubernetes,而且<b>还没加入集群</b>。① 把该节点 Kubernetes 升到和控制面<b>完全一致</b>的版本;② 用 kubeadm 把它加入集群。可从 cka3962 <code>ssh cka3962-node1</code> 连过去。</div>
+  <pre><code># 1) 控制面上:查控制面的精确版本
+kubectl get nodes -o custom-columns=N:.metadata.name,V:.status.nodeInfo.kubeletVersion
+# 2) node1 上:
+ssh cka3962-node1
+apt-get update
+apt-get install -y kubeadm=&lt;版&gt;-1.1 kubelet=&lt;版&gt;-1.1 kubectl=&lt;版&gt;-1.1   # 例:1.32.1-1.1,三件套必须同版本
+kubeadm version &amp;&amp; kubelet --version                       # 核对
+# 3) 回控制面拿 join 命令:
+kubeadm token create --print-join-command
+# 4) node1 上:sudo 执行这条 join 命令
+# 5) 控制面上:kubectl get nodes —— node1 Ready(等约 1 分钟)</code></pre>
+  <div class="warn"><b>陷阱</b>:只升 kubeadm 不够,kubelet/kubectl 必须装<b>同版本</b>;apt 包版本号带 <code>-1.1</code> 后缀;join 后 kubelet 要 1 分钟才 Ready,别慌;内存不足时 swap 要 off。</div>
+</section>
+<section id="q9">
+  <h2><span class="no">Q9</span>SA + Pod 内 curl 查 Secrets —— 你 secret-test 平移<code class="mc">cka9412</code></h2>
+  <div class="tq"><b>中文题面</b>:project-swan 里已有 ServiceAccount <code>secret-reader</code>。建一个 Pod,镜像 nginx:1-alpine,名字 api-contact,<b>使用这个 SA</b>;进 Pod 用 curl 手动向 K8s API 查询该 ns 的全部 Secrets,结果写入 <code>/course/9/result.json</code>。</div>
+  <pre><code>kubectl -n project-swan run api-contact --image=nginx:1-alpine --restart=Never \
+  --overrides='{"spec":{"serviceAccountName":"secret-reader"}}'
+TOKEN=$(kubectl -n project-swan exec api-contact -- cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+kubectl -n project-swan exec api-contact -- curl -s --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt \
+  -H "Authorization: Bearer $TOKEN" \
+  https://kubernetes.default.svc/api/v1/namespaces/project-swan/secrets &gt; /course/9/result.json
+head -c 200 /course/9/result.json     # 应是 {"kind":"SecretList",...</code></pre>
+  <div class="warn"><b>陷阱 / 母题</b>:重定向 <code>&gt;</code> 在你本地 shell 执行,所以文件天然落在 cka9412,位置不会错;路径里 ns 换成 project-swan;不写 <code>-s</code> 会把进度条写进文件。</div>
+</section>
+<section id="q10">
+  <h2><span class="no">Q10</span>RBAC 三件套 —— 送分题<code class="mc">cka3962</code></h2>
+  <div class="tq"><b>中文题面</b>:在 project-hamster 建 ServiceAccount <code>processor</code>;再建同名 Role 和 RoleBinding;权限 = 该 SA 在该命名空间<b>只能 create</b> Secrets 和 ConfigMaps。</div>
+  <pre><code>kubectl -n project-hamster create sa processor
+kubectl -n project-hamster create role processor --verb=create --resource=secrets,configmaps
+kubectl -n project-hamster create rolebinding processor --role=processor \
+  --serviceaccount=project-hamster:processor
+kubectl auth can-i create secrets  -n project-hamster --as=system:serviceaccount:project-hamster:processor   # yes
+kubectl auth can-i delete secrets  -n project-hamster --as=system:serviceaccount:project-hamster:processor   # no</code></pre>
+  <div class="warn"><b>陷阱</b>:verb 只有 <code>create</code>(别顺手加 get/list,加了就超权);绑定用 rolebinding 不是 clusterrolebinding。</div>
+</section>
+<section id="q11">
+  <h2><span class="no">Q11</span>DaemonSet 全节点含控制面<code class="mc">cka2556</code></h2>
+  <div class="tq"><b>中文题面</b>:在 project-tiger 建 DaemonSet <code>ds-important</code>:镜像 httpd:2-alpine,labels <code>id=ds-important</code> 和 <code>uuid=18426a0b-5f59-4e10-923f-c0e078e82462</code>;Pod requests 10m cpu / 10Mi memory;要在<b>所有节点</b>运行,<b>包括控制面</b>。</div>
+  <pre><code># yaml 要点:metadata.labels 和 template.metadata.labels 都写 id/uuid 两组
+#   resources.requests: { cpu: 10m, memory: 10Mi }
+#   tolerations:
+#   - key: node-role.kubernetes.io/control-plane
+#     operator: Exists
+#     effect: NoSchedule
+kubectl apply -f ds.yaml
+kubectl -n project-tiger get pods -o wide      # 每个节点(含控制面)一个 Running</code></pre>
+  <div class="warn"><b>陷阱</b>:没有 toleration 控制面就不落 Pod(少一台=少分);labels 外层和 pod 模板<b>两处</b>都要写。</div>
+</section>
+<section id="q12">
+  <h2><span class="no">Q12</span>Deployment + podAntiAffinity —— 形似你第 13 题,防串!<code class="mc">cka2556</code></h2>
+  <div class="tq"><b>中文题面</b>:project-tiger 里:① 建 Deployment <code>deploy-important</code>,3 副本;② Deployment 和 Pod 都有 label <code>id=very-important</code>;③ container1 名 container1 镜像 nginx:1-alpine;④ container2 名 container2 镜像 registry.k8s.io/pause:3.10;⑤ 每台 worker 节点最多同时跑一个该 Deployment 的 Pod,用 <code>topologyKey: kubernetes.io/hostname</code>。题面明说:两台 worker + 3 副本 ⇒ 第三个 Pod <b>不被调度是正确结果</b>。</div>
+  <pre><code># affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution:
+# - labelSelector:
+#     matchLabels: { id: very-important }
+#   topologyKey: kubernetes.io/hostname
+kubectl -n project-tiger get pods -o wide      # 2 Running + 1 Pending = 对,别去"修"它</code></pre>
+  <div class="warn"><b>陷阱 / 母题</b>:是 <b>podAntiAffinity</b>(不是 nodeSelector、不是反亲和写反成 preferred —— 要 required 硬约束);第三只 Pending 是题面设计的预期状态,动了反而错。</div>
+</section>
+<section id="q13">
+  <h2><span class="no bad">Q13 ⚫</span>Ingress → Gateway API HTTPRoute<code class="mc">cka7968</code></h2>
+  <div class="tq"><b>中文题面</b>:r500 项目组要把 Ingress(networking.k8s.io)换成 Gateway API(gateway.networking.k8s.io)。老 Ingress 在 <code>/course/13/ingress.yaml</code>。在 project-r500 里、对着<b>已存在的 Gateway</b>:① 建新 HTTPRoute <code>traffic-director</code>,复刻老 Ingress 的路由;② 扩展路径 <code>/auto</code>:User-Agent <b>精确等于</b> mobile 时转发到 mobile 后端,否则转发到 desktop 后端。已有 Gateway 地址 <code>http://r500.gateway:30080</code>,四条 curl 都要对:<code>curl r500.gateway:30080/desktop</code>、<code>.../mobile</code>、<code>.../auto -H "User-Agent: mobile"</code>、<code>.../auto</code>。</div>
+  <pre><code>cat /course/13/ingress.yaml              # 抄 host、svc 名、port
+kubectl -n project-r500 get gateway      # 已有 Gateway 的名字
+# HTTPRoute 要点:parentRefs 指向该 Gateway;hostnames 用老 host;
+#   rules 顺序 = 优先级:★带 header 匹配的 /auto→mobile 规则放最前,
+#   其次 /auto 兜底(desktop),再 /desktop、/mobile
+#   - matches: [{ path: {value: /auto}, headers: [{name: User-Agent, type: Exact, value: mobile}] }]
+#     backendRefs: [{name: mobile, port: &lt;抄&gt;}]     ← 两层缩进对齐是全部难点
+kubectl apply -f traffic-director.yaml
+# 四条 curl 逐条验证,各自应返回 desktop/mobile 对应内容</code></pre>
+  <div class="warn"><b>陷阱 / 母题</b>:rules <b>顺序就是优先级</b>,header 规则必须在无 header 的 /auto 之前,否则永不了 mobile;Exact 匹配 UA。</div>
+</section>
+<section id="q14">
+  <h2><span class="no">Q14</span>证书有效期双验 + 续期命令<code class="mc">cka9412</code></h2>
+  <div class="tq"><b>中文题面</b>:对集群证书做两件事:① 用 openssl(或 cfssl)查 kube-apiserver 服务器证书的有效期,把过期日期写入 <code>/course/14/expiration</code>;再跑 kubeadm 列出各证书有效期的命令,确认两种方法结果一致;② 把"能续期 kube-apiserver 证书的 kubeadm 命令"<b>写进</b> <code>/course/14/kubeadm-renew-certs.sh</code> —— ★只写文件,不要执行。</div>
+  <pre><code>openssl x509 -noout -enddate -in /etc/kubernetes/pki/apiserver.crt | tee /course/14/expiration
+kubeadm certs check-expiration          # 老版本:kubeadm alpha certs check-expiration
+echo 'kubeadm certs renew apiserver' &gt; /course/14/kubeadm-renew-certs.sh
+chmod +x /course/14/kubeadm-renew-certs.sh
+cat /course/14/expiration               # 日期应与 kubeadm 输出的 apiserver 一致</code></pre>
+  <div class="warn"><b>陷阱</b>:.sh 要可执行位;只要 <code>apiserver</code> 一张证书的续期命令,别写 <code>renew all</code>;openssl 读的是 <code>.crt</code>(不是 .key)。</div>
+</section>
+<section id="q15">
+  <h2><span class="no">Q15</span>NetworkPolicy 只放行两条出向 —— 你 NP 题反向(EGRESS)<code class="mc">cka7968</code></h2>
+  <div class="tq"><b>中文题面</b>:出了安全事故:入侵者从一个被黑的 backend Pod 摸进了整个集群。为防再犯,在 project-snake 建 NetworkPolicy <code>np-backend</code>:让 <code>backend-*</code> Pod <b>只允许</b>:① 连 <code>db1-*</code> Pod 的 1111 端口;② 连 <code>db2-*</code> Pod 的 2222 端口。策略里用 app 标签。验证:<code>vault-*</code> 的 3333 等其余连接必须不通。可用 <code>k -n project-snake exec POD -- curl POD_IP:PORT</code> 测试(全是 nginx 镜像)。</div>
+  <pre><code># apiVersion: networking.k8s.io/v1
+# podSelector: { matchLabels: { app: backend } }     ←管的是 backend
+# policyTypes: [ Egress ]                             ←★只有 Egress,不写 Ingress
+# egress:
+# - to: { podSelector: { matchLabels: { app: db1 } } }
+#   ports: [ { protocol: TCP, port: 1111 } ]
+# - to: { podSelector: { matchLabels: { app: db2 } } }
+#   ports: [ { protocol: TCP, port: 2222 } ]
+kubectl apply -f np.yaml
+# 验证:backend→db1:1111 通 / backend→db2:2222 通 / backend→vault:3333 必须超时</code></pre>
+  <div class="warn"><b>陷阱 / 母题</b>:你是 EGRESS 方向,默认拒绝一切未列出的出向 —— 两条 rule 各自带自己的 ports,别合并;policyTypes 只写 Egress(写了 Ingress 会把入向也全封)。</div>
+</section>
+<section id="q16">
+  <h2><span class="no bad">Q16 ⚫</span>CoreDNS 加自定义后缀 rewrite<code class="mc">cka5774</code></h2>
+  <div class="tq"><b>中文题面</b>:要更新集群 CoreDNS 配置:① 先备份现有配置 YAML 到 <code>/course/16/coredns_backup.yaml</code>,要能<b>快速恢复</b>;② 改配置,使 <code>SERVICE.NAMESPACE.custom-domain</code> 解析结果与 <code>SERVICE.NAMESPACE.cluster.local</code> 相同(<b>原域名继续可用</b>,"in addition to it");③ 用 busybox:1 的 Pod 验证:<code>nslookup kubernetes.default.svc.cluster.local</code> 和 <code>nslookup kubernetes.default.svc.custom-domain</code> 都要出 IP。</div>
+  <pre><code>kubectl -n kube-system get cm coredns -o yaml &gt; /course/16/coredns_backup.yaml
+kubectl -n kube-system edit cm coredns
+#   Corefile 的 .:5300(或 .:)块内、plugins 平级缩进加一行:
+#       rewrite stop name suffix custom-domain cluster.local
+kubectl -n kube-system rollout restart deploy coredns
+kubectl run tmp --image=busybox:1 --rm -it --restart=Never -- nslookup kubernetes.default.svc.custom-domain
+# 快速恢复:kubectl apply -f /course/16/coredns_backup.yaml &amp;&amp; kubectl -n kube-system rollout restart deploy coredns</code></pre>
+  <div class="warn"><b>陷阱 / 母题</b>:Corefile 缩进错一格 = 集群 DNS 全崩,所以<b>先备份再动手</b>;<code>rewrite ... suffix</code> 保留原域名,别用替换式 rewrite;改完必须 restart coredns 才生效。</div>
+</section>
+<section id="q17">
+  <h2><span class="no">Q17</span>crictl 查容器 ID/运行时/日志<code class="mc">cka2556</code></h2>
+  <div class="tq"><b>中文题面</b>:在 project-tiger 建 Pod <code>tigers-reunite</code>(httpd:2-alpine,labels <code>pod=container</code>、<code>container=pod</code>)。查出它被调度到哪个节点,ssh 过去,找到属于它的 containerd 容器。用 <b>crictl</b>:① 把容器 ID 和 <code>info.runtimeType</code> 写入 cka2556 的 <code>/course/17/pod-container.txt</code>;② 把容器日志写入 cka2556 的 <code>/course/17/pod-container.log</code>。★注意:两个文件都要落在 <b>cka2556</b> 本机。</div>
+  <pre><code>kubectl -n project-tiger run tigers-reunite --image=httpd:2-alpine \
+  --labels pod=container,container=pod
+kubectl -n project-tiger get pod tigers-reunite -o wide     # 看落点,如 node1
+ssh cka2556-node1                                           # 或 node2
+sudo crictl ps                                              # 找 httpd 那个容器的 ID
+sudo crictl inspect &lt;ID&gt; | grep runtimeType                 # io.containerd.runc.v2
+# 回到 cka2556(★重定向写本地文件):
+exit
+ssh cka2556-node1 sudo crictl inspect &lt;ID&gt; | grep -o '"runtimeType": "[^"]*"' \
+  &gt; /tmp/t17 &amp;&amp; { echo "&lt;ID&gt;"; cat /tmp/t17; } &gt; /course/17/pod-container.txt
+ssh cka2556-node1 sudo crictl logs &lt;ID&gt; &gt; /course/17/pod-container.log
+cat /course/17/pod-container.txt /course/17/pod-container.log   # 验收</code></pre>
+  <div class="warn"><b>陷阱 / 母题</b>:<code>crictl ps</code> 有两行(sandbox pause + app 容器),认准 <b>httpd</b> 那行的 ID;文件必须重定向落在 cka2556,直接在 node1 上 <code>&gt;</code> 会落错机器;labels 两个键值照题面原样抄。</div>
+</section>
+<section id="check">
+  <h2><span class="no">✅</span>交卷前 60 秒巡检(每场必做)</h2>
+  <pre><code>ls -l /course/*/        # ①每个题的文件都在、非空
+cat 各文件              # ②内容肉眼过一遍(名字/数量/日期)
+kubectl get pods -A     # ③无 CrashLoopBackOff / 无意外 Pending(Q12 的 Pending 除外)
+kubectl get pvc -A      # ④全 Bound(Q6 safari)</code></pre>
+  <div class="warn"><b>红线自评</b>:Q8 / Q13 / Q16 三道黑洞题,先保证"三件套同版本 / rules 顺序 / 先备份再改"三件事不丢分。</div>
+</section>
+
+</main>
+</div>
+<footer>K8S Web · Killer 模拟器 17 题中文对照 · 配套:<a href="k8s-quiz.html">🎯 全考点 52 题小测验</a> · <a href="k8s-cka-exam-en.html">考场英文卷</a> · <a href="k8s-cka-exam.html">考场中文卷</a> · <a href="k8s-cka.html">CKA 备考学习</a> · <a href="cka.html">返回 CKA 备考中心</a></footer>
+<script>
+/* ── 命令块一键复制(与学习页同款交互;innerText 保留换行,多行整块复制)── */
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyTxt(btn){
+  var clone=btn.parentNode.cloneNode(true);
+  var b=clone.querySelector('.copybtn');if(b){b.parentNode.removeChild(b)}
+  var txt=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ').replace(/\s+$/,'');
+  var done=function(){btn.textContent='✓ 已复制';btn.classList.add('ok');setTimeout(function(){btn.textContent='⧉';btn.classList.remove('ok')},1400)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done()})
+  }else{fallbackCopy(txt);done()}
+}
+(function(){
+  var pres=document.querySelectorAll('pre');
+  for(var i=0;i<pres.length;i++){
+    var cb=document.createElement('button');
+    cb.className='copybtn';cb.textContent='⧉';cb.title='一键复制(整块多行)';
+    cb.onclick=function(){copyTxt(this)};
+    pres[i].appendChild(cb);
+  }
+})();
+</script>
+</body>
+</html>

@@ -86,7 +86,7 @@
   <div class="search">
     <div class="sbox">
       <span class="mag">🔍</span>
-      <input id="q" type="text" placeholder="搜索文档:输入关键词过滤,如 elk / 日志 / ingress / mysql / 证书 / 排障 ...">
+      <input id="q" type="text" placeholder="搜索文档:输入关键词过滤,如 elk / 日志 / ingress / mysql / 证书 / 排障 / cka ...">
     </div>
     <div class="chips">
       <span class="lbl">快捷:</span>
@@ -100,30 +100,16 @@
       <button data-w="排障">🧯 排障</button>
       <button data-w="命令">⌨️ 命令</button>
       <button data-w="helm">⛵ Helm 应用部署</button>
-      <button data-w="cka">🎓 CKA 备考</button>
+      <button data-w="cka" data-jump="cka.html" title="点击进入 CKA 备考中心">🎓 CKA 备考</button>
     </div>
   </div>
   <div class="grid" id="docs">
 
-    <a class="card exam" href="k8s-cka-exam.html" data-k="模拟考 考场 exam 考试界面 复刻 倒计时 计时 纯题面 无答案 中文卷 rbac 自测 模考 17题 flag 标记 跳过 交卷">
-      <div class="icon">⏱️</div>
-      <h3>CKA 模拟考场(考试界面复刻 · 纯题面无答案)</h3>
-      <p>🎯仿真实考试界面:考前须知 → <b>2 小时倒计时</b>(剩 15 分钟红警)→ 左侧题目面板 + 右侧终端/文档桌面,17 题题号导航、⚑标记跳过、交卷自查页。<b>只给题面不给答案</b>,打开即坐进考场;现收录第 1~12 题(中文卷,权限四题打头:RBAC / ServiceAccount / Secret / NetworkPolicy / 滚更回滚 / Pod 日志 / 节点维护 / Service 修正 / PV-PVC / etcd 快照 / 静态 Pod / 控制面修复),配合本机 kind 集群真实作答,第 13~14、16~17 题陆续录入。</p>
-      <span class="tag">● 新上线 · 第 1 题已收录 · 点击进入 →</span>
-    </a>
-
-    <a class="card hot" href="k8s-cka.html" data-k="cka 考试 认证 cncf linux foundation 备考 学习 集群升级 upgrade kubeadm drain uncordon apt-mark unhold 题库 killer.sh 模拟 17题 2小时 实操 官方文档 及格">
+    <a class="card hot" href="cka.html" data-k="cka cka备考 cka考试 考试 备考中心 考试中心 认证 cncf linux foundation 模拟考场 考场 killer 单词 词汇 vocab 测验 quiz 精讲 英文 hub 入口 全部资料">
       <div class="icon">🎓</div>
-      <h3>CKA 备考学习(Certified Kubernetes Administrator)</h3>
-      <p>⭐基于实操的认证:17 道题 / 限时 2 小时 / 真实多集群环境解题。五大领域权重图(故障排查 30% 最高)、考试可访问官方文档地址清单;<b>已精讲 8 题:1 集群升级(10 步全流程)/ 2 RBAC / 3 NetworkPolicy(本机 Calico 实战)/ 5 Pod 日志(logs + --previous 落盘)/ 6 滚更回滚 / 8 节点维护(cordon/drain/uncordon)/ 17 ServiceAccount(最小权限 + Pod 指定 SA)/ 14 Secret(envFrom 注入,键名即变量名)</b>,其余题目逐题精讲持续更新。</p>
-      <span class="tag">● 置顶 · 持续更新 · 点击进入 →</span>
-    </a>
-
-    <a class="card hot" href="k8s-cka-vocab.html" data-k="cka 考试 英文 单词 对照 表 翻译 题面 黑话 速查 动词 读题 english vocabulary 看不懂 生词 45句">
-      <div class="icon">📖</div>
-      <h3>CKA 考试英文单词对照表(题面黑话速查)</h3>
-      <p>⭐45 句 = 95% 题面,按"动词 + 什么"分五类:动作动词(Create/Scale/Update…)、状态要求句(no storageClassName defined ★)、条件逻辑句(exactly / in addition to it)、背景废话句(扫一眼就跳)、交付句(★"Write the command into .sh" 只写不执行!);附读题三步法(抓动词→圈对象→看交付物)与考前 1 分钟记忆钩子,支持关键词过滤。</p>
-      <span class="tag">● 已上线 · 点击进入 →</span>
+      <h3>CKA 备考中心(考场 / 精讲 / 单词 / 测验全入口)</h3>
+      <p>⭐CKA 考试全部资料统一入口,按备考路径分四步:① 备考学习 17 题逐题精讲 → ② 英文单词对照表 45 句黑话 → ③ 52 题小测验自测热身 → ④ 模拟考场全真演练(中文卷 / 英文卷 / 英文原题 / Killer 作战卡);页内附考试速览(17 题实操 / 2 小时 / 及格 66)与五大领域权重条。</p>
+      <span class="tag">● 7 个页面 · 点击进入 CKA 备考中心 →</span>
     </a>
 
     <a class="card top-issue" href="k8s-issues.html">
@@ -308,6 +294,8 @@
   q.addEventListener('input',filter);
   chips.forEach(function(b){
     b.addEventListener('click',function(){
+      var jump=b.getAttribute('data-jump');
+      if(jump){location.href=jump;return;}
       q.value=(q.value.trim()===b.getAttribute('data-w'))?'':b.getAttribute('data-w');
       filter();q.focus();
     });

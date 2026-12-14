@@ -101,6 +101,15 @@
   details.ans{margin:10px 0 4px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff}
   details.ans summary{cursor:pointer;font-weight:700;color:#1a73e8;user-select:none}
   details.ans[open] summary{margin-bottom:6px}
+  /* ── 题干下方模块折叠(验证三连/一键审计/恢复现场等,默认收起防剧透)── */
+  details.sec{margin:14px 0 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  details.sec summary{cursor:pointer;font-weight:700;color:#5f6368;user-select:none;padding:8px 12px;font-size:13.5px;list-style:none}
+  details.sec summary::-webkit-details-marker{display:none}
+  details.sec summary:hover{color:var(--accent)}
+  details.sec summary::before{content:"▸ ";color:var(--accent)}
+  details.sec[open] summary::before{content:"▾ "}
+  details.sec[open] summary{border-bottom:1px dashed var(--line);margin-bottom:10px}
+  details.sec .secbody{padding:0 6px 10px}
   /* ── 覆盖层:考前说明 / 结束页 ── */
   #overlay{position:fixed;inset:0;background:#fff;z-index:99;overflow-y:auto}
   #ovbox{max-width:780px;margin:0 auto;padding:56px 32px}
@@ -179,9 +188,10 @@
       <li><b>请用 PC 浏览器打开本页并按 F11 全屏</b> —— 真实考试就是全屏锁定环境;窄窗口/手机会自动切为上下布局,与考场宽屏体验有差异。</li>
       <li>做完自查:题面底部的「验证三连」= 扮演评分系统人肉验收。</li>
       <li>交卷前习惯:每题做完 <code>kubectl get</code> 一次,确认对象真的建对(输出前缀=对象类型)。</li>
+      <li>考前热身 / 考后复盘:<a href="k8s-quiz.html">🎯 CKA 全考点 52 题小测验</a> —— 同款考场界面点题作答(选择 + 连线),交卷即判对错:通用 20 题(控制器 / YAML 四段 / helm / crictl / config…)+ <b>考场卷 17 题考点同步 14 题</b>(RBAC / serviceAccountName / logs --previous / drain / Service 三端口 / PV·PVC / etcd 快照 / 静态 Pod / 控制面修复 / nodeSelector / SecurityContext / 边车 / Ingress / kubelet 修复)+ <b>Killer 模拟器 16 题</b>(kubeconfig 三抽取 / helm cert-manager / QoS 驱逐 / HPA+Kustomize / PV·PVC 绑定 / top 脚本 / kubeadm join / SA curl API / RBAC 三件套 / DaemonSet 上控制面 / podAntiAffinity / Gateway API / 证书续期 / NP Egress / CoreDNS rewrite / crictl 取证)。</li>
     </ul>
     <button class="big" onclick="startExam()">我已阅读,开始考试(启动 2 小时倒计时)</button>
-    <p class="foot">配套:<a href="k8s-cka.html">CKA 备考学习页(含答案,剧透慎入)</a> · <a href="index.html">返回首页</a></p>
+    <p class="foot">配套:<a href="k8s-cka.html">CKA 备考学习页(含答案,剧透慎入)</a> · <a href="k8s-quiz.html">🎯 全考点 52 题小测验</a> · <a href="cka.html">返回 CKA 备考中心</a></p>
   </div>
 </div>
 <script>
@@ -371,10 +381,10 @@ function qhtml(n){
       +'kubectl -n secure delete networkpolicy allow-frontend-only 2>$null\n'
       +'kubectl -n secure delete deployment backend 2>$null\n'
       +'kubectl -n secure delete pods --all --force --grace-period=0 2>$null\n'
-      +'Remove-Item C:\\cka\\np.yaml -ErrorAction SilentlyContinue     # 本地 np.yaml 一起清:下一轮照官方模板从零重写(考场上没有现成文件;文件在别处就改路径)\n'
+      +'Remove-Item .\\np.yaml -ErrorAction SilentlyContinue     # 本地 np.yaml 一起清:下一轮照官方模板从零重写(考场上没有现成文件;文件在别处就改路径)\n'
       +'# ── 白纸自查(资源为空 = 干净;ns 保持 Active 是正常的)──\n'
       +'kubectl -n secure get networkpolicy,deploy,pods      # No resources found = 干净\n'
-      +'Test-Path C:\\cka\\np.yaml                                # False = 答案文件也清了\n'
+      +'Test-Path .\\np.yaml                                # False = 答案文件也清了\n'
       +'# ── 出题(在 kind-np 上跑;首次也跑这段;新节点第一次拉 nginx/busybox,ContainerCreating 一会儿正常)──\n'
       +'kubectl create ns secure 2>$null\n'
       +'kubectl -n secure create deployment backend --image=nginx:1.25\n'
@@ -420,10 +430,10 @@ function qhtml(n){
       +'<p class="self">恢复现场 = 就地重置(★不删 ns,强删 Pod 秒级完成 —— 避开 Terminating 卡顿):</p>'
       +'<pre># ── 一键重置(强删 Pod + 删成果文件;没有也不报错)──\n'
       +'kubectl -n pod-log delete pod logger --force --grace-period=0 2>$null\n'
-      +'Remove-Item C:\\cka\\logger-all.log -ErrorAction SilentlyContinue\n'
+      +'Remove-Item .\\logger-all.log -ErrorAction SilentlyContinue\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl -n pod-log get pod logger             # NotFound = 干净\n'
-      +'Test-Path C:\\cka\\logger-all.log                # False = 文件已清\n'
+      +'Test-Path .\\logger-all.log                # False = 文件已清\n'
       +'# ── 出题 / 重刷出题(首次也跑这段;节点能自拉镜像则免灌;★标记必须 emptyDir —— /tmp 会随容器重启丢)──\n'
       +'kubectl create ns pod-log 2>$null\n'
       +'$y = @"\n'
@@ -551,7 +561,7 @@ function qhtml(n){
       +'<pre># ── 一键重置(2>$null = 没有也不报错)──\n'
       +'kubectl -n sa-test delete pod,rolebinding,role,sa --all --force --grace-period=0 2>$null   # sa-test 四件全清(ns 保留)\n'
       +'kubectl -n default delete role/pod-reader rolebinding/app-sa-pod-reader sa/app-sa pod/sa-pod --force --grace-period=0 2>$null   # ★通杀:漏 -n 建到 default 的同名对象点名清(default 禁止 --all,会误杀别的题的 Pod)\n'
-      +'Remove-Item sa-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(kubectl 管不了本地文件;考场 bash:rm -f sa-pod.yaml)\n'
+      +'Remove-Item .\\sa-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(kubectl 管不了本地文件;考场 bash:rm -f sa-pod.yaml)\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl -n sa-test get pod,sa,role,rolebinding   # No resources found = 干净\n'
       +'kubectl get role pod-reader -A 2>$null            # 无输出 = default 残留也清了\n'
@@ -635,7 +645,7 @@ function qhtml(n){
       +'<p class="self">恢复现场(反复刷题用):</p>'
       +'<pre># ── 一键全清 ──\n'
       +'kubectl delete ns secret-test                 # 整 ns 删最省事;要等里面 Pod Terminating 走完才返回(本机实测约 45 秒,别急)\n'
-      +'Remove-Item secret-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f secret-pod.yaml)\n'
+      +'Remove-Item .\\secret-pod.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f secret-pod.yaml)\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl get ns secret-test                     # NotFound = 干净\n'
       +'# ── 出题 / 重刷出题(首次也跑这段;Secret 与 Pod 由答案创建,题面即要求你建)──\n'
@@ -725,7 +735,7 @@ function qhtml(n){
       +'<p class="self">恢复现场(反复刷题用):</p>'
       +'<pre># ── 一键全清 ──\n'
       +'docker exec cka-control-plane rm -f /var/lib/etcd/etcd-snapshot.db\n'
-      +'Remove-Item C:\\cka\\etcd.sh -ErrorAction SilentlyContinue   # 顺手删命令草稿(考场 bash:rm -f etcd.sh)\n'
+      +'Remove-Item .\\etcd.sh -ErrorAction SilentlyContinue   # 顺手删命令草稿(考场 bash:rm -f etcd.sh)\n'
       +'# ── 白纸自查 ──\n'
       +'docker exec cka-control-plane ls /var/lib/etcd/etcd-snapshot.db 2>$null   # 无输出 = 干净\n'
       +'# ── 出题 / 重刷出题(首次也跑这段;本题为零出题 —— etcd 集群自带,直接按题面做)──</pre>';
@@ -801,7 +811,7 @@ function qhtml(n){
       +'<p class="self">恢复现场(反复刷题用):</p>'
       +'<pre># ── 一键全清(删节点上的 manifest,kubelet 会自动把镜像 Pod 也收走)──\n'
       +'docker exec cka-control-plane rm -f /etc/kubernetes/manifests/static-web.yaml\n'
-      +'Remove-Item C:\\cka\\static-web.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f static-web.yaml)\n'
+      +'Remove-Item .\\static-web.yaml -ErrorAction SilentlyContinue   # 顺手删 YAML 草稿(考场 bash:rm -f static-web.yaml)\n'
       +'Start-Sleep 10\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl get pod static-web-cka-control-plane  # NotFound = 干净\n'
@@ -951,7 +961,7 @@ function qhtml(n){
       +'<p class="self">恢复现场(反复刷题用):</p>'
       +'<pre># ── 一键重置 ──\n'
       +'kubectl -n sec-ctx delete pod sec-pod --force --grace-period=0 2>$null\n'
-      +'Remove-Item sec-pod.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f sec-pod.yaml)\n'
+      +'Remove-Item .\\sec-pod.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f sec-pod.yaml)\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl -n sec-ctx get pods                              # No resources found = 干净\n'
       +'# ── 出题 / 重刷出题(首次也跑这段;Pod 由答案创建,题面即要求你建)──\n'
@@ -998,7 +1008,7 @@ function qhtml(n){
       +'<p class="self">恢复现场(反复刷题用):</p>'
       +'<pre># ── 一键重置 ──\n'
       +'kubectl -n mc-pod delete pod log-app --force --grace-period=0 2>$null\n'
-      +'Remove-Item log-app.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f log-app.yaml)\n'
+      +'Remove-Item .\\log-app.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f log-app.yaml)\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl -n mc-pod get pods                              # No resources found = 干净\n'
       +'# ── 出题 / 重刷出题(首次也跑这段;Pod 由答案创建,题面即要求你建)──\n'
@@ -1037,7 +1047,7 @@ function qhtml(n){
       +'<p class="self">恢复现场(反复刷题用;Deployment/Service 保留,只清 Ingress —— 重刷 = 重建路牌):</p>'
       +'<pre># ── 一键重置 ──\n'
       +'kubectl -n ing-app delete ingress web-ing 2>$null\n'
-      +'Remove-Item ing.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f ing.yaml)\n'
+      +'Remove-Item .\\ing.yaml -ErrorAction SilentlyContinue   # 删答案文件(考场 bash:rm -f ing.yaml)\n'
       +'# ── 白纸自查 ──\n'
       +'kubectl -n ing-app get ingress                       # No resources found = 干净\n'
       +'# ── 出题 / 重刷出题(首次也跑这段;全部幂等,已有则跳过)──\n'
@@ -1094,7 +1104,7 @@ function qhtml(n){
 }
 
 // ── 学习进度三色:done=已掌握(审计满分) learn=正在学 —— 改这两个数组即可更新题号颜色 ──
-var DONE=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],LEARNING=[];   // 2026-12-04:17/17 全绿(Q9 双 bug 修复 + Q13 uncordon 后一次过;4/14/15/16 行为验证仍是风险区)
+var DONE=[1,2,3,5,6,8,9,10,11,13,14,15,16],LEARNING=[4,7,12,17];   // 2026-12-04:17/17 全绿 → 2026-12-07:4/7/12/17 移回「正在学」(黄;12 控制面修复在 kind 环境与考场不一致,考场环境需重验);14/15/16 行为验证仍是风险区
 function render(){
   var nav=document.getElementById('qnav');nav.innerHTML='';
   for(var i=1;i<=N;i++){
@@ -1105,6 +1115,7 @@ function render(){
     nav.appendChild(b);
   }
   document.getElementById('qbody').innerHTML=qhtml(cur);
+  foldSections();
   var pres=document.querySelectorAll('#qbody pre');
   for(var j=0;j<pres.length;j++){
     var cb=document.createElement('button');
@@ -1118,6 +1129,51 @@ function render(){
   document.getElementById('prevb').disabled=(cur===1);
   document.getElementById('nextb').disabled=(cur===N);
   document.getElementById('progress').textContent=(running?'考试进行中':'已暂停')+' · 第 '+cur+' / '+N+' 题';
+}
+/* ── 把题干下方(divider 之后)的模块按段包进 details.sec,默认折叠,防剧透 ── */
+function foldSections(){
+  var q=document.getElementById('qbody');
+  var nodes=[],i;
+  for(i=0;i<q.childNodes.length;i++)nodes.push(q.childNodes[i]);
+  var start=-1;
+  for(i=0;i<nodes.length;i++){
+    if(nodes[i].nodeType===1&&nodes[i].classList&&nodes[i].classList.contains('divider')){start=i;break}
+  }
+  if(start<0)return;
+  var groups=[],g=[];
+  for(i=start;i<nodes.length;i++){
+    var el=nodes[i];
+    if(el.nodeType===1&&el.classList&&el.classList.contains('divider')){
+      if(g.length){groups.push(g);g=[]}
+    }else{
+      g.push(el);
+    }
+  }
+  if(g.length)groups.push(g);
+  for(i=start;i<nodes.length;i++)q.removeChild(nodes[i]);
+  for(i=0;i<groups.length;i++){
+    var grp=groups[i],title='';
+    for(var m=0;m<grp.length;m++){
+      if(grp[m].nodeType===1&&grp[m].classList&&grp[m].classList.contains('self')){
+        title=(grp[m].textContent||'').replace(/\s+/g,' ').trim();
+        break;
+      }
+    }
+    if(!title)title='展开查看';
+    var cut=title.indexOf('——');
+    if(cut>6)title=title.slice(0,cut).trim();
+    if(title.length>42)title=title.slice(0,42)+'…';
+    var d=document.createElement('details');
+    d.className='sec';
+    var s=document.createElement('summary');
+    s.textContent=title;
+    d.appendChild(s);
+    var box=document.createElement('div');
+    box.className='secbody';
+    for(m=0;m<grp.length;m++)box.appendChild(grp[m]);
+    d.appendChild(box);
+    q.appendChild(d);
+  }
 }
 function dlAudit(){
   var el=document.querySelector('#qbody pre.audit');
@@ -1187,7 +1243,7 @@ function finish(reason){
     +'<li>绑定引用的是 ClusterRole、且建在 app-team1 里吗?</li></ul>'
     +'<p style="color:#5f6368;font-size:13.5px">评分系统只看集群最终状态 —— 对就是对,错就是错,没有过程分。</p>'
     +'<button class="big" onclick="resetExam()">再考一次(重置计时与标记)</button>'
-    +'<p class="foot">答案与翻车点分析:<a href="k8s-cka.html">CKA 备考学习页(剧透慎入)</a> · <a href="index.html">返回首页</a></p></div>';
+    +'<p class="foot">答案与翻车点分析:<a href="k8s-cka.html">CKA 备考学习页(剧透慎入)</a> · <a href="cka.html">返回 CKA 备考中心</a></p></div>';
 }
 function resetExam(){resetT();flags={};cur=1;startExam()}
 

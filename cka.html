@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清风 · CKA 备考中心 · K8S Web</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --line:#30363d; --txt:#e6edf3;
+    --muted:#8b949e; --blue:#326ce5; --cyan:#4fd1c5; --green:#48bb78;
+    --orange:#f6ad55; --purple:#b794f4; --code:#161b22; --red:#fc8181;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  .topbar{position:sticky;top:0;z-index:9;background:rgba(13,17,23,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 0}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .topbar a.home{color:var(--cyan);text-decoration:none;font-weight:600}
+  .topbar a.home:hover{text-decoration:underline}
+  .topbar .crumb{color:var(--muted);font-size:13px}
+  header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#161b22,#0d1117);padding:52px 0 36px;text-align:center}
+  .logo{width:84px;height:84px;margin:0 auto 18px;border-radius:18px;background:linear-gradient(135deg,var(--green),var(--blue));
+    display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 8px 30px rgba(72,187,120,.4)}
+  h1{font-size:32px;letter-spacing:1px}
+  h1 span{color:var(--green)}
+  .sub{color:var(--muted);margin-top:10px;font-size:15px}
+  .badges{margin-top:16px}
+  .badge{display:inline-block;margin:4px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;
+    font-size:12px;color:var(--cyan);background:rgba(79,209,197,.06)}
+  .facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+  .facts span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 16px;font-size:13.5px}
+  .facts b{color:var(--green)}
+  .dist{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin:24px 0 0;text-align:left}
+  .dist>b{display:block;margin-bottom:10px;color:var(--cyan);font-size:14px}
+  .drow{display:flex;align-items:center;gap:8px;margin:6px 0}
+  .drow .dl{flex:0 0 150px;font-size:13.5px}
+  .drow .db{flex:1;height:9px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+  .drow .db i{display:block;height:100%;border-radius:4px}
+  .drow .dp{flex:0 0 36px;text-align:right;color:var(--muted);font-size:13px}
+  main{padding:40px 0 20px}
+  .path{background:rgba(50,108,229,.08);border:1px solid rgba(50,108,229,.4);border-radius:12px;padding:14px 18px;font-size:13.5px}
+  .path b{color:var(--cyan)}
+  .sec-title{font-size:19px;margin:34px 0 16px;padding-left:12px;border-left:4px solid var(--green)}
+  .sec-title small{color:var(--muted);font-size:12.5px;font-weight:400;margin-left:10px}
+  .grid{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;
+    transition:transform .18s,border-color .18s,box-shadow .18s;display:flex;align-items:center;gap:16px;
+    flex-wrap:wrap;text-decoration:none;color:var(--txt)}
+  .card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  .card .icon{font-size:26px;flex:none}
+  .card h3{flex:none;margin:0;font-size:16px;max-width:280px}
+  .card p{flex:1 1 320px;margin:0;color:var(--muted);font-size:13px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card p a{color:var(--cyan);text-decoration:none}
+  .card p a:hover{text-decoration:underline}
+  .card .tag{flex:none;margin:0;font-size:12px;color:var(--green);white-space:nowrap}
+  .card.hot{border-color:rgba(50,108,229,.55);background:linear-gradient(90deg,rgba(50,108,229,.12),var(--card))}
+  .card.hot .tag{color:var(--cyan)}
+  .card.exam{border-color:rgba(79,209,197,.5);background:linear-gradient(90deg,rgba(79,209,197,.10),var(--card))}
+  .card.exam:hover{border-color:rgba(79,209,197,.85);box-shadow:0 8px 26px rgba(79,209,197,.16)}
+  .card.exam .tag{color:var(--green)}
+  .search{margin:26px 0 0}
+  .sbox{position:relative}
+  .sbox .mag{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none;filter:saturate(1.3)}
+  .sbox input{width:100%;padding:15px 20px 15px 54px;font-size:16px;font-weight:600;background:var(--code);
+    border:2px solid var(--blue);border-radius:12px;color:var(--txt);outline:none;
+    box-shadow:0 0 0 4px rgba(50,108,229,.16),0 6px 20px rgba(0,0,0,.4);transition:.15s}
+  .sbox input:focus{border-color:var(--cyan);box-shadow:0 0 0 5px rgba(79,209,197,.25),0 6px 20px rgba(0,0,0,.45)}
+  .sbox input::placeholder{color:var(--muted);font-weight:400}
+  .chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .chips .lbl{color:var(--muted);font-size:12.5px}
+  .chips button{background:rgba(50,108,229,.12);border:1px solid var(--line);color:var(--cyan);
+    border-radius:999px;padding:3px 14px;font-size:12.5px;cursor:pointer;transition:.15s;font-family:inherit}
+  .chips button:hover{border-color:var(--blue);background:rgba(50,108,229,.28);color:#fff}
+  .chips button.on{border-color:var(--cyan);background:rgba(79,209,197,.22);color:#fff}
+  #noresult{display:none;color:var(--muted);padding:28px;text-align:center}
+  footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;text-align:center;color:var(--muted);font-size:13px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="home" href="index.html">← 返回首页</a><span class="crumb">K8S Web / CKA 备考中心</span></div></div>
+<header>
+  <div class="wrap">
+    <div class="logo">🎓</div>
+    <h1>CKA <span>备考中心</span></h1>
+    <p class="sub">Certified Kubernetes Administrator · 模拟考场 / 逐题精讲 / 单词速查 / 自测刷题 —— 全部资料按备考路径分组</p>
+    <div class="badges">
+      <span class="badge">17 道实操题</span><span class="badge">限时 2 小时</span>
+      <span class="badge">及格 66/100</span><span class="badge">真实集群环境</span>
+      <span class="badge">英文卷</span><span class="badge">可查 kubernetes.io</span>
+    </div>
+    <div class="facts">
+      <span>📝 <b>17</b> 道实操题</span>
+      <span>⏱️ 限时 <b>2 小时</b></span>
+      <span>✅ 及格线 <b>66 / 100</b></span>
+      <span>🖥️ 真实多集群解题</span>
+      <span>🇬🇧 考试已实锤英文卷</span>
+      <span>📖 考中可访问官方文档</span>
+    </div>
+    <div class="dist">
+      <b>五大领域权重(满分 100 · 及格 66)</b>
+      <div class="drow"><span class="dl">🔴 故障排查</span><span class="db"><i style="width:100%;background:var(--red)"></i></span><span class="dp">30%</span></div>
+      <div class="drow"><span class="dl">🔵 集群架构、安装与配置</span><span class="db"><i style="width:83%;background:var(--blue)"></i></span><span class="dp">25%</span></div>
+      <div class="drow"><span class="dl">🟢 服务与网络</span><span class="db"><i style="width:67%;background:var(--green)"></i></span><span class="dp">20%</span></div>
+      <div class="drow"><span class="dl">🟣 工作负载与调度</span><span class="db"><i style="width:50%;background:var(--purple)"></i></span><span class="dp">15%</span></div>
+      <div class="drow"><span class="dl">🟠 存储</span><span class="db"><i style="width:33%;background:var(--orange)"></i></span><span class="dp">10%</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="path">📌 <b>推荐备考路径</b>:① 先啃「📚 学考点」17 题逐题精讲 → ② 背「单词对照表」45 句黑话解决读题 → ③ 「52 题小测验」客观题热身 → ④ 进「模拟考场」全真演练(先中文卷,考前切英文卷)→ ⑤ 卡壳时翻「题源对照」复盘。所有页面无需登录、纯静态打开即用。</div>
+
+  <div class="search">
+    <div class="sbox">
+      <span class="mag">🔍</span>
+      <input id="q" type="text" placeholder="搜索 CKA 资料:输入关键词过滤,如 考场 / 英文 / killer / 单词 / 测验 / rbac / etcd ...">
+    </div>
+    <div class="chips">
+      <span class="lbl">快捷:</span>
+      <button data-w="精讲">📚 逐题精讲</button>
+      <button data-w="单词">📖 单词</button>
+      <button data-w="测验">🎯 测验</button>
+      <button data-w="考场">🏆 考场</button>
+      <button data-w="英文">🇬🇧 英文</button>
+      <button data-w="killer">🗡️ Killer</button>
+    </div>
+  </div>
+
+  <div class="sec-title">📚 第 1 步 · 学考点<small>逐题精讲 + 读题速查,先把每类题的做法吃透</small></div>
+  <div class="grid" id="docs">
+
+    <a class="card hot" href="k8s-cka.html" data-k="cka 考试 认证 cncf linux foundation 备考 学习 精讲 集群升级 upgrade kubeadm drain uncordon apt-mark unhold 题库 killer.sh 模拟 17题 2小时 实操 官方文档 及格">
+      <div class="icon">🎓</div>
+      <h3>CKA 备考学习(Certified Kubernetes Administrator)</h3>
+      <p>⭐基于实操的认证:17 道题 / 限时 2 小时 / 真实多集群环境解题。五大领域权重图(故障排查 30% 最高)、考试可访问官方文档地址清单;<b>已精讲 8 题:1 集群升级(10 步全流程)/ 2 RBAC / 3 NetworkPolicy(本机 Calico 实战)/ 5 Pod 日志(logs + --previous 落盘)/ 6 滚更回滚 / 8 节点维护(cordon/drain/uncordon)/ 17 ServiceAccount(最小权限 + Pod 指定 SA)/ 14 Secret(envFrom 注入,键名即变量名)</b>,其余题目逐题精讲持续更新。</p>
+      <span class="tag">● 置顶 · 持续更新 · 点击进入 →</span>
+    </a>
+
+    <a class="card hot" href="k8s-cka-vocab.html" data-k="cka 考试 英文 单词 对照 表 翻译 题面 黑话 速查 动词 读题 english vocabulary 看不懂 生词 45句">
+      <div class="icon">📖</div>
+      <h3>CKA 考试英文单词对照表(题面黑话速查)</h3>
+      <p>⭐45 句 = 95% 题面,按"动词 + 什么"分五类:动作动词(Create/Scale/Update…)、状态要求句(no storageClassName defined ★)、条件逻辑句(exactly / in addition to it)、背景废话句(扫一眼就跳)、交付句(★"Write the command into .sh" 只写不执行!);附读题三步法(抓动词→圈对象→看交付物)与考前 1 分钟记忆钩子,支持关键词过滤。</p>
+      <span class="tag">● 已上线 · 点击进入 →</span>
+    </a>
+
+  </div>
+
+  <div class="sec-title">🧪 第 2 步 · 自测热身<small>客观题即测即判,考点盲区先扫一遍</small></div>
+  <div class="grid">
+
+    <a class="card exam" href="k8s-quiz.html" data-k="测验 quiz 小测 刷题 自测 考场卷 同步 控制器 workload deployment statefulset daemonset replicaset job cronjob replicationcontroller pod 类型 连线 选择题 多选 scale 扩容 缩容 replicas envfrom secretref secret from-literal generic networkpolicy rollout set image undo to-revision helm repo add install chart crictl docker ctr containerd save load 镜像 备份 导出 导入 config get-contexts use-context current-context context 集群 切换 yaml apiVersion kind metadata spec status containers selector 多文档 分割 分隔 rbac clusterrole role rolebinding rolebinding serviceaccount serviceaccountname can-i 权限 logs previous 重启 日志 drain cordon uncordon 维护 驱逐 port targetport nodeport endpoints service 修正 pv pvc persistentvolume claim storageClassName 留空 hostpath readwriteonce etcd etcdctl snapshot 快照 备份 cacert cert key 证书 静态 pod manifests 控制面 apiserver 修复 refused broken nodeSelector 标签 securitycontext runasuser fsgroup 边车 sidecar emptydir tail ingress class host pathtype prefix backend notready kubelet systemctl 练习 考点">
+      <div class="icon">🎯</div>
+      <h3>K8S 小测验 · CKA 全考点 52 题(选择 + 连线)</h3>
+      <p>🎯 <b>与 CKA 考场页同款界面</b>(题号导航 / ⚑标记 / 计时 / 交卷总览),52 道客观自测题、每题 2 分共 <b>满分 104</b> = <b>通用高频 20 题 + 考场卷 17 题考点同步 14 题 + Killer 模拟器 16 题</b>,点题号切题、提交本题当场判分:① 控制器 20 选 7;② 场景连线;③ scale;④ envFrom;⑤ --from-literal;⑥ NetworkPolicy;⑦ rollout 回滚;⑧ helm 三步;⑨ crictl 与 docker save/load;⑩ config 切集群;⑪~⑳ YAML 四段(apiVersion 连线 / kind / metadata / spec / --- 多文档);㉑~㉞ 考场卷同步(RBAC / serviceAccountName / logs --previous / drain / Service 三端口 / PV·PVC / etcd 快照 / 静态 Pod / 控制面修复 / nodeSelector / SecurityContext / 边车 / Ingress / kubelet 修复);㉟~㊿ Killer 模拟器同步(kubeconfig 三抽取 / helm cert-manager / QoS 驱逐 / HPA+Kustomize / PV·PVC 绑定 / top 脚本 / kubeadm join / SA curl API / RBAC 三件套 / DaemonSet 上控制面 / podAntiAffinity / Gateway API / 证书续期 / NP Egress / CoreDNS rewrite / crictl 取证)—— 解析当场展开,每题带 ↺ 重做,交完看成绩单。</p>
+      <span class="tag">● 已上线 · 52 题即测即判 · 点击进入 →</span>
+    </a>
+
+  </div>
+
+  <div class="sec-title">🏆 第 3 步 · 进考场<small>仿真实考试界面,坐进考场全真计时作答</small></div>
+  <div class="grid">
+
+    <a class="card exam" href="k8s-cka-exam.html" data-k="模拟考 考场 exam 考试界面 复刻 倒计时 计时 纯题面 无答案 中文卷 rbac 自测 模考 17题 flag 标记 跳过 交卷">
+      <div class="icon">⏱️</div>
+      <h3>CKA 模拟考场 · 中文卷(考试界面复刻 · 纯题面无答案)</h3>
+      <p>🎯仿真实考试界面:考前须知 → <b>2 小时倒计时</b>(剩 15 分钟红警)→ 左侧题目面板 + 右侧终端/文档桌面,17 题题号导航、⚑标记跳过、交卷自查页。<b>只给题面不给答案</b>,打开即坐进考场;现收录第 1~12 题(中文卷,权限四题打头:RBAC / ServiceAccount / Secret / NetworkPolicy / 滚更回滚 / Pod 日志 / 节点维护 / Service 修正 / PV-PVC / etcd 快照 / 静态 Pod / 控制面修复),配合本机 kind 集群真实作答,第 13~14、16~17 题陆续录入。</p>
+      <span class="tag">● 新上线 · 第 1 题已收录 · 点击进入 →</span>
+    </a>
+
+    <a class="card exam" href="k8s-cka-exam-en.html" data-k="英文卷 english 全真模拟 模拟考 考场 exam 考试界面 倒计时 纯题面 无答案 读题 三步法 黑话 12月12日 考前演练 rbac serviceaccount secret networkpolicy etcd static pod ingress sidecar securitycontext">
+      <div class="icon">🇬🇧</div>
+      <h3>CKA 模拟考场 · 英文卷(题面全英文 · 全真演练)</h3>
+      <p>🎯与中文卷同款考场界面(2 小时倒计时 / 17 题导航 / ⚑标记 / 交卷自查),但 <b>17 题题面全部为英文,措辞仿真实考卷</b> —— 你的考试已实锤英文卷,本页 = 赛前全真演练场;配合「读题三步法(抓动词→圈对象→看交付物)+ 45 句黑话速查」使用,读完题做完才准切<a href="k8s-cka-exam.html">中文卷</a>对照;题面下方的验证/审计/重置脚手架保留中文(考场上不存在)。</p>
+      <span class="tag">● 已上线 · 全 17 题英文题面 · 点击进入 →</span>
+    </a>
+
+  </div>
+
+  <div class="sec-title">🗡️ 第 4 步 · 题源对照<small>英文原题 + 中文作战卡,卡壳时对照复盘</small></div>
+  <div class="grid">
+
+    <a class="card hot" href="k8s-cka-17en.html" data-k="cka模拟题 模拟题 英文原题 题源 原题 simulator killer S1 17题 113 minutes 纯题面 Q1附答案 练习脚本 kubeconfig jsonpath base64 全真 换皮 ssh cka9412 cka7968 cka3962 cka2556 cka5774 gatewayapi coredns crictl hpa kustomize">
+      <div class="icon">📝</div>
+      <h3>CKA 模拟题 · 英文原题(17 题 · 逐字未改动)</h3>
+      <p>📝killer S1 模拟卷的<b>题源英文原题</b>:全 17 题逐字保留(题干 / Solve this question on: ssh cka#### / ℹ️ 提示),<b>其余 16 题纯题面无翻译</b> —— 想练"原汁原味读英文题"就用这页;<b>Q1 已附答案</b>(3 条命令 + 交卷验证 + 两个坑 + 🔄 删产物循环练习脚本,本机 /course/1 复刻训练配套);读不懂再切「🗡️ 中文对照作战卡」看翻译和陷阱;命令块 ⧉ 一键复制,113 分钟全真计时口径。</p>
+      <span class="tag">● 已上线 · 全 17 题 · Q1 附答案 · 点击进入 →</span>
+    </a>
+
+    <a class="card hot" href="k8s-cka-killer17.html" data-k="killer 模拟器 simulator 中文对照 作战卡 题面翻译 命令卡 陷阱 母题 黑洞 题源 换皮 cert-manager hpa kustomize gatewayapi httproute coredns rewrite crictl qos 驱逐 daemonset antiaffinity kube join 证书续期 交卷巡检 statefulset rbac networkpolicy egress">
+      <div class="icon">🗡️</div>
+      <h3>Killer 模拟器 · 17 题中文对照作战卡(命令卡 + 陷阱)</h3>
+      <p>🗡️killer S1 全真模拟题的中文对照:每题 = <b>中文题面 → 命令卡(⧉ 一键复制)→ 陷阱/母题</b>,机器名 cka#### 全随机换皮;⚑ 你标过旗的题、⚫ 三道黑洞题(kubeadm join / Gateway API / CoreDNS rewrite)单独标色预警;附交卷前 60 秒巡检清单 —— 12/11 模拟用英文卷做题,卡壳时翻这页对照复盘。</p>
+      <span class="tag">● 已上线 · 全 17 题对照 + 巡检清单 · 点击进入 →</span>
+    </a>
+
+  </div>
+  <div id="noresult">😶 没有匹配的 CKA 资料,换个关键词试试(如:考场、英文、killer、单词、测验)</div>
+</main>
+
+<footer class="wrap">
+  <p>K8S Web · CKA 备考中心 · 返回 <a href="index.html">站点首页</a> 查看全部文档</p>
+</footer>
+<script>
+(function(){
+  var q=document.getElementById('q');
+  if(!q)return;
+  var cards=document.querySelectorAll('main .card');
+  var nores=document.getElementById('noresult');
+  var chips=document.querySelectorAll('.chips button');
+  function filter(){
+    var kw=q.value.trim().toLowerCase(),n=0;
+    cards.forEach(function(c){
+      var t=(c.textContent+' '+(c.getAttribute('data-k')||'')).toLowerCase();
+      var hit=!kw||t.indexOf(kw)>-1;
+      c.style.display=hit?'':'none';
+      if(hit)n++;
+    });
+    var secs=document.querySelectorAll('.sec-title');
+    secs.forEach(function(s){s.style.display=n?'':'none'});
+    nores.style.display=n?'none':'block';
+    chips.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-w')===kw)});
+  }
+  q.addEventListener('input',filter);
+  chips.forEach(function(b){
+    b.addEventListener('click',function(){
+      q.value=(q.value.trim()===b.getAttribute('data-w'))?'':b.getAttribute('data-w');
+      filter();q.focus();
+    });
+  });
+})();
+</script>
+</body>
+</html>
