@@ -32,6 +32,8 @@
   pre code{background:none;border:none;padding:0;color:#c8d6f0;white-space:pre}
   .ssh{margin:10px 0;font-size:14px;color:var(--cyan)}
   .note{margin:10px 0;font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding:2px 12px}
+  .cn{margin:12px 0;font-size:14px;color:var(--txt);border:1px dashed var(--line);border-left:3px solid var(--cyan);border-radius:8px;background:rgba(79,209,197,.05);padding:8px 14px}
+  .cn b{color:var(--cyan)}
   footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0;text-align:center;color:var(--muted);font-size:13px}
   footer a{color:var(--blue);text-decoration:none}
   .learn-layout{display:flex;gap:28px;align-items:flex-start;max-width:1280px}
@@ -49,6 +51,13 @@
   .learn-layout .toc .tn{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:4px;margin-right:7px;vertical-align:1px;background:rgba(50,108,229,.2);color:var(--cyan);white-space:nowrap}
   .learn-layout .toc li.done .tn{background:rgba(72,187,120,.2);color:var(--green)}
   .learn-layout .toc li.flag .tn{background:rgba(246,173,85,.2);color:var(--orange)}
+  .learn-layout .toc ol li.red{border-left-color:var(--red);background:rgba(252,129,129,.14)}
+  .learn-layout .toc li.red .tn{background:rgba(252,129,129,.2);color:var(--red)}
+  .learn-layout .toc ol li.green{border-left-color:var(--green);background:rgba(72,187,120,.14)}
+  .learn-layout .toc li.green .tn{background:rgba(72,187,120,.2);color:var(--green)}
+  .learn-layout .toc ol li.todo{border-left-color:var(--muted);background:rgba(255,255,255,.02)}
+  .learn-layout .toc ol li.todo a{color:var(--muted)}
+  .learn-layout .toc li.todo .tn{background:rgba(139,148,158,.2);color:var(--muted)}
   @media(max-width:960px){.learn-layout{flex-direction:column}.learn-layout .toc{position:static;order:0;width:auto;flex:auto;max-height:none;overflow:visible;margin:24px 0 8px}}
   .copybtn{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:2px 9px;font-size:11.5px;color:var(--muted);cursor:pointer;font-family:inherit;z-index:2}
   .copybtn:hover{border-color:var(--cyan);color:var(--cyan)}
@@ -64,28 +73,28 @@
 <body>
 <div class="topbar"><div class="wrap"><a class="home" href="cka.html">← 返回 CKA 备考中心</a><span class="crumb">K8S Web / 文档 / CKA 模拟题(英文原题)</span></div></div>
 <header class="doc wrap">
-  <h1>CKA Simulator A · 17 Questions<small>英文原题(题源,逐字未改动)· 113 minutes(原卷 Q11 起显示 112 minutes)· Question 1 的 ⚑ 为原卷标记 · 中文翻译与陷阱分析见「模拟器 17 题中文对照作战卡」</small></h1>
+  <h1>CKA Simulator A · 17 Questions<small>英文原题(题源,逐字未改动)· 113 minutes(原卷 Q11 起显示 112 minutes)· Question 1 的 ⚑ 为原卷标记 · 🇨🇳 每题英文题面下方附中文对照 · 陷阱分析见「模拟器 17 题中文对照作战卡」</small></h1>
 </header>
 <div class="wrap learn-layout">
 <nav class="toc"><b>目录 · 17 题</b>
   <ol>
-  <li class="flag mark"><a href="#q1"><em class="tn">Q1 ⚑</em>Configure Access to Multiple Clusters</a></li>
-  <li class="done mark"><a href="#q2"><em class="tn">Q2</em>Helm Docs Custom Resources</a></li>
-  <li class="done mark"><a href="#q3"><em class="tn">Q3</em>StatefulSets Scale a StatefulSet</a></li>
-  <li class="done mark"><a href="#q4"><em class="tn">Q4</em>QoS Classes Node-pressure Eviction</a></li>
-  <li class="done mark"><a href="#q5"><em class="tn">Q5</em>Horizontal Pod Autoscaling Kustomize</a></li>
-  <li class="done mark"><a href="#q6"><em class="tn">Q6</em>Persistent Volumes Configure a Pod</a></li>
-  <li class="done"><a href="#q7"><em class="tn">Q7</em>Tools for Monitoring Resources</a></li>
-  <li class="done"><a href="#q8"><em class="tn">Q8</em>Upgrading kubeadm clusters join</a></li>
-  <li class="done"><a href="#q9"><em class="tn">Q9</em>Accessing the K8s API from a Pod</a></li>
-  <li class="done"><a href="#q10"><em class="tn">Q10</em>Using RBAC Authorization</a></li>
-  <li class="done"><a href="#q11"><em class="tn">Q11</em>DaemonSet Taints and Tolerations</a></li>
-  <li class="done"><a href="#q12"><em class="tn">Q12</em>Deployments Assigning Pods to Nodes</a></li>
-  <li class="done"><a href="#q13"><em class="tn">Q13</em>Gateway API Gateway API Documentation</a></li>
-  <li class="done"><a href="#q14"><em class="tn">Q14</em>Certificate Management with kubeadm</a></li>
-  <li class="done"><a href="#q15"><em class="tn">Q15</em>Network Policies Declare Network Policy</a></li>
-  <li class="done"><a href="#q16"><em class="tn">Q16</em>Customizing DNS Service DNS</a></li>
-  <li class="done"><a href="#q17"><em class="tn">Q17</em>Debug with crictl</a></li>
+  <li class="done green"><a href="#q1"><em class="tn">Q1 ⚑</em>Configure Access to Multiple Clusters</a></li>
+  <li class="done red"><a href="#q2"><em class="tn">Q2</em>Helm Docs Custom Resources</a></li>
+  <li class="done green"><a href="#q3"><em class="tn">Q3</em>StatefulSets Scale a StatefulSet</a></li>
+  <li class="done green"><a href="#q4"><em class="tn">Q4</em>QoS Classes Node-pressure Eviction</a></li>
+  <li class="done red"><a href="#q5"><em class="tn">Q5</em>Horizontal Pod Autoscaling Kustomize</a></li>
+  <li class="done green"><a href="#q6"><em class="tn">Q6</em>Persistent Volumes Configure a Pod</a></li>
+  <li class="done green"><a href="#q7"><em class="tn">Q7</em>Tools for Monitoring Resources</a></li>
+  <li class="todo"><a href="#q8"><em class="tn">Q8</em>Upgrading kubeadm clusters join</a></li>
+  <li class="todo"><a href="#q9"><em class="tn">Q9</em>Accessing the K8s API from a Pod</a></li>
+  <li class="todo"><a href="#q10"><em class="tn">Q10</em>Using RBAC Authorization</a></li>
+  <li class="todo"><a href="#q11"><em class="tn">Q11</em>DaemonSet Taints and Tolerations</a></li>
+  <li class="todo"><a href="#q12"><em class="tn">Q12</em>Deployments Assigning Pods to Nodes</a></li>
+  <li class="todo"><a href="#q13"><em class="tn">Q13</em>Gateway API Gateway API Documentation</a></li>
+  <li class="todo"><a href="#q14"><em class="tn">Q14</em>Certificate Management with kubeadm</a></li>
+  <li class="todo"><a href="#q15"><em class="tn">Q15</em>Network Policies Declare Network Policy</a></li>
+  <li class="todo"><a href="#q16"><em class="tn">Q16</em>Customizing DNS Service DNS</a></li>
+  <li class="todo"><a href="#q17"><em class="tn">Q17</em>Debug with crictl</a></li>
   </ol>
 </nav>
 <main class="learn-main">
@@ -98,6 +107,7 @@
     <li>Write the name of the current context into /course/1/current-context</li>
     <li>Write the client-certificate of user account-0027 base64-decoded into /course/1/cert</li>
   </ul>
+  <div class="cn">🇨🇳 <b>中文题面</b>:从 cka9412 上的 kubeconfig 文件 <code>/course/1/kubeconfig</code> 中提取以下信息:① 把所有 kubeconfig context 名写入 <code>/course/1/contexts</code>,一行一个;② 把当前 context 的名字写入 <code>/course/1/current-context</code>;③ 把用户 account-0027 的客户端证书解 base64 后写入 <code>/course/1/cert</code>。</div>
   <details class="ans">
     <summary>💡 Answer · 3 条命令(点开 / 收起)</summary>
     <div class="body">
@@ -145,6 +155,7 @@ chmod +x /course/1/practice.sh
     <li>Create the ClusterIssuer resource from /course/2/cluster-issuer.yaml</li>
   </ul>
   <p class="note">ℹ️ It is not required for cert-manager to issue real certificates. Installing the Helm Chart and the ClusterIssuer resource as requested is enough</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:在命名空间 cert-manager 中用 Helm 安装 cert-manager,然后配置并创建 ClusterIssuer 资源:① 创建命名空间 cert-manager;② 把 Helm chart <code>jetstack/cert-manager</code>(带 <code>crds.enabled=true</code>)安装到新命名空间,Helm Release 名必须叫 cert-manager;③ 修改 <code>/course/2/cluster-issuer.yaml</code> 中的 ClusterIssuer 资源,在 <code>spec.selfSigned</code> 下加入 <code>crlDistributionPoints: ["http://example.com/crl"]</code>;④ 用 <code>/course/2/cluster-issuer.yaml</code> 创建该 ClusterIssuer 资源。<br>ℹ️ 不要求 cert-manager 真的签发证书 —— 按要求装好 Helm Chart、建好 ClusterIssuer 资源即可。</div>
   <details class="ans">
     <summary>💡 Answer · 4 步命令(点开 / 收起)</summary>
     <div class="body">
@@ -231,6 +242,7 @@ helm uninstall my-nginx -n helm-nginx   # 重置</code></pre>
   <h2><span class="no">Question 3</span>StatefulSets Scale a StatefulSet</h2>
   <p class="ssh">Solve this question on: <code>ssh cka3962</code></p>
   <p>There are two Pods named o3db-* in Namespace project-h800. The Project H800 management asked you to scale these down to one replica to save resources.</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:命名空间 project-h800 里有两个名为 <code>o3db-*</code> 的 Pod,H800 项目管理组要求把它们缩到 1 副本以节省资源。</div>
   <details class="ans">
     <summary>💡 Answer · 2 条命令(点开 / 收起)</summary>
     <div class="body">
@@ -312,6 +324,7 @@ kubectl -n project-h800 scale sts o3db --replicas=2</code></pre>
   <p class="ssh">Solve this question on: <code>ssh cka2556</code></p>
   <p>Check all available Pods in the Namespace project-c13 and find the names of those that would probably be terminated first if the nodes run out of resources (cpu or memory).</p>
   <p>Write the Pod names into <code>/course/4/pods-terminated-first.txt</code>.</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:检查命名空间 project-c13 里的所有 Pod,找出当节点资源(cpu 或 memory)耗尽时最可能<b>最先被终止</b>的 Pod,把这些 Pod 名写入 <code>/course/4/pods-terminated-first.txt</code>。</div>
   <details class="ans">
     <summary>💡 Answer · 3 条命令(点开 / 收起)</summary>
     <div class="body">
@@ -420,6 +433,7 @@ kubectl kustomize /course/5/api-gateway/prod | kubectl apply -f -</code></pre>
     <li>In prod the HPA should have max 6 replicas</li>
     <li>Apply your changes for staging and prod so they're reflected in the cluster</li>
   </ul>
+  <div class="cn">🇨🇳 <b>中文题面</b>:应用 api-gateway 之前用的是外部自动扩缩器,现在要换成 HorizontalPodAutoscaler(HPA)。应用已按 <code>kubectl kustomize /course/5/api-gateway/staging | kubectl apply -f -</code>(prod 同理)部署到命名空间 api-gateway-staging 和 api-gateway-prod。使用 <code>/course/5/api-gateway</code> 的 Kustomize 配置完成:① 彻底删除 ConfigMap <code>horizontal-scaling-config</code>;② 给 Deployment api-gateway 添加名为 api-gateway 的 HPA,min 2 / max 4 副本,CPU 平均利用率 50% 触发扩缩;③ prod 环境的 HPA max 为 6 副本;④ staging 和 prod 都要执行 apply,让改动在集群中生效。</div>
   <details class="ans">
     <summary>🔄 恢复出题状态 · 练完想再来一轮(点开 / 收起)</summary>
     <div class="body">
@@ -451,6 +465,7 @@ kubectl -n api-gateway-prod get hpa,cm,deploy</code></pre>
   <p>Create a new PersistentVolume named safari-pv. It should have a capacity of 2Gi, accessMode ReadWriteOnce, hostPath /Volumes/Data and no storageClassName defined.</p>
   <p>Next create a new PersistentVolumeClaim in Namespace project-t230 named safari-pvc. It should request 2Gi storage, accessMode ReadWriteOnce and should not define a storageClassName. The PVC should be bound to the PV correctly.</p>
   <p>Finally create a new Deployment safari in Namespace project-t230 which mounts that volume at /tmp/safari-data. The Pods of that Deployment should be of image httpd:2-alpine.</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:① 创建名为 safari-pv 的 PersistentVolume:容量 2Gi、访问模式 ReadWriteOnce、hostPath <code>/Volumes/Data</code>,不定义 storageClassName;② 接着在命名空间 project-t230 创建名为 safari-pvc 的 PersistentVolumeClaim:申请 2Gi 存储、访问模式 ReadWriteOnce,也不定义 storageClassName,且 PVC 要正确绑定到该 PV;③ 最后在 project-t230 创建 Deployment safari,把该卷挂载到 <code>/tmp/safari-data</code>,该 Deployment 的 Pod 镜像为 <code>httpd:2-alpine</code>。</div>
   <details class="ans">
     <summary>🔄 恢复出题状态 · 练完想再来一轮(点开 / 收起)</summary>
     <div class="body">
@@ -481,6 +496,24 @@ kubectl -n project-t230 get pvc,deploy
     <li>Script /course/7/node.sh should show resource usage of nodes</li>
     <li>Script /course/7/pod.sh should show resource usage of Pods and their containers</li>
   </ul>
+  <div class="cn">🇨🇳 <b>中文题面</b>:集群里已安装 metrics-server。编写两个使用 kubectl 的 bash 脚本:脚本 <code>/course/7/node.sh</code> 显示节点的资源使用情况;脚本 <code>/course/7/pod.sh</code> 显示 Pod 及其容器的资源使用情况。</div>
+  <details class="ans">
+    <summary>💡 Answer · 2 个脚本(点开 / 收起)</summary>
+    <div class="body">
+      <pre><code># ① node.sh:节点资源使用(node 是集群级资源,★不带 -A —— top node 不认 --all-namespaces)
+printf '#!/bin/bash\nkubectl top node\n' &gt; /course/7/node.sh
+
+# ② pod.sh:Pod 及其容器的资源使用(--containers 对应题面 "and their containers")
+printf '#!/bin/bash\nkubectl top pod --containers\n' &gt; /course/7/pod.sh
+
+# ③ 可选但建议:加执行位(chmod 755 亦可,与 +x 等效;不加大多也能过,chmod 零成本可防评分器直接执行时 Permission denied)
+chmod 755 /course/7/node.sh /course/7/pod.sh
+
+# ④ 各跑一遍验收
+/course/7/node.sh &amp;&amp; /course/7/pod.sh</code></pre>
+      <p class="note">✅ 交卷验证:cat /course/7/node.sh /course/7/pod.sh 内容正确(没加执行位就用 bash /course/7/node.sh 测试);⚠️ 坑1:必须把命令写进 /course/7/ 下两个脚本文件,只在终端敲过 = 0 分;⚠️ 坑2:kubectl top node 加 -A 报 unknown flag(node 没有命名空间概念,-A 是 pod 的参数);⚠️ 坑3:pod.sh 忘了 --containers 只出 Pod 汇总行,没有容器明细行,题面 "and their containers" 不满足</p>
+    </div>
+  </details>
 </section>
 <section id="q8">
   <h2><span class="no">Question 8</span>Upgrading kubeadm clusters kubeadm join</h2>
@@ -491,6 +524,58 @@ kubectl -n project-t230 get pvc,deploy
     <li>Add the node to the cluster using kubeadm</li>
   </ul>
   <p class="note">ℹ️ You can connect to the worker node using ssh cka3962-node1 from cka3962</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:同事告知你,节点 cka3962-node1 跑着较旧的 Kubernetes 版本,而且还没加入集群:① 把该节点的 Kubernetes 升级到与控制面<b>完全一致</b>的版本;② 用 kubeadm 把该节点加入集群。<br>ℹ️ 可从 cka3962 通过 <code>ssh cka3962-node1</code> 连接到该工作节点。</div>
+  <details class="ans">
+    <summary>💡 Answer · 查版本 → 装同版 → join(点开 / 收起)</summary>
+    <div class="body">
+      <pre><code># ① 在控制面 cka3962 查精确版本(示例 v1.31.1,以你查到的为准,后面所有版本号跟着替换)
+kubectl get node
+kubectl get node cka3962-controlplane -o jsonpath='{.status.nodeInfo.kubeletVersion}'
+
+# ② 登录 worker
+ssh cka3962-node1
+
+# ③ 升级三件套到与控制面完全一致的版本(★Ubuntu/Debian 包必须带 -1.1 后缀)
+apt-get update
+apt-get install -y kubeadm=1.31.1-1.1 kubelet=1.31.1-1.1 kubectl=1.31.1-1.1
+kubeadm version          # 确认 GitVersion 是 v1.31.1
+kubelet --version
+
+# ④ 回到控制面 cka3962,生成一条可直接复制的 join 命令
+kubeadm token create --print-join-command
+
+# ⑤ 把输出的整条命令复制到 worker 上执行,形如:
+kubeadm join 192.168.100.30:6443 --token abcdef.0123456789abcdef \
+  --discovery-token-ca-cert-hash sha256:&lt;hash&gt;
+
+# ⑥ 回控制面验证(新节点先 NotReady,等 CNI 就绪自动变 Ready)
+kubectl get node</code></pre>
+      <p class="note">✅ 交卷验证:kubectl get node 里 cka3962-node1 Ready + 版本列与控制面一致;⚠️ 坑1:"exact version" 精确到 patch 位,控制面 1.31.1 就不能装 1.31.0;⚠️ 坑2:apt 指定版本要写完整 Debian 包版本 <code>kubeadm=1.31.1-1.1</code>(用 <code>apt-cache madison kubeadm</code> 查可用串),漏 -1.1 会报 version not found;⚠️ 坑3:节点没进过集群,不涉及 kubeadm upgrade(那是给已在集群的节点用的),apt 装对版本即完成"升级";⚠️ 坑4:join 命令必须用 kubeadm token create --print-join-command 现生成再复制到 worker 执行,别手打 token/hash;⚠️ 坑5:join 是在 worker 上跑,不是控制面</p>
+    </div>
+  </details>
+  <details class="ans">
+    <summary>🏠 本地复刻环境实做(cka-worker KVM)· 点开 / 收起</summary>
+    <div class="body">
+      <pre><code># 本地环境:控制面 qingfeng(宿主机)v1.35.9 · worker cka-worker(KVM 虚机)v1.34.9 · 尚未 join
+# 快捷(qingfeng 上):vmip 查 worker IP · vm 直连 worker(192.168.122.61,ubuntu/ubuntu)
+
+# ① worker 上:升级三件套到控制面精确版本(题面步骤① —— 1.35.9,精确一致)
+sudo apt-mark unhold kubelet kubeadm kubectl
+sudo apt-get install -y kubeadm=1.35.9-1.1 kubelet=1.35.9-1.1 kubectl=1.35.9-1.1
+kubeadm version    # 确认 GitVersion: v1.35.9
+
+# ② 控制面 qingfeng 上:生成 join 命令(题面步骤②)
+kubeadm token create --print-join-command
+
+# ③ 把 ② 输出的整条命令复制到 worker 执行,形如:
+kubeadm join 10.18.170.34:6443 --token abcdef.0123456789abcdef \
+  --discovery-token-ca-cert-hash sha256:&lt;hash&gt;
+
+# ④ 控制面上验收
+kubectl get node   # cka-worker Ready v1.35.9 ✅ 题目满分</code></pre>
+      <p class="note">⚠️ join 后 worker 长时间 NotReady:flannel 镜像在 VM 里拉不动 docker.io —— 控制面导出后灌入 worker:<code>sudo ctr -n k8s.io images export /tmp/flannel.tar $(kubectl -n kube-flannel get ds kube-flannel-ds -o jsonpath='{.spec.template.spec.containers[0].image}')</code> → <code>sudo scp /tmp/flannel.tar ubuntu@$(vmip):/tmp/</code> → worker 上 <code>sudo ctr -n k8s.io images import /tmp/flannel.tar</code>;🔁 想重打这题:worker 上 <code>sudo kubeadm reset -f</code> + 重装 1.34.9 三件套 + 控制面 <code>kubectl delete node cka-worker</code> + 重新出题</p>
+    </div>
+  </details>
 </section>
 <section id="q9">
   <h2><span class="no">Question 9</span>Accessing the Kubernetes API from a Pod Configure Service Accounts for Pods</h2>
@@ -498,16 +583,19 @@ kubectl -n project-t230 get pvc,deploy
   <p>There is ServiceAccount secret-reader in Namespace project-swan. Create a Pod of image nginx:1-alpine named api-contact which uses this ServiceAccount.</p>
   <p>Exec into the Pod and use curl to manually query all Secrets from the Kubernetes API.</p>
   <p>Write the result into file <code>/course/9/result.json</code>.</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:命名空间 project-swan 里已有 ServiceAccount <code>secret-reader</code>。创建一个镜像为 <code>nginx:1-alpine</code>、名为 api-contact 的 Pod,使用这个 ServiceAccount。exec 进入该 Pod,用 curl 手动向 Kubernetes API 查询全部 Secrets,把结果写入文件 <code>/course/9/result.json</code>。</div>
 </section>
 <section id="q10">
   <h2><span class="no">Question 10</span>Using RBAC Authorization Configure Service Accounts for Pods</h2>
   <p class="ssh">Solve this question on: <code>ssh cka3962</code></p>
   <p>Create a new ServiceAccount processor in Namespace project-hamster. Create a Role and RoleBinding, both named processor as well. These should allow the new SA to only create Secrets and ConfigMaps in that Namespace.</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:在命名空间 project-hamster 创建新的 ServiceAccount <code>processor</code>;再创建 Role 和 RoleBinding,两者也都叫 processor。它们应允许这个新 SA 在该命名空间内<b>只能创建(create)</b> Secrets 和 ConfigMaps。</div>
 </section>
 <section id="q11">
   <h2><span class="no">Question 11</span>DaemonSet Taints and Tolerations</h2>
   <p class="ssh">Solve this question on: <code>ssh cka2556</code></p>
   <p>Use Namespace project-tiger for the following. Create a DaemonSet named ds-important with image httpd:2-alpine and labels id=ds-important and uuid=18426a0b-5f59-4e10-923f-c0e078e82462. The Pods it creates should request 10 millicore cpu and 10 mebibyte memory. The Pods of that DaemonSet should run on all nodes, also controlplanes.</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:以下操作都在命名空间 project-tiger 中完成。创建名为 <code>ds-important</code> 的 DaemonSet:镜像 <code>httpd:2-alpine</code>,labels 为 <code>id=ds-important</code> 和 <code>uuid=18426a0b-5f59-4e10-923f-c0e078e82462</code>;它创建的 Pod 应申请 10 millicore cpu 和 10 mebibyte memory;该 DaemonSet 的 Pod 要在<b>所有节点</b>上运行,<b>包括控制面</b>。</div>
 </section>
 <section id="q12">
   <h2><span class="no">Question 12</span>Deployments Assigning Pods to Nodes</h2>
@@ -521,6 +609,7 @@ kubectl -n project-t230 get pvc,deploy
     <li>There should only ever be one Pod of that Deployment running on one worker node, use topologyKey: kubernetes.io/hostname for this</li>
   </ul>
   <p class="note">ℹ️ Because there are two worker nodes and the Deployment has three replicas the result should be that the third Pod won't be scheduled. In a way this scenario simulates the behaviour of a DaemonSet, but using a Deployment with a fixed number of replicas</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:在命名空间 project-tiger 完成以下要求:① 创建名为 deploy-important 的 Deployment,3 副本;② Deployment 和它的 Pod 都要有 label <code>id=very-important</code>;③ 第一个容器名为 container1,镜像 <code>nginx:1-alpine</code>;④ 第二个容器名为 container2,镜像 <code>registry.k8s.io/pause:3.10</code>;⑤ 该 Deployment 在每台 worker 节点上最多只能有一个 Pod 在运行,用 <code>topologyKey: kubernetes.io/hostname</code> 实现。<br>ℹ️ 因为只有两台 worker 节点而 Deployment 有 3 个副本,正确结果是第三个 Pod 不会被调度 —— 这个场景某种意义上是在用固定副本数的 Deployment 模拟 DaemonSet 的行为。</div>
 </section>
 <section id="q13">
   <h2><span class="no">Question 13</span>Gateway API Gateway API Documentation</h2>
@@ -536,6 +625,7 @@ kubectl -n project-t230 get pvc,deploy
 curl r500.gateway:30080/mobile
 curl r500.gateway:30080/auto -H "User-Agent: mobile"
 curl r500.gateway:30080/auto</code></pre>
+  <div class="cn">🇨🇳 <b>中文题面</b>:r500 项目组想用 Gateway API(gateway.networking.k8s.io)方案替换他们的 Ingress(networking.k8s.io),老 Ingress 在 <code>/course/13/ingress.yaml</code>。在命名空间 project-r500 中、针对<b>已存在的 Gateway</b> 完成:① 创建名为 traffic-director 的新 HTTPRoute,复刻老 Ingress 的路由;② 扩展该 HTTPRoute:路径 /auto —— 当 User-Agent <b>精确等于</b> mobile 时转发到 mobile 后端,否则转发到 desktop 后端;③ 已有 Gateway 可通过 <code>http://r500.gateway:30080</code> 访问,你的实现必须让上面四条 curl 命令都正常工作。</div>
 </section>
 <section id="q14">
   <h2><span class="no">Question 14</span>Certificate Management with kubeadm</h2>
@@ -545,6 +635,7 @@ curl r500.gateway:30080/auto</code></pre>
     <li>Check how long the kube-apiserver server certificate is valid using openssl or cfssl. Write the expiration date into /course/14/expiration. Run the kubeadm command to list the expiration dates and confirm both methods show the same one</li>
     <li>Write the kubeadm command that would renew the kube-apiserver certificate into /course/14/kubeadm-renew-certs.sh</li>
   </ul>
+  <div class="cn">🇨🇳 <b>中文题面</b>:对集群证书执行以下任务:① 用 openssl 或 cfssl 检查 kube-apiserver 服务器证书的有效期,把过期日期写入 <code>/course/14/expiration</code>;再运行 kubeadm 列出各证书有效期的命令,确认两种方法显示的结果一致;② 把"能续期 kube-apiserver 证书的 kubeadm 命令"写入 <code>/course/14/kubeadm-renew-certs.sh</code>。</div>
 </section>
 <section id="q15">
   <h2><span class="no">Question 15</span>Network Policies Declare Network Policy</h2>
@@ -558,6 +649,7 @@ curl r500.gateway:30080/auto</code></pre>
   </ul>
   <p class="note">ℹ️ All Pods in the Namespace run plain Nginx images. This allows simple connectivity tests like: k -n project-snake exec POD_NAME -- curl POD_IP:PORT</p>
   <p class="note">ℹ️ For example, connections from backend-* Pods to vault-* Pods on port 3333 should no longer work</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:曾发生安全事故 —— 入侵者从一个被黑的 backend Pod 摸进了整个集群。为防止再犯,在命名空间 project-snake 创建名为 np-backend 的 NetworkPolicy,只允许 backend-* Pod:① 连接 db1-* Pod 的 1111 端口;② 连接 db2-* Pod 的 2222 端口;策略中使用 app 这个 Pod 标签。<br>ℹ️ 命名空间里所有 Pod 都跑着原生 Nginx 镜像,可做简单的连通性测试,如:<code>k -n project-snake exec POD_NAME -- curl POD_IP:PORT</code>;<br>ℹ️ 例如,backend-* Pod 到 vault-* Pod 的 3333 端口连接应不再可用。</div>
 </section>
 <section id="q16">
   <h2><span class="no">Question 16</span>Customizing DNS Service DNS for Services and Pods</h2>
@@ -570,6 +662,7 @@ curl r500.gateway:30080/auto</code></pre>
   </ul>
   <pre><code>nslookup kubernetes.default.svc.cluster.local
 nslookup kubernetes.default.svc.custom-domain</code></pre>
+  <div class="cn">🇨🇳 <b>中文题面</b>:需要更新集群的 CoreDNS 配置:① 先备份现有配置 YAML 存放到 <code>/course/16/coredns_backup.yaml</code>,要能从备份快速恢复;② 更新集群里的 CoreDNS 配置,使 <code>SERVICE.NAMESPACE.custom-domain</code> 的解析结果与 <code>SERVICE.NAMESPACE.cluster.local</code> 相同(原域名解析继续保留,in addition to it);③ 用 busybox:1 镜像的 Pod 之类的环境测试配置,下面两条命令都应解析出 IP 地址。</div>
 </section>
 <section id="q17">
   <h2><span class="no">Question 17</span>Debug with crictl</h2>
@@ -581,6 +674,7 @@ nslookup kubernetes.default.svc.custom-domain</code></pre>
     <li>Write the logs of the container into /course/17/pod-container.log on cka2556</li>
   </ul>
   <p class="note">ℹ️ You can connect to a worker node using ssh cka2556-node1 or ssh cka2556-node2 from cka2556</p>
+  <div class="cn">🇨🇳 <b>中文题面</b>:在命名空间 project-tiger 创建名为 <code>tigers-reunite</code> 的 Pod:镜像 <code>httpd:2-alpine</code>,labels 为 <code>pod=container</code> 和 <code>container=pod</code>。查出该 Pod 被调度到哪个节点,ssh 到那个节点,找到属于该 Pod 的 containerd 容器。使用 crictl 命令:① 把容器 ID 和 <code>info.runtimeType</code> 写入 cka2556 上的 <code>/course/17/pod-container.txt</code>;② 把该容器的日志写入 cka2556 上的 <code>/course/17/pod-container.log</code>。<br>ℹ️ 可从 cka2556 通过 <code>ssh cka2556-node1</code> 或 <code>ssh cka2556-node2</code> 连接到工作节点。</div>
 </section>
 
 </main>
